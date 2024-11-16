@@ -62,3 +62,33 @@ npm run test:e2e -- --debug
 ```sh
 npm run lint
 ```
+
+## Docker Setup for Development
+
+### Build the Docker Image
+
+To build the Docker image for development:
+
+```sh
+docker build -f infra/Dockerfile.dev -t eos-client-dev .
+```
+
+### Run the Docker Container
+
+To run the Docker container for development:
+
+```sh
+docker run --rm -p 5173:5173 -v ${PWD}:/app -v /app/node_modules --name eos-client-dev-container eos-client-dev
+```
+
+### When to Rebuild the Docker Image
+
+You need to rebuild the Docker image if you make changes to `package.json` or `Dockerfile.dev`. See the [Build the Docker Image](#build-the-docker-image) section for the command.
+
+### Accessing the Application
+
+Once the container is running, you can access the application at `http://localhost:5173`.
+
+### Stopping the Docker Container
+
+To stop the Docker container, press `Ctrl + C` (Windows/Linux) or `Cmd + C` (macOS) in the terminal where the container is running.
