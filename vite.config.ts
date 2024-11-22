@@ -4,13 +4,21 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import UnoCSS from 'unocss/vite'
+import Components from 'unplugin-vue-components/vite'
 
-// https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), vueDevTools(), UnoCSS()],
+  plugins: [
+    vue(),
+    vueDevTools(),
+    UnoCSS(),
+    Components({
+      dirs: ['src/components'], // Automatically import components from the components folder
+      dts: 'src/components.d.ts', // Generate TypeScript declaration file
+    }),
+  ],
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@': fileURLToPath(new URL('./src', import.meta.url)), // Alias for src folder
     },
   },
   server: {

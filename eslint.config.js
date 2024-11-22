@@ -17,15 +17,56 @@ export default [
 
   ...pluginVue.configs['flat/essential'],
   ...vueTsEslintConfig(),
-  
+
   {
     ...pluginVitest.configs.recommended,
     files: ['src/**/__tests__/*'],
   },
-  
+
   {
     ...pluginPlaywright.configs['flat/recommended'],
     files: ['e2e/**/*.{test,spec}.{js,ts,jsx,tsx}'],
   },
+
   skipFormatting,
+
+  {
+    name: 'app/custom-rules',
+    rules: {
+      // Enforce <script> above <template>
+      'vue/component-tags-order': [
+        'error',
+        {
+          order: ['script', 'template', 'style'],
+        },
+      ],
+
+      // Enforce consistent HTML indentation
+      'vue/html-indent': ['error', 2],
+
+      // Limit attributes per line for readability
+      'vue/max-attributes-per-line': [
+        'error',
+        {
+          singleline: 3,
+          multiline: {
+            max: 1,
+          },
+        },
+      ],
+
+      // Allow single-line elements without forced newlines
+      'vue/singleline-html-element-content-newline': 'off',
+
+      // Disable multi-word component name enforcement
+      'vue/multi-word-component-names': 'off',
+
+      // Warn about unused variables
+      '@typescript-eslint/no-unused-vars': ['warn'],
+
+      // Warn about console and debugger usage
+      'no-console': ['warn', { allow: ['warn', 'error'] }],
+      'no-debugger': 'warn',
+    },
+  },
 ]
