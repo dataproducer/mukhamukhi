@@ -12,7 +12,9 @@ export default defineConfig({
     vueDevTools(),
     UnoCSS(),
     Components({
-      dirs: ['src/components'], // Automatically import components from the components folder
+      dirs: ['src/components', 'src/components/ui'], // Automatically import components from the components folder
+      extensions: ['vue'],
+      deep: true,
       dts: 'src/components.d.ts', // Generate TypeScript declaration file
     }),
   ],

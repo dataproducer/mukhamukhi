@@ -1,0 +1,63 @@
+/* src/assets/css/global.css */
+
+/* Import Montserrat font from Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+body {
+  @apply font-sans;
+}
+
+/* THEME */
+:root {
+  /* Default background color of <body />...etc */
+  --background: 0 0% 100%;
+  --foreground: 222.2 47.4% 11.2%;
+
+  /* Muted backgrounds such as <TabsList />, <Skeleton /> and <Switch /> */
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+
+  /* Background color for <Card /> */
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 47.4% 11.2%;
+
+  /* Background color for popovers such as <DropdownMenu />, <HoverCard />, <Popover /> */
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 47.4% 11.2%;
+
+  /* Default border color */
+  --border: 214.3 31.8% 91.4%;
+
+  /* Primary colors for <Button /> */
+  --primary: 222.2 47.4% 11.2%;
+  --primary-foreground: 210 40% 98%;
+
+  /* Secondary colors for <Button /> */
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+
+  /* Used for destructive actions such as <Button variant="destructive"> */
+  --destructive: 0 100% 50%;
+  --destructive-foreground: 210 40% 98%;
+
+  /* Used for focus ring */
+  --ring: 215 20.2% 65.1%;
+
+  /* Border radius for card, input and buttons */
+  --radius: 0.5rem;
+
+  --warning: 38 92% 50%;
+  --warning-foreground: 48 96% 89%;
+
+  /* EOS */
+  --eos-greenery: 84.1 100% 40%; /* 7ACC00 */
+  --eos-forest: 163 75% 15.7%; /* 0A4635 */
+  --clover: 121.6 100% 30.2%; /* 009A4  */
+  --pear: 64.6 100% 43.5%; /* CDDE00 */
+  --white: 0 0% 100%; /* FFFFFF */
+  --black: 0 0% 0%; /* 000000 */
+  --midnight: 0 0% 32.9%; /* 545454 */
+  --zinc: 0 0% 65.5%; /* A7A7A7 */
+  --titanium: 0 0% 78.8%; /* C9C9C9 */
+  --mist: 0 0% 95.3%; /* F3F3F3 */
+}
