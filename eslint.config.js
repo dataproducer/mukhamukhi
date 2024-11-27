@@ -42,20 +42,6 @@ export default [
         },
       ],
 
-      // Enforce consistent HTML indentation
-      'vue/html-indent': ['error', 2],
-
-      // Limit attributes per line for readability
-      'vue/max-attributes-per-line': [
-        'error',
-        {
-          singleline: 3,
-          multiline: {
-            max: 1,
-          },
-        },
-      ],
-
       // Allow single-line elements without forced newlines
       'vue/singleline-html-element-content-newline': 'off',
 

@@ -5,10 +5,24 @@
 
 body {
   @apply font-sans;
+  margin: 0;
 }
 
 /* THEME */
 :root {
+  /* EOS */
+  --eos-greenery: 84.1 100% 40%; /* 7ACC00 */
+  --eos-forest: 163 75% 15.7%; /* 0A4635 */
+  --clover: 121.6 100% 30.2%; /* 009A4  */
+  --pear: 64.6 100% 43.5%; /* CDDE00 */
+  --white: 0 0% 100%; /* FFFFFF */
+  --black: 0 0% 0%; /* 000000 */
+  --midnight: 0 0% 32.9%; /* 545454 */
+  --zinc: 0 0% 65.5%; /* A7A7A7 */
+  --titanium: 0 0% 78.8%; /* C9C9C9 */
+  --mist: 0 0% 95.3%; /* F3F3F3 */
+
+  /* UI *
   /* Default background color of <body />...etc */
   --background: 0 0% 100%;
   --foreground: 222.2 47.4% 11.2%;
@@ -26,18 +40,19 @@ body {
   --popover-foreground: 222.2 47.4% 11.2%;
 
   /* Default border color */
-  --border: 214.3 31.8% 91.4%;
+  --border: var(--titanium);
+  --input: var(--gray-300);
 
   /* Primary colors for <Button /> */
-  --primary: 222.2 47.4% 11.2%;
-  --primary-foreground: 210 40% 98%;
+  --primary: var(--clover);
+  --primary-foreground: var(white) %;
 
   /* Secondary colors for <Button /> */
   --secondary: 210 40% 96.1%;
   --secondary-foreground: 222.2 47.4% 11.2%;
 
   /* Used for destructive actions such as <Button variant="destructive"> */
-  --destructive: 0 100% 50%;
+  --destructive: 14.3 79.3% 56.5%;
   --destructive-foreground: 210 40% 98%;
 
   /* Used for focus ring */
@@ -49,15 +64,6 @@ body {
   --warning: 38 92% 50%;
   --warning-foreground: 48 96% 89%;
 
-  /* EOS */
-  --eos-greenery: 84.1 100% 40%; /* 7ACC00 */
-  --eos-forest: 163 75% 15.7%; /* 0A4635 */
-  --clover: 121.6 100% 30.2%; /* 009A4  */
-  --pear: 64.6 100% 43.5%; /* CDDE00 */
-  --white: 0 0% 100%; /* FFFFFF */
-  --black: 0 0% 0%; /* 000000 */
-  --midnight: 0 0% 32.9%; /* 545454 */
-  --zinc: 0 0% 65.5%; /* A7A7A7 */
-  --titanium: 0 0% 78.8%; /* C9C9C9 */
-  --mist: 0 0% 95.3%; /* F3F3F3 */
+  --accent: var(--pear);
+  --accent-foreground: var(--black);
 }

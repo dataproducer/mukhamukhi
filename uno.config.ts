@@ -42,6 +42,12 @@ export default defineConfig({
       'primary-foreground': 'hsl(var(--white))',
       secondary: 'hsl(var(--eos-forest))',
       'secondary-foreground': 'hsl(var(--white))',
+      destructive: 'hsl(var(--destructive))',
+      'destructive-foreground': 'hsl(var(--white))',
+      accent: 'hsl(var(--pear))',
+      'accent-foreground': 'hsl(var(--black))',
+      border: 'hsl(var(--border))',
+      input: 'hsl(var(--input))',
     },
   },
 })
