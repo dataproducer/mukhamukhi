@@ -8,6 +8,13 @@ body {
   margin: 0;
 }
 
+.contained {
+  @apply px-11;
+}
+button {
+  background-color: transparent;
+}
+
 /* THEME */
 :root {
   /* EOS */

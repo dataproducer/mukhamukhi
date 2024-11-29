@@ -16,6 +16,7 @@
     "ssh-connect": "read -p 'Enter username: ' USERNAME && ssh -i ./dev/${USERNAME}-ssh-key.pem -L 3000:localhost:3000 \"$USERNAME\"@eos-timescale-vm.eastus.cloudapp.azure.com"
   },
   "dependencies": {
+    "@heroicons/vue": "^2.2.0",
     "@unocss/reset": "^0.64.1",
     "axios": "^1.7.7",
     "class-variance-authority": "^0.7.0",

@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import { BellIcon } from '@heroicons/vue/24/outline'
 const links = {
-  '/': 'Link 1',
-  '/link-2': 'Link 2',
-  '/link-3': 'Link 3',
+  '/': 'Overview',
+  '/analysis': 'Analysis',
+  '/intelligence': 'Intelligence',
 }
 </script>
 <template>
   <header
-    class="border-border relative box-border h-[85px] w-full flex items-center justify-between gap-4 border-b-[.5px] border-b-solid px-11"
+    class="border-border contained relative box-border h-[85px] w-full flex items-center justify-between gap-4 border-b-[.5px] border-b-solid"
   >
     <div class="shrink-0">
-      <img alt="Vue logo" class="logo" src="@/assets/logo.png" />
+      <RouterLink to="/"><img alt="Vue logo" class="logo" src="@/assets/logo.png" /></RouterLink>
     </div>
 
     <nav class="absolute left-1/2 h-full flex transform -translate-x-1/2">
@@ -27,6 +28,15 @@ const links = {
       </RouterLink>
     </nav>
 
-    <div class="shrink-0">other thing</div>
+    <div class="flex shrink-0 items-center gap-7">
+      <button class="h-6 w-6 cursor-pointer border-none bg-transparent p-0">
+        <BellIcon class="h-6 w-6" />
+      </button>
+      <button
+        class="h-10 w-10 flex cursor-pointer items-center justify-center rounded-full border-none bg-zinc text-2xl text-eos-forest font-bold"
+      >
+        U
+      </button>
+    </div>
   </header>
 </template>

@@ -6,8 +6,9 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 
-import '@unocss/reset/normalize.css'
 import 'uno.css'
+// import '@unocss/reset/eric-meyer.css'
+import '@unocss/reset/tailwind-compat.css'
 import '@/assets/css/global.css'
 
 const app = createApp(App)

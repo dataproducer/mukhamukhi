@@ -1,9 +1,12 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
-import TestView from '../views/TestView.vue'
 import NotFoundView from '../views/NotFoundView.vue'
 import MainLayout from '../layouts/MainLayout.vue'
 import UIView from '../views/UIView.vue'
+import IntelligenceView from '@/views/IntelligenceView.vue'
+import AnalysisView from '@/views/AnalysisView.vue'
+
+import TestView from '../views/TestView.vue'
 
 const routes = [
   {
@@ -15,9 +18,14 @@ const routes = [
         component: HomeView,
       },
       {
-        path: '/test',
-        name: 'test',
-        component: TestView,
+        path: '/analysis',
+        name: 'analysis',
+        component: AnalysisView,
+      },
+      {
+        path: '/intelligence',
+        name: 'intelligence',
+        component: IntelligenceView,
       },
       {
         path: '/:pathMatch(.*)*',
@@ -28,17 +36,30 @@ const routes = [
   },
 ]
 if (import.meta.env.VITE_APP_ENV === 'dev') {
-  routes.push({
-    path: '/ui/:componentName?',
-    component: UIView,
-    children: [
-      {
-        path: ':componentName?',
-        name: 'ui',
-        component: UIView,
-      },
-    ],
-  })
+  routes.push(
+    {
+      path: '/ui/:componentName?',
+      component: UIView,
+      children: [
+        {
+          path: ':componentName?',
+          name: 'ui',
+          component: UIView,
+        },
+      ],
+    },
+    {
+      path: '/',
+      component: MainLayout,
+      children: [
+        {
+          name: 'test',
+          component: TestView,
+          path: '/test',
+        },
+      ],
+    },
+  )
 }
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),

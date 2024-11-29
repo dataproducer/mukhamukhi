@@ -3,9 +3,9 @@ import MainHeader from '@/features/main-header/MainHeader.vue'
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col">
+  <div class="min-h-screen flex flex-col">
     <main-header />
-    <main class="flex flex-grow flex-col">
+    <main class="flex flex-grow flex-col pb-6">
       <router-view :key="$route.fullPath" />
     </main>
   </div>

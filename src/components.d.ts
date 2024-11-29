@@ -7,12 +7,23 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    BellIcon: typeof import('./components/ui/Icon/icons/BellIcon.vue')['default']
     Button: typeof import('./components/ui/Button/Button.vue')['default']
+    GridViewIcon: typeof import('./components/ui/Icon/icons/GridViewIcon.vue')['default']
+    Icon: typeof import('./components/ui/Icon/Icon.vue')['default']
     IconCommunity: typeof import('./components/icons/IconCommunity.vue')['default']
     IconDocumentation: typeof import('./components/icons/IconDocumentation.vue')['default']
     IconEcosystem: typeof import('./components/icons/IconEcosystem.vue')['default']
     IconSupport: typeof import('./components/icons/IconSupport.vue')['default']
     IconTooling: typeof import('./components/icons/IconTooling.vue')['default']
+    Nav: typeof import('./components/NavBar/NavBar.vue')['default']
+    NavBar: typeof import('./components/NavBar/NavBar.vue')['default']
+    NavButton: typeof import('./components/NavButton/NavButton.vue')['default']
+    NavLink: typeof import('./components/NavButton/NavLink.vue')['default']
+    PlotIcon: typeof import('./components/ui/Icon/icons/PlotIcon.vue')['default']
+    PlotViewIcon: typeof import('./components/ui/Icon/icons/PlotViewIcon.vue')['default']
+    RadialIcon: typeof import('./components/ui/Icon/icons/RadialIcon.vue')['default']
+    RadialViewIcon: typeof import('./components/ui/Icon/icons/RadialViewIcon.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
   }
