@@ -6,10 +6,10 @@
     <div class="flex gap-2">
       <Button>Default</Button>
       <Button variant="secondary">Secondary</Button>
-      <Button variant="destructive">destructive</Button>
-      <Button variant="outline">outline</Button>
-      <Button variant="ghost">ghost</Button>
-      <Button variant="link">link</Button>
+      <Button variant="destructive">Destructive</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="link">Link</Button>
     </div>
   </div>
 </template>

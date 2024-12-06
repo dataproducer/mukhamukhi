@@ -23,7 +23,7 @@ export default defineConfig({
   theme: {
     // Add your custom theme configurations here
     fontFamily: {
-      sans: '"Montserrat", sans-serif',
+      sans: '"UniNeue", sans-serif',
     },
     colors: {
       warning: 'hsl(var(--warning))',

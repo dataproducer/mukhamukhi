@@ -9,7 +9,7 @@ const links = {
 </script>
 <template>
   <header
-    class="border-border contained relative box-border h-[85px] w-full flex items-center justify-between gap-4 border-b-[.5px] border-b-solid"
+    class="contained relative box-border h-[85px] w-full flex flex-none items-center justify-between gap-4 border-b-[.5px] border-border border-b-solid"
   >
     <div class="shrink-0">
       <RouterLink to="/"><img alt="Vue logo" class="logo" src="@/assets/logo.png" /></RouterLink>
@@ -22,7 +22,7 @@ const links = {
         :key="link"
         :exact="link === '/'"
         exact-active-class="border-accent border-b-solid"
-        class="hover:border-accent flex cursor-pointer items-center px-7 text-black underline-transparent hover:(border-b-solid)"
+        class="flex cursor-pointer items-center px-7 text-black underline-transparent hover:(border-accent border-b-solid)"
       >
         <span>{{ label }}</span>
       </RouterLink>
