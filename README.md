@@ -2,6 +2,8 @@
 
 This template should help get you started developing with Vue 3 in Vite.
 
+> For Docker-based development and deployment instructions, see [Infrastructure Documentation](./infra/README.md).
+
 ## Recommended IDE Setup
 
 [VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
@@ -62,52 +64,3 @@ npm run test:e2e -- --debug
 ```sh
 npm run lint
 ```
-
-## Docker Setup for Development
-
-### Build
-
-To build the Docker image for development:
-
-```sh
-docker build -f infra/Dockerfile.dev -t eos-client:dev .
-```
-
-### Run the Container
-
-To run the Docker container for development:
-
-```sh
-docker run --rm -p 5173:5173 -v ${PWD}:/app -v /app/node_modules --name eos-client-dev-container eos-client:dev
-```
-
-### When to Rebuild the Docker Image
-
-You need to rebuild the Docker image if you make changes to `package.json` or `Dockerfile.dev`. See the [Build the Docker Image](#build-the-docker-image) section for the command.
-
-### Accessing the Application
-
-Once the container is running, you can access the application at `http://localhost:5173`.
-
-### Stopping the Docker Container
-
-To stop the Docker container, press `Ctrl + C` (Windows/Linux) or `Cmd + C` (macOS) in the terminal where the container is running.
-
-## Docker Setup for Production
-
-### Build
-
-To build the Docker image for production:
-
-```sh
-docker build -t eos-client:prod -f infra/Dockerfile.prod .
-```
-
-To test the Production Docker 
-
-```sh
-docker run --rm --name eos-client-container -p 80:80 eos-client:prod
-```
-
-Once the production container is running, you can access the application at `http://localhost`.
-
