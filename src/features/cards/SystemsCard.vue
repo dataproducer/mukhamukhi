@@ -1,28 +1,27 @@
 <script setup lang="ts">
-// import { computed } from 'vue'
-import { useRequest } from '@/composables/useRequest'
+import { computed } from 'vue'
+import useSystemCard from './useSystemCard'
 
-type SystemCount = [{ count: number }]
+const { systems, customers, blocks, isLoading, error } = useSystemCard()
 
-const { data } = await useRequest<SystemCount, null>()({
-  method: 'get',
-  url: '/vw_system?select=count',
-})
-
-// const card = computed(() => ({
-//   title: 'Systems',
-//   value: 2,
-//   unit: '',
-//   graph: '/dummy/pie.png',
-//   stats: {
-//     in: '3,817 deployed',
-//     out: '673 active',
-//   },
-// }))
+const card = computed(() => ({
+  title: 'Systems',
+  value: systems.value,
+}))
 </script>
 <template>
-  <div>
-    {{ data }}
+  <div v-if="!error">
+    <ValueCard :card="card" class="h-[181px]" :isLoading="isLoading">
+      <template #stats>
+        <ValueCardStat class="mt-2">
+          <template #bullet><ValueCardBullet class="h-4 bg-green-100" dir="none" /></template>
+          {{ customers }} customers</ValueCardStat
+        >
+        <ValueCardStat class="mt-2" dir="none" mode="yellow">
+          <template #bullet><ValueCardBullet class="h-4 bg-yellow-100" dir="none" /></template>
+          {{ blocks }} blocks</ValueCardStat
+        >
+      </template>
+    </ValueCard>
   </div>
-  <!-- <ValueCard :card="card" /> -->
 </template>

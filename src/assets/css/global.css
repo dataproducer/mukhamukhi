@@ -135,6 +135,23 @@ body {
 .bordered {
   @apply border-[.5px] border-titanium border-solid;
 }
+.skeleton {
+  @apply bg-gray-200 animate-pulse;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+.fade-enter-to,
+.fade-leave-from {
+  opacity: 1;
+}
+
 button {
   background-color: transparent;
 }
@@ -144,7 +161,7 @@ button {
   /* EOS */
   --eos-greenery: 84.1 100% 40%; /* 7ACC00 */
   --eos-forest: 163 75% 15.7%; /* 0A4635 */
-  --clover: 121.6 100% 30.2%; /* 009A4  */
+  --clover: 121.6 100% 30.2%; /* 009A43  */
   --pear: 64.6 100% 43.5%; /* CDDE00 */
   --white: 0 0% 100%; /* FFFFFF */
   --black: 0 0% 0%; /* 000000 */

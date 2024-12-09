@@ -1,12 +1,18 @@
 <script setup lang="ts">
-const { dir, mode } = defineProps<{
-  dir: 'up' | 'down' | 'in' | 'out' | 'none'
-  mode: 'blue' | 'red' | 'green' | 'yellow'
-}>()
+const { dir, mode } = withDefaults(
+  defineProps<{
+    dir?: 'up' | 'down' | 'in' | 'out' | 'none'
+    mode?: 'blue' | 'red' | 'green' | 'yellow'
+  }>(),
+  {
+    dir: 'none',
+    mode: 'blue',
+  },
+)
 </script>
 <template>
   <div class="flex items-center gap-2">
-    <ValueCardIcon :dir="dir" :mode="mode" class="h-4" />
-    <span class="text-xs"><slot /></span>
+    <slot name="bullet"><ValueCardBullet :dir="dir" :mode="mode" class="bg-blue-100" /></slot>
+    <span class="text-sm"><slot /></span>
   </div>
 </template>

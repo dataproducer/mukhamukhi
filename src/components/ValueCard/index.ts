@@ -1,4 +1,6 @@
-import ValueCard from './ValueCard'
-import { formmatVariance } from './utils'
+import ValueCard from './ValueCard.vue'
+import ValueCardSkeleton from './ValueCardSkeleton.vue'
 
-export { ValueCard, formatVariance }
+import { formatVariance } from './utils'
+
+export { ValueCard, ValueCardSkeleton, formatVariance }

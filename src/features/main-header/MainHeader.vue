@@ -2,7 +2,7 @@
 import { RouterLink } from 'vue-router'
 import { BellIcon } from '@heroicons/vue/24/outline'
 const links = {
-  '/': 'Overview',
+  '/overview': 'Overview',
   '/analysis': 'Analysis',
   '/intelligence': 'Intelligence',
 }
@@ -20,9 +20,8 @@ const links = {
         v-for="(label, link) in links"
         :to="link"
         :key="link"
-        :exact="link === '/'"
-        exact-active-class="border-accent border-b-solid"
-        class="flex cursor-pointer items-center px-7 text-black underline-transparent hover:(border-accent border-b-solid)"
+        active-class="border-eos-greenery border-b-2"
+        class="flex cursor-pointer items-center px-7 text-black underline-transparent hover:(border-b-2 border-eos-greenery)"
       >
         <span>{{ label }}</span>
       </RouterLink>

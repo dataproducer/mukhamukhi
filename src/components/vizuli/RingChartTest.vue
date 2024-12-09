@@ -131,13 +131,13 @@ const vizStyles = ref([
 ])
 
 const vizEvents = ref([
-  { mouseover: () => console.log('RingChart.onMouseOver') },
-  { mouseout: () => console.log('RingChart.onMouseOut') },
+  // { mouseover: () => console.log('RingChart.onMouseOver') },
+  // { mouseout: () => console.log('RingChart.onMouseOut') },
 ])
 
 const vizWatchers = ref([
-  { series: () => console.log('RingChart.onChange - series') },
-  { height: () => console.log('RingChart.onChange - height') },
+  // { series: () => console.log('RingChart.onChange - series') },
+  // { height: () => console.log('RingChart.onChange - height') },
 ])
 </script>
 

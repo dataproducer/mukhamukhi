@@ -2,7 +2,7 @@
 
 export const greenery = '#7ACC00'
 export const forest = '#0A4635'
-export const clover = '#009A4'
+export const clover = '#009A43'
 export const pear = '#CDDE00'
 export const white = '#FFFFFF'
 export const black = '#000000'

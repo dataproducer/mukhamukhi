@@ -3,12 +3,10 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import VueApexCharts from 'vue3-apexcharts'
+import { VueQueryPlugin, QueryClient } from '@tanstack/vue-query'
 
 import App from './App.vue'
 import router from './router'
-
-import * as d3 from 'd3'
-window.d3v4 = d3
 
 import 'uno.css'
 // import '@unocss/reset/eric-meyer.css'
@@ -21,5 +19,14 @@ app.use(createPinia())
 app.use(router)
 
 app.use(VueApexCharts)
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+    },
+  },
+})
+app.use(VueQueryPlugin, { queryClient })
 
 app.mount('#app')

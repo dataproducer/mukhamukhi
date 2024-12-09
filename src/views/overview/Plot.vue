@@ -302,12 +302,12 @@ const resetFilter = () => {
 }
 </script>
 <template>
-  <div class="w-full flex gap-7">
+  <div class="max-h-full w-full flex gap-7">
     <div class="w-[330px] flex flex-col gap-7">
       <ValueCard v-for="(card, ndx) in cards" :key="ndx" :card="card" period="week" />
     </div>
-    <div class="flex-grow">
-      <div class="bordered p-4">
+    <div class="max-h-full flex flex-grow flex-col">
+      <div class="bordered flex-none p-4">
         <div class="flex gap-5">
           <Button
             v-for="p in parameters"
@@ -329,10 +329,13 @@ const resetFilter = () => {
           <apexchart type="line" :options="chartOptions" :series="series" height="284" />
         </div>
       </div>
-      <div class="bordered mt-7">
-        <div class="px-2 py-4"><DataTableFilter @filter="handleFilter" @reset="resetFilter" /></div>
-        <DataTable :data="filteredRecords" itemKey="systemName">
-          <!-- <template #default="{ rowData }">
+      <div class="bordered mt-7 flex-grow overflow-hidden">
+        <div class="h-full overflow-auto">
+          <div class="px-2 py-4">
+            <DataTableFilter @filter="handleFilter" @reset="resetFilter" />
+          </div>
+          <DataTable :data="filteredRecords" itemKey="systemName">
+            <!-- <template #default="{ rowData }">
             <td>{{ rowData.systemName }}</td>
             <td>{{ rowData.customerName }}</td>
             <td>{{ rowData.temperature }}</td>
@@ -340,7 +343,8 @@ const resetFilter = () => {
             <td>{{ rowData.voltage }}</td>
             <td>{{ rowData.soc }}</td>
           </template> -->
-        </DataTable>
+          </DataTable>
+        </div>
       </div>
     </div>
   </div>

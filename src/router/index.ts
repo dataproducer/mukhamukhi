@@ -1,29 +1,50 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
-import NotFoundView from '../views/NotFoundView.vue'
-import MainLayout from '../layouts/MainLayout.vue'
-import UIView from '../views/UIView.vue'
-import IntelligenceView from '@/views/IntelligenceView.vue'
-import AnalysisView from '@/views/AnalysisView.vue'
+
+import NotFoundView from '@/views/NotFoundView.vue'
+import UIView from '@/views/UIView.vue'
+
+import MainLayout from '@/layouts/MainLayout.vue'
+
+// Overview
+import OverviewLayout from '@/layouts/OverviewLayout.vue'
+import OverviewGrid from '@/views/overview/Grid.vue'
+import OverviewRadial from '@/views/overview/Radial.vue'
+import OverviewPlot from '@/views/overview/Plot.vue'
+
+// Intelligence
+import IntelligenceLayout from '@/layouts/IntelligenceLayout.vue'
+
+// Analysis
+import AnalysisLayout from '@/layouts/AnalysisLayout.vue'
 
 const routes = [
+  {
+    path: '/',
+    redirect: '/overview',
+  },
   {
     path: '/',
     component: MainLayout,
     children: [
       {
-        path: '/',
-        component: HomeView,
+        path: 'overview',
+        component: OverviewLayout,
+        redirect: '/overview/radial',
+        children: [
+          { path: 'radial', name: 'OverviewRadial', component: OverviewRadial },
+          { path: 'plot', name: 'OverviewPlot', component: OverviewPlot },
+          { path: 'grid', name: 'OverviewGrid', component: OverviewGrid },
+        ],
       },
       {
         path: '/analysis',
         name: 'analysis',
-        component: AnalysisView,
+        component: AnalysisLayout,
       },
       {
         path: '/intelligence',
         name: 'intelligence',
-        component: IntelligenceView,
+        component: IntelligenceLayout,
       },
       {
         path: '/:pathMatch(.*)*',

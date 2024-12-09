@@ -1,14 +1,15 @@
 <script setup lang="ts">
-const { period } = withDefaults(defineProps<{ period?: 'day' | 'week' | 'month' }>(), {
-  period: 'day',
-})
-const card = {
+import { computed } from 'vue'
+import useNamePlateCard from './useNamePlateCard'
+
+const { nameplateEnergy, isLoading, error } = useNamePlateCard()
+
+const card = computed(() => ({
   title: 'Nameplate Energy',
-  value: 352,
+  value: nameplateEnergy.value,
   unit: 'MWh',
-  graph: '/dummy/pie.png',
-}
+}))
 </script>
 <template>
-  <ValueCard :card="card" :period="period" />
+  <ValueCard :card="card" v-if="!error" :isLoading="isLoading" class="h-[125px]" />
 </template>

@@ -1351,10 +1351,8 @@ export default function (parent) {
   var mouseOverDatum = null
 
   function lineAreaMouseMove(ev, d, i) {
-    console.log('>>>>', ev, d, i)
     var angle = getRadialAngle(ev).angle
     var index = Math.round(d.seriesScale(angle))
-    console.log('>>>> index', index, mouseOverDatum)
     if (mouseOverDatum != null && mouseOverDatum != d[index]) {
       scope.dispatch.apply('mouseout', viz, [this, mouseOverDatum, d.indexOf(mouseOverDatum)])
       mouseOverDatum = d[index]
@@ -1363,7 +1361,6 @@ export default function (parent) {
   }
 
   function lineAreaMouseOver(ev, d, i) {
-    console.log('lineAreaMouseOver', d, i)
     var angle = getRadialAngle(ev).angle
     var index = Math.round(d.seriesScale(angle))
     mouseOverDatum = d[index]
@@ -1798,7 +1795,6 @@ export default function (parent) {
   }
 
   function dataTipRenderer(tip, e, ev, d, i, j, x, y) {
-    console.log('dataTipRenderer', i)
     if (!d.series.dataTipLabels) return false
 
     var bounds = e.getBoundingClientRect()
