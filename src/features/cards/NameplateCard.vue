@@ -11,5 +11,5 @@ const card = computed(() => ({
 }))
 </script>
 <template>
-  <ValueCard :card="card" v-if="!error" :isLoading="isLoading" class="h-[125px]" />
+  <ValueCard :card="card" v-if="!error" :isLoading="isLoading" />
 </template>

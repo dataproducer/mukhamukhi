@@ -32,39 +32,41 @@ const button = computed(() => {
   return {
     text: mode.value === 'charge' ? 'Charging' : 'Discharging',
     color: mode.value === 'charge' ? 'bg-green-100' : 'bg-yellow-100',
-    mode: mode.value === 'charge' ? 'in' : 'out',
+    mode: mode.value === 'charge' ? '-rotate-90' : 'rotate-90',
   }
 })
 </script>
 
 <template>
-  <div v-if="!error">
-    <ValueCard :card="card" :isLoading="isLoading">
-      <template #title>
-        <ValueCardTitle>Global Energy</ValueCardTitle>
-        <button
-          class="w-[120px] inline-flex translate-x-[16px] items-center gap-2 rounded-lg px-2 py-1 text-sm"
-          :class="[mode === 'charge' ? 'bg-green-100' : 'bg-yellow-100']"
-          @click="mode = mode === 'charge' ? 'discharge' : 'charge'"
-        >
-          <ValueCardBullet :dir="mode === 'charge' ? 'in' : 'out'" class="h-4" />{{ button.text }}
-        </button>
-      </template>
-      <template #value>
-        <ValueCardValue>{{ data.main }} <template #unit>MWh</template></ValueCardValue>
-      </template>
-      <template #stats>
-        <ValueCardStat>
-          <template #bullet>
-            <ValueCardBullet
-              :dir="mode === 'charge' ? 'in' : 'out'"
-              class="h-4"
-              :class="[button.color]"
-            />
-          </template>
-          {{ data.bullet }} MWh global run-time hours
-        </ValueCardStat>
-      </template>
-    </ValueCard>
-  </div>
+  <ValueCard :card="card" :isLoading="isLoading" v-if="!error">
+    <template #title>
+      <ValueCardTitle>Global Energy</ValueCardTitle>
+      <button
+        class="w-[120px] inline-flex translate-x-[16px] items-center gap-2 rounded-lg px-2 py-1 text-sm transition-all transition-duration-300"
+        :class="[mode === 'charge' ? 'bg-green-100' : 'bg-yellow-100']"
+        @click="mode = mode === 'charge' ? 'discharge' : 'charge'"
+      >
+        <Icon
+          name="arrow"
+          class="h-4 transform text-midnight transition-all transition-duration-300"
+          :class="button.mode"
+        />{{ button.text }}
+      </button>
+    </template>
+    <template #value>
+      <ValueCardValue>{{ data.main }} <template #unit>MWh</template></ValueCardValue>
+    </template>
+    <template #stats>
+      <ValueCardStat>
+        <template #bullet>
+          <ValueCardBullet
+            :dir="mode === 'charge' ? 'in' : 'out'"
+            class="h-4"
+            :class="[button.color]"
+          />
+        </template>
+        {{ data.bullet }} MWh global run-time hours
+      </ValueCardStat>
+    </template>
+  </ValueCard>
 </template>

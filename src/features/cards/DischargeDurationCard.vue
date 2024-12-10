@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import useDischargeDurationCard from './useDischargeDurationCard'
 import DischargeDurationChart from './DischargeDurationChart.vue'
 
-const { data, isLoading } = useDischargeDurationCard()
+const { data, isLoading, error } = useDischargeDurationCard()
 
 const { period } = withDefaults(defineProps<{ period?: 'day' | 'week' | 'month' }>(), {
   period: 'day',
@@ -23,7 +23,7 @@ const series = computed(() => [
 ])
 </script>
 <template>
-  <ValueCard :card="card" :period="period" :isLoading="isLoading" class="h-[209px]">
+  <ValueCard :card="card" :period="period" :isLoading="isLoading" v-if="!error">
     <template #graph>
       <DischargeDurationChart :series="series" />
     </template>
