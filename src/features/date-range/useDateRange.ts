@@ -37,6 +37,7 @@ export const useDateRange = () => {
     const start = new Date(today)
     start.setDate(today.getDate() - (intervalDays - 1)) // Subtract interval days
     const startDate = start.toLocaleDateString('en-US') // Format: mm/dd/yyyy
+    console.log('chaged', startDate, endDate)
     return { startDate, endDate }
   })
 
