@@ -12,5 +12,5 @@ const props = withDefaults(
 const textSize = computed(() => (props.size === 'base' ? 'text-xl' : 'text-base'))
 </script>
 <template>
-  <h3 class="font-bold" :class="[textSize]"><slot /></h3>
+  <h3 class="text-nowrap font-bold" :class="[textSize]"><slot /></h3>
 </template>

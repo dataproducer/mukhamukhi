@@ -21,6 +21,7 @@ provideLoadingState(computed(() => props.isLoading))
 
 const mode = ref<0 | 1>(0)
 const _card = computed(() => (Array.isArray(props.card) ? props.card[mode.value] : props.card))
+const cardPadding = computed(() => (props.size === 'base' ? 'px-8 py-4' : 'py-[6px] px-[10px]'))
 
 // function getStatDirection(key: string, stats: Stats): 'up' | 'down' | 'in' | 'out' | 'none' {
 //   if (key === 'variance') return stats.variance && stats.variance > 0 ? 'up' : 'down'
@@ -37,7 +38,7 @@ const _card = computed(() => (Array.isArray(props.card) ? props.card[mode.value]
 </script>
 
 <template>
-  <div class="bordered overflow-hidden bg-white px-8 py-3 text-midnight">
+  <div class="bordered overflow-hidden bg-white text-midnight" :class="[cardPadding]">
     <div class="h-7 flex items-center justify-between">
       <slot name="title" :card="card">
         <ValueCardTitle :size="size">{{ _card?.title }}</ValueCardTitle>
@@ -56,7 +57,7 @@ const _card = computed(() => (Array.isArray(props.card) ? props.card[mode.value]
         </button>
       </slot>
     </div>
-    <div class="flex items-center justify-between" :class="[size === 'base' ? 'h-18' : 'h-13']">
+    <div class="flex items-center justify-between" :class="[size === 'base' ? 'h-13' : 'h-10']">
       <slot name="value" :card="card">
         <ValueCardValue :size="size">
           {{ _card.value && _card?.value }}

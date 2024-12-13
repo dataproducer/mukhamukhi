@@ -1,4 +1,4 @@
-import { useQuery, type UseQueryOptions } from '@tanstack/vue-query'
+import { useQuery } from '@tanstack/vue-query'
 import { useDateRange } from '@/features/date-range/useDateRange'
 import api from '@/api'
 

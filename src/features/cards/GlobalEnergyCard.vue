@@ -8,6 +8,7 @@ const props = defineProps<{
   discharging: number
   globalRuntime: number
   isLoading: boolean
+  size?: 'sm' | 'base'
 }>()
 const card = computed((): [Card, Card] => [
   {
@@ -32,7 +33,7 @@ const card = computed((): [Card, Card] => [
   {
     title: 'Global Energy',
     value: formatValue(props.globalRuntime, 2),
-    unit: 'kWh',
+    unit: 'MWh',
     toggle: {
       label: 'Discharging',
       buttonClass: 'bg-green-100',
@@ -51,5 +52,5 @@ const card = computed((): [Card, Card] => [
 ])
 </script>
 <template>
-  <ValueCard :card="card" :isLoading="isLoading" />
+  <ValueCard :card="card" :isLoading="isLoading" :size="size" />
 </template>

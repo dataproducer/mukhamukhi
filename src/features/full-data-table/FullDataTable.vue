@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends DataItem">
-import { ref } from 'vue'
+import { computed } from 'vue'
 
 import {
   type DataItem,
@@ -20,11 +20,11 @@ const props = defineProps<{
   perPage?: number
 }>()
 
-const { setFilter, filteredRecords, resetFilter } = useDataTable(ref(props.data))
+const { setFilter, filteredRecords, resetFilter } = useDataTable(computed(() => props.data))
 </script>
 
 <template>
-  <div class="mt-9 w-full flex flex-grow flex-col overflow-hidden">
+  <div class="w-full flex flex-grow flex-col overflow-hidden">
     <div>
       <slot name="filter">
         <DataTableFilter @filter="setFilter" @reset="resetFilter" />

@@ -7,6 +7,7 @@ const props = defineProps<{
   min: number
   max: number
   isLoading: boolean
+  size?: 'sm' | 'base'
 }>()
 const card = computed(() => ({
   title: 'SoC',
@@ -19,5 +20,5 @@ const card = computed(() => ({
 }))
 </script>
 <template>
-  <ValueCard :card="card" :isLoading="isLoading" />
+  <ValueCard :card="card" :isLoading="isLoading" :size="size" />
 </template>

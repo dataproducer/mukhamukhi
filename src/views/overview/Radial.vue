@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useOverview } from '@/features/overview/useOverview'
+import { useFleetSummary } from '@/api'
 import {
   SystemsCard,
   GlobalEnergyCard,
@@ -7,10 +7,10 @@ import {
   NameplateEnergyCard,
 } from '@/features/cards'
 
-const { data, isLoading } = useOverview()
+const { data, isLoading } = useFleetSummary()
 </script>
 <template>
-  <div class="h-full w-full flex gap-12">
+  <div class="mt-11 h-full w-full flex gap-12">
     <div class="h-full min-w-[330px] w-[330px] flex flex-col gap-12 overflow-auto">
       <SystemsCard
         :systems="data?.system_count"

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/vue-query'
 import { useDateRange } from '@/features/date-range/useDateRange'
-import api from '@/api'
+import { api } from '@/api'
 
 const fetchOverview = async (params: { in_start_date: string; in_end_date: string }) => {
   const response = await api.get('/rpc/get_fleet_summary', { params })

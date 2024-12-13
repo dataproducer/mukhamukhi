@@ -6,6 +6,7 @@ const props = defineProps<{
   sum: number
   total: number
   isLoading: boolean
+  size?: 'sm' | 'base'
 }>()
 const card = computed(() => ({
   title: 'Nameplate Energy',
@@ -22,5 +23,5 @@ const card = computed(() => ({
 }))
 </script>
 <template>
-  <ValueCard :card="card" :isLoading="isLoading" />
+  <ValueCard :card="card" :isLoading="isLoading" :size="size" />
 </template>

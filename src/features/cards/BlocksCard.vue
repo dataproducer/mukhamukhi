@@ -3,19 +3,20 @@ import { computed } from 'vue'
 
 const props = defineProps<{
   blocks: number
-  a: number
-  b: number
+  charge: number
+  discharge: number
   isLoading: boolean
+  size?: 'sm' | 'base'
 }>()
 const card = computed(() => ({
   title: 'Blocks',
   value: props.blocks,
   stats: [
-    { label: props.a + ' discharging', bulletClass: 'bg-green-100 h-4' },
-    { label: props.b + ' chargng', bulletClass: 'bg-yellow-100 h-4' },
+    { label: props.discharge + ' discharging', bulletClass: 'bg-green-100 h-4' },
+    { label: props.charge + ' chargng', bulletClass: 'bg-yellow-100 h-4' },
   ],
 }))
 </script>
 <template>
-  <ValueCard :card="card" :isLoading="isLoading" />
+  <ValueCard :card="card" :isLoading="isLoading" :size="size" />
 </template>

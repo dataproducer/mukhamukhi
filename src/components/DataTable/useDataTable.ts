@@ -7,18 +7,17 @@ export const useDataTable = <T extends DataItem>(records: Ref<T[]>) => {
   const filterCriteria = ref<FilterItem | null>(null)
 
   const filteredRecords = computed(() => {
-    if (!filterCriteria.value || !filterCriteria.value.value) {
+    const criteria = filterCriteria.value
+    if (!criteria || !criteria.value) {
       return records.value
     }
-    return searchByValue(
-      records.value,
-      filterCriteria.value.value,
-      filterCriteria.value.field ? [filterCriteria.value.field] : undefined,
-    )
+
+    const { value, field } = criteria
+    return searchByValue(records.value, value, field ? [field] : undefined)
   })
 
-  const setFilter = (search: FilterItem) => {
-    filterCriteria.value = search
+  const setFilter = (criteria: FilterItem) => {
+    filterCriteria.value = criteria
   }
 
   const resetFilter = () => {

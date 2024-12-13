@@ -9,6 +9,7 @@ const props = defineProps<{
   between6And10: number
   greaterThan10: number
   isLoading: boolean
+  size?: 'sm' | 'base'
 }>()
 const card = computed(() => ({
   title: 'Average Discharge Duration',
@@ -29,11 +30,16 @@ const card = computed(() => ({
   ],
   chart: {
     component: 'donut-chart',
-    series: [props.lessThan4, props.between4And6, props.between6And10, props.greaterThan10],
+    series: [
+      props.lessThan4 || 0,
+      props.between4And6 || 0,
+      props.between6And10 || 0,
+      props.greaterThan10 || 0,
+    ],
     labels: ['< 4 hours', '4-6 hours', '6-10 hours', '10+ hours'],
   },
 }))
 </script>
 <template>
-  <ValueCard :card="card" :isLoading="isLoading" />
+  <ValueCard :card="card" :isLoading="isLoading" :size="size" />
 </template>

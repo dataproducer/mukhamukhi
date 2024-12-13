@@ -1,8 +1,6 @@
-import axios from 'axios'
+import api from './api'
+import { useFleetList, type FleetList } from './useFleetList'
+import { useFleetSummary, type FleetSummary } from './useFleetSummary'
 
-export default axios.create({
-  baseURL: '/api',
-  headers: {
-    'Content-Type': 'application/json',
-  },
-})
+export { api, useFleetList, useFleetSummary }
+export type { FleetList, FleetSummary }

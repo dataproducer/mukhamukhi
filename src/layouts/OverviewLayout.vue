@@ -28,7 +28,7 @@ const routes = {
       /></RouterLink>
     </nav>
   </NavBar>
-  <div class="contained max-h-full flex flex-grow items-start overflow-hidden pt-7">
+  <div class="contained max-h-full flex flex-grow items-start overflow-hidden">
     <router-view :key="$route.fullPath" />
   </div>
 </template>
