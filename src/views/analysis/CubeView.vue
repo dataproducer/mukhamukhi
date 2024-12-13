@@ -139,7 +139,7 @@ const headers = [
       </div>
     </div>
 
-    <FlexLayout class="flex-grow">
+    <FlexLayout class="flex-grow gap-4">
       <div class="h-[169px] w-full flex flex-none gap-4">
         <ValueCard
           v-for="(card, ndx) in cards"

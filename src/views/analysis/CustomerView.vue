@@ -111,12 +111,12 @@ const headers = [
 </script>
 <template>
   <NavBar> <DateRange /></NavBar>
-  <div class="contained max-h-full flex flex-grow flex-col items-start overflow-hidden pt-7">
+  <div class="contained max-h-full flex flex-grow flex-col items-start gap-6 overflow-hidden pt-7">
     <div class="w-full flex gap-4">
       <ValueCard v-for="card in cards" :key="card.title" :card="card" size="sm" class="flex-grow" />
     </div>
 
-    <div class="mt-7 w-full flex flex-grow flex-col overflow-hidden">
+    <div class="w-full flex flex-grow flex-col overflow-hidden">
       <div class="py-4">
         <DataTableFilter @filter="setFilter" @reset="resetFilter" />
       </div>
