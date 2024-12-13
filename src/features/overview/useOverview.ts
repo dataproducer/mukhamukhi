@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/vue-query'
-import { defineStore } from 'pinia'
 import { useDateRange } from '@/features/date-range/useDateRange'
 
 import api from '@/api'
@@ -9,18 +8,21 @@ const fetchOverview = async (params: { in_start_date: string; in_end_date: strin
   return response.data
 }
 
-export default defineStore('overview', () => {
+export const useOverview = () => {
   const dateRange = useDateRange()
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['chargeDischarge', dateRange.dateRange],
+    queryKey: [
+      'chargeDischarge',
+      dateRange.dateRange.value.startDate,
+      dateRange.dateRange.value.endDate,
+    ],
     queryFn: () =>
       fetchOverview({
         in_start_date: dateRange.dateRange.value.startDate,
         in_end_date: dateRange.dateRange.value.endDate,
       }),
     select: (data) => {
-      console.log(data)
       return data[0]
     },
   })
@@ -30,4 +32,4 @@ export default defineStore('overview', () => {
     isLoading,
     error,
   }
-})
+}
