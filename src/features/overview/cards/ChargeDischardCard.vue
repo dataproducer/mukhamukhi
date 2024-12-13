@@ -46,11 +46,11 @@ const button = computed(() => {
         :class="[mode === 'charge' ? 'bg-green-100' : 'bg-yellow-100']"
         @click="mode = mode === 'charge' ? 'discharge' : 'charge'"
       >
-        <Icon
-          name="arrow"
-          class="h-4 transform text-midnight transition-all transition-duration-300"
-          :class="button.mode"
-        />{{ button.text }}
+        <span class="w-4">
+          <ArrowIcon
+            class="h-4 transform text-midnight transition-all transition-duration-300"
+            :class="button.mode" /></span
+        >{{ button.text }}
       </button>
     </template>
     <template #value>

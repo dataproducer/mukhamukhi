@@ -3,6 +3,7 @@ export type Header = {
   key: string
   label: string
   sortByKey?: string | null
+  colgroupClass?: string
 }
 
 export type DataItem = {

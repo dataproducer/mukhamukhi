@@ -114,6 +114,27 @@ function createSeries(data: any) {
   return [tempSeries, pollutionSeries, droughtSeries, fireSeries]
 }
 
+// const data24 = {
+//   calfire: Data.calfire.slice(1000, 1024),
+//   drought: Data.drought.slice(1000, 1024),
+//   pollution: Data.pollution.slice(1000, 1024),
+//   temps: Data.temps.slice(1000, 1024),
+// }
+
+// const data7 = {
+//   calfire: Data.calfire.slice(0, 7),
+//   drought: Data.drought.slice(0, 7),
+//   pollution: Data.pollution.slice(0, 7),
+//   temps: Data.temps.slice(0, 7),
+// }
+
+// const data30 = {
+//   calfire: Data.calfire.slice(0, 30),
+//   drought: Data.drought.slice(0, 30),
+//   pollution: Data.pollution.slice(0, 30),
+//   temps: Data.temps.slice(0, 30),
+// }
+
 const ringChartSeries = createSeries(Data)
 
 const vizProps = ref([
@@ -121,7 +142,7 @@ const vizProps = ref([
   { outerRadius: '50%' },
   { innerRadius: 100 },
   { xTickCount: 24 },
-  { dateRange: () => [new Date('01/01/2000'), new Date('09/01/2018')] },
+  { dateRange: () => [new Date('12/23/2006'), new Date('12/28/2006')] },
 ])
 
 const vizStyles = ref([

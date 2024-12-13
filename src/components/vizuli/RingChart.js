@@ -299,7 +299,7 @@ export default function (parent) {
     dataTipRenderer: dataTipRenderer,
   }
 
-  var styleColors = ['#f00a0a', '#F57C00', '#FF9800', '#FFEB3B', '#C2185B'] //['#FFA000', '#FF5722', '#F57C00', '#FF9800', '#FFEB3B']; //['#f00a0a', '#C2185B', '#F57C00', '#FF9800', '#FFEB3B'];
+  var styleColors = ['#7ACC00', '#0A4635', '#009A43', '#CDDE00', '#A7A7A7'] //['#FFA000', '#FF5722', '#F57C00', '#FF9800', '#FFEB3B']; //['#f00a0a', '#C2185B', '#F57C00', '#FF9800', '#FFEB3B'];
 
   var styles = {
     'background-opacity': 1,
@@ -1417,9 +1417,10 @@ export default function (parent) {
     // Update the background
     selection
       .selectAll('.vz-background')
-      .style('fill', function () {
-        return 'url(#' + styles_backgroundGradient.attr('id') + ')'
-      })
+      // .style('fill', function () {
+      //   return 'url(#' + styles_backgroundGradient.attr('id') + ')'
+      // })
+      .style('fill', 'none')
       .style('opacity', viz.getStyle('background-opacity'))
 
     // Hide the plot background

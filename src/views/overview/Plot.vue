@@ -334,8 +334,9 @@ const resetFilter = () => {
           <div class="px-2 py-4">
             <DataTableFilter @filter="handleFilter" @reset="resetFilter" />
           </div>
-          <DataTable :data="filteredRecords" itemKey="systemName">
-            <!-- <template #default="{ rowData }">
+          <div class="px-2">
+            <DataTable :data="filteredRecords" itemKey="systemName">
+              <!-- <template #default="{ rowData }">
             <td>{{ rowData.systemName }}</td>
             <td>{{ rowData.customerName }}</td>
             <td>{{ rowData.temperature }}</td>
@@ -343,7 +344,8 @@ const resetFilter = () => {
             <td>{{ rowData.voltage }}</td>
             <td>{{ rowData.soc }}</td>
           </template> -->
-          </DataTable>
+            </DataTable>
+          </div>
         </div>
       </div>
     </div>

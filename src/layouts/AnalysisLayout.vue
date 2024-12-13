@@ -1,3 +1,9 @@
+<script setup lang="ts">
+import { Breadcrumbs } from '@/features/breadcrumbs'
+</script>
 <template>
-  <div>Analysis</div>
+  <Breadcrumbs />
+  <div class="max-h-full flex flex-grow flex-col overflow-hidden">
+    <router-view />
+  </div>
 </template>

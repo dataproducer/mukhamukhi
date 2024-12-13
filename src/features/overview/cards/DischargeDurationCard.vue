@@ -2,30 +2,29 @@
 import { computed } from 'vue'
 import useDischargeDurationCard from './useDischargeDurationCard'
 import DischargeDurationChart from './DischargeDurationChart.vue'
+import { formatValue } from '@/utils/number'
 
 const { data, isLoading, error } = useDischargeDurationCard()
 
-const { period } = withDefaults(defineProps<{ period?: 'day' | 'week' | 'month' }>(), {
-  period: 'day',
-})
+const { period = 'day' } = defineProps<{ period?: 'day' | 'week' | 'month' }>()
 const card = computed(() => ({
   title: 'Average Discharge Duration',
-  value: data?.value?.avg_run_time,
+  value: formatValue(data?.value?.avg_discharge_duration || 0, 2),
   unit: 'Hours',
   graph: '/dummy/pie.png',
   stats: {},
 }))
 const series = computed(() => [
-  data?.value?.percent_less_than_4,
-  data?.value?.percent_between_4_and_6,
-  data?.value?.percent_between_6_and_10,
-  data?.value?.percent_greater_than_10,
+  data?.value?.percent_less_than_4 || 0,
+  data?.value?.percent_between_4_and_6 || 0,
+  data?.value?.percent_between_6_and_10 || 0,
+  data?.value?.percent_greater_than_10 || 0,
 ])
 </script>
 <template>
   <ValueCard :card="card" :period="period" :isLoading="isLoading" v-if="!error">
     <template #graph>
-      <DischargeDurationChart :series="series" />
+      <DischargeDurationChart :series="series" class="h-10" />
     </template>
     <template #stats>
       <ValueCardStat class="mt-2">

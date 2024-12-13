@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { greenery, forest, pear, clover } from '@/config/colors'
 
-const { series } = withDefaults(defineProps<{ series: number[] }>(), { series: () => [] })
+const props = defineProps<{ series?: number[]; colors?: string[] }>()
+
 const chartOptions = {
   chart: {
     width: 60,
@@ -11,16 +12,12 @@ const chartOptions = {
     enabled: false,
   },
   legend: { show: false },
-  colors: [pear, greenery, forest, clover],
+  colors: props.colors ?? [pear, greenery, forest, clover],
   responsive: [],
 }
 </script>
 <template>
-  <apexchart
-    type="donut"
-    :options="chartOptions"
-    :series="series"
-    height="60"
-    width="60"
-  ></apexchart>
+  <div v-if="series">
+    <apexchart type="donut" :options="chartOptions" :series="series" width="60"></apexchart>
+  </div>
 </template>

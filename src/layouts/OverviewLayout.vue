@@ -1,30 +1,21 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import useOverview from '@/features/overview/useOverview'
+// import useOverview from '@/features/overview/useOverview'
+import DateRange from '@/features/date-range/DateRange.vue'
 
-const overview = useOverview()
+// const overview = useOverview()
 
 const routes = {
-  'grid-view': '/overview/grid',
-  'plot-view': '/overview/plot',
-  'radial-view': '/overview/radial',
+  // 'grid-view': '/overview/grid',
+  // 'plot-view': '/overview/plot',
+  // 'radial-view': '/overview/radial',
 }
 </script>
 
 <template>
   <NavBar class="flex-none">
     <nav class="flex gap-5">
-      <button
-        v-for="(label, $interval) in overview.intervals"
-        @click="overview.setInterval($interval)"
-        :key="$interval"
-        class="font-bold transition-colors duration-200"
-        :class="[
-          overview.interval === $interval ? 'text-clover' : 'text-midnight hover:(text-pear)',
-        ]"
-      >
-        {{ $interval }}
-      </button>
+      <DateRange />
     </nav>
     <nav class="flex gap-4">
       <RouterLink

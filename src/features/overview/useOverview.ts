@@ -1,19 +1,33 @@
-import { ref, computed, type Ref } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
 import { defineStore } from 'pinia'
+import { useDateRange } from '@/features/date-range/useDateRange'
+
+import api from '@/api'
+
+const fetchOverview = async (params: { in_start_date: string; in_end_date: string }) => {
+  const response = await api.get('/rpc/get_fleet_summary', { params })
+  return response.data
+}
 
 export default defineStore('overview', () => {
-  const intervals = {
-    'Last day': 1,
-    'Last 7 days': 7,
-    'Last 30 days': 30,
-  }
+  const dateRange = useDateRange()
 
-  const interval: Ref<keyof typeof intervals> = ref('Last day')
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['chargeDischarge', dateRange.dateRange],
+    queryFn: () =>
+      fetchOverview({
+        in_start_date: dateRange.dateRange.value.startDate,
+        in_end_date: dateRange.dateRange.value.endDate,
+      }),
+    select: (data) => {
+      console.log(data)
+      return data[0]
+    },
+  })
 
   return {
-    interval,
-    intervals,
-    setInterval: (value: keyof typeof intervals) => (interval.value = value),
-    intervalValue: computed(() => intervals[interval.value]),
+    data,
+    isLoading,
+    error,
   }
 })

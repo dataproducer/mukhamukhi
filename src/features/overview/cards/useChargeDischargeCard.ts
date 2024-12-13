@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/vue-query'
 import { computed, type Ref } from 'vue'
 
-import useOverview from '../overview/useOverview'
+import { useDateRange } from '@/features/date-range/useDateRange'
 import api from '@/api'
 
 const fetchChargeDischarge = async (interval: Ref<number>) => {
@@ -26,16 +26,15 @@ const fetchDischargeDuration = async (interval: Ref<number>) => {
 
 // Use Vue Query to fetch the data
 export default () => {
-  const overview = useOverview()
-  const interval = computed(() => overview.intervalValue)
+  const dateRange = useDateRange()
 
   const {
     data: chargeDischarge,
     isLoading: chargeDischargeIsLoading,
     error: chargeDischargeError,
   } = useQuery({
-    queryKey: ['chargeDischarge', interval],
-    queryFn: () => fetchChargeDischarge(interval),
+    queryKey: ['chargeDischarge', dateRange.intervalValue],
+    queryFn: () => fetchChargeDischarge(dateRange.intervalValue),
     select: (data) => data[0],
   })
 
@@ -44,8 +43,8 @@ export default () => {
     isLoading: storedEnergyIsLoading,
     error: storedEnergyError,
   } = useQuery({
-    queryKey: ['storedEnergy', interval],
-    queryFn: () => fetchStoredEnergy(interval),
+    queryKey: ['storedEnergy', dateRange.intervalValue],
+    queryFn: () => fetchStoredEnergy(dateRange.intervalValue),
     select: (data) => data[0],
   })
 
@@ -54,8 +53,8 @@ export default () => {
     isLoading: dischargeDurationIsLoading,
     error: dischargeDurationError,
   } = useQuery({
-    queryKey: ['chargeDuration', interval],
-    queryFn: () => fetchDischargeDuration(interval),
+    queryKey: ['chargeDuration', dateRange.intervalValue],
+    queryFn: () => fetchDischargeDuration(dateRange.intervalValue),
     select: (data) => ({
       percent_less_than_4: data[0].percent_less_than_4 || 0,
       percent_between_4_and_6: data[0].percent_between_4_and_6 || 0,

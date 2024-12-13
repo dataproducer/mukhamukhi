@@ -10,5 +10,7 @@ export const formatValue = (apiNumber: number, precision?: number) => {
     integerPart.length > 3 ? integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : integerPart
 
   // Recombine the formatted integer and original decimal part (if any)
-  return decimalPart !== undefined ? `${formattedInteger}.${decimalPart}` : formattedInteger
+  return decimalPart !== undefined && Number(decimalPart) > 0
+    ? `${formattedInteger}.${decimalPart}`
+    : formattedInteger
 }

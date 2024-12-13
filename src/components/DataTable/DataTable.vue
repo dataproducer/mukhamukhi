@@ -25,8 +25,6 @@ const canDelete = getCurrentInstance()?.vnode.props?.onDelete !== undefined
 const canEdit = getCurrentInstance()?.vnode.props?.onEdit !== undefined
 const rowClick = getCurrentInstance()?.vnode.props?.onRowClick !== undefined
 
-const rowKey = (item: T) => item[props.itemKey]
-
 const resolvedHeaders = computed(() => {
   let headers: Header[] = []
   if (props.headers && props.headers.length > 0) {
@@ -100,12 +98,20 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
 </script>
 
 <template>
-  <table class="relative w-full">
+  <table class="relative w-full border-[.5px] border-border">
+    <colgroup v-if="headers">
+      <col
+        v-for="header in resolvedHeaders"
+        :key="header.key"
+        class="[header.colgroup ?? 'w-[20%]']"
+      />
+    </colgroup>
     <div
       v-if="loading"
       class="absolute inset-0 z-10 flex items-center justify-center bg-gray-200 bg-opacity-20"
     />
     <thead>
+      <!-- TODO: update sorting icon-->
       <tr class="relative border-b border-b-gray-200">
         <th
           v-for="header in resolvedHeaders"
@@ -144,7 +150,7 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
       <tr
         v-for="(item, index) in sortedItems"
         :key="item._data_table_key"
-        class="hover:bg-gray-25 cursor-pointer border-b-gray-200"
+        class="hover:bg-gray-25 border-b-gray-200"
         :class="[
           props.alternateRowFill && index % 2 !== 0 ? 'bg-gray-50' : '',
           index !== sortedItems.length - 1 ? 'border-b' : '',
