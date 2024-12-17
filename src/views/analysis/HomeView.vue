@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { useRoute } from 'vue-router'
 import { useBreadcrumbsStore } from '@/features/breadcrumbs'
 import DateRange from '@/features/date-range/DateRange.vue'
 import { SwitchView, useGetView } from '@/features/switch-view'
 
 import { useFleetSummary, useFleetList } from '@/api'
 
-import FullDataTable from '@/features/full-data-table/FullDataTable.vue'
+import {
+  FullDataTable,
+  MainTableCell,
+  GlobalEnergyCell,
+  StatusCell,
+} from '@/features/full-data-table/'
 
 import {
   SystemsCard,
@@ -18,8 +22,6 @@ import {
 
 const { data: summary, isLoading: isSummaryLoading } = useFleetSummary()
 const { data: list } = useFleetList()
-
-const route = useRoute()
 
 const { updateBreadcrumbs } = useBreadcrumbsStore()
 updateBreadcrumbs({ label: 'Analysis Home', url: '/analysis' })
@@ -87,49 +89,18 @@ const headers = [
         size="sm"
         class="flex-1"
       />
-      <!-- <ValueCard v-for="(card, ndx) in cards" :key="ndx" :card="card" size="sm" class="flex-grow" /> -->
     </div>
     <Transition name="fade">
       <LineChart class="h-full" v-if="view === 'trend'" />
       <FullDataTable :data="list || []" :headers="headers" itemKey="systemNasme" v-else>
         <template #customer_name="{ rowData }">
-          <td>
-            <router-link :to="`${route.path}/${rowData.customer_id}`" class="font-bold">
-              {{ rowData.customer_name }}</router-link
-            >
-          </td>
+          <MainTableCell :label="rowData.customer_name" :id="rowData.customer_id" />
         </template>
         <template #totalEnergy="{ rowData }">
-          <td>
-            <div class="flex flex-col gap-2">
-              <div
-                class="h-4 flex items-center gap-[10px] rounded bg-green-100 px-3 text-xs text-eos-forest"
-              >
-                <ArrowIcon class="w-[10px] -rotate-90" /><span
-                  >{{ rowData.discharge_energy }} MWh</span
-                >
-              </div>
-              <div class="h-4 flex items-center gap-2 rounded bg-yellow-100 px-3 text-xs">
-                <ArrowIcon class="w-[10px] rotate-90" /><span>{{ rowData.charge_energy }} MWh</span>
-              </div>
-            </div>
-          </td>
+          <GlobalEnergyCell :data="rowData" />
         </template>
         <template #status="{ rowData }">
-          <td>
-            <div class="flex flex-col gap-2">
-              <div
-                class="h-6 min-w-16 flex items-center gap-[10px] rounded px-3 text-xs"
-                :class="[
-                  rowData.status === 'online'
-                    ? 'bg-green-100 text-green-800'
-                    : 'bg-red-100 text-red-800',
-                ]"
-              >
-                {{ rowData.status }}
-              </div>
-            </div>
-          </td>
+          <StatusCell :status="rowData.status" />
         </template>
         <template #avg_soc="{ rowData }">
           <td>

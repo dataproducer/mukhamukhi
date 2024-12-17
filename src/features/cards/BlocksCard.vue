@@ -2,9 +2,9 @@
 import { computed } from 'vue'
 
 const props = defineProps<{
-  blocks: number
-  charge: number
-  discharge: number
+  blocks?: number
+  charge?: number
+  discharge?: number
   isLoading: boolean
   size?: 'sm' | 'base'
 }>()

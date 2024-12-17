@@ -1,15 +1,25 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { useBreadcrumbsStore } from '@/features/breadcrumbs'
 import DateRange from '@/features/date-range/DateRange.vue'
-import { useDataTable } from '@/components/DataTable'
-import sampleRecords from '@/assets/sample-records.json'
-import type { Card } from '@/components/ValueCard/types'
+import { SwitchView, useGetView } from '@/features/switch-view'
+
+import { useCustomerSummary, useSystemsList } from '@/api'
+
+import { FullDataTable, MainTableCell, GlobalEnergyCell } from '@/features/full-data-table/'
+
+import {
+  SystemsCard,
+  StringsCard,
+  GlobalEnergyCard,
+  AverageDurationCard,
+  SocCard,
+} from '@/features/cards'
 
 const route = useRoute()
-const customerId = computed(() => route.params.customerId)
+const customerId = computed(() => Number(route.params.customerId))
 
 const { updateBreadcrumbs } = useBreadcrumbsStore()
 
@@ -17,163 +27,101 @@ updateBreadcrumbs({
   label: 'Customer ' + customerId.value,
   url: route.fullPath,
 })
+const { view } = useGetView('table')
 
-const cards = ref<(Card | [Card, Card])[]>([
-  {
-    title: 'Systems',
-    value: 185,
-    stats: [{ label: '128 Customers', bulletClass: 'bg-green-100 h-4' }],
-  },
-  {
-    title: 'Strings',
-    value: 6523,
-    stats: [
-      { label: '128 Customers', bulletClass: 'bg-green-100 h-4' },
-      { label: '3 charging', bulletClass: 'bg-yellow-100 h-4' },
-    ],
-  },
-  [
-    {
-      title: 'Global Energy',
-      value: 6523,
-      unit: 'kWh',
-      toggle: {
-        label: 'Charging',
-        buttonClass: 'bg-yellow-100',
-        icon: 'ArrowIcon',
-        iconClass: 'rotate-90',
-      },
-      stats: [
-        {
-          label: '182 global run-time hours',
-          bulletClass: 'bg-yellow-100 h-4',
-          icon: 'arrow',
-          iconClass: 'rotate-90',
-        },
-      ],
-    },
-    {
-      title: 'Global Energy',
-      value: 300,
-      unit: 'kWh',
-      toggle: {
-        label: 'Discharging',
-        buttonClass: 'bg-green-100',
-        icon: 'arrow',
-        iconClass: '-rotate-90',
-      },
-      stats: [
-        {
-          label: 'MISSING THIS LABEL',
-          bulletClass: 'bg-green-100 h-4',
-          icon: 'ArrowIcon',
-          iconClass: '-rotate-90',
-        },
-      ],
-    },
-  ],
-  {
-    title: 'Average Discharge Duration',
-    value: 352,
-    stats: [
-      { label: '18% 4-6 hours', bulletClass: 'bg-eos-greenery h-4' },
-      { label: '36% 6-10 hours', bulletClass: 'bg-clover h-4' },
-      { label: '26% 10+ hours', bulletClass: 'bg-eos-forest h-4' },
-    ],
-    chart: {
-      component: 'donut-chart',
-      series: [20, 18, 36, 26],
-      labels: ['< 4 hours', '4-6 hours', '6-10 hours', '10+ hours'],
-    },
-  },
-  {
-    title: 'SoC',
-    value: 64,
-    unit: '%',
-    stats: [
-      { label: '32% min', bulletClass: 'bg-blue-100 h-4' },
-      { label: '82% max', bulletClass: 'bg-green-100 h-4' },
-    ],
-  },
-])
-
-const { setFilter, filteredRecords, resetFilter } = useDataTable(ref(sampleRecords))
+const { data: summary, isLoading: isSummaryLoading } = useCustomerSummary(customerId)
+const { data: list } = useSystemsList(customerId)
 
 const headers = [
-  { key: 'systemName', label: 'System Name', sortByKey: 'systemName', colgroup: 'w-[15%]' },
-  { key: 'inverters', label: 'Inverters', sortByKey: 'inverters', colgroup: 'w-[15%]' },
-  { key: 'block', label: 'Blocks', sortByKey: 'blocks', colgroup: 'w-[15%]' },
-  { key: 'totalEnergy', label: 'Total Energy', sortByKey: 'status', colgroup: 'w-[15%]' },
+  { key: 'system_name', label: 'System Name', sortByKey: 'system_name', colgroup: 'w-[15%]' },
+  { key: 'no_of_inverters', label: 'Inverters', sortByKey: 'no_of_inverters', colgroup: 'w-[15%]' },
+  { key: 'no_of_blocks', label: 'Blocks', sortByKey: 'no_of_blocks', colgroup: 'w-[15%]' },
+  { key: 'totalEnergy', label: 'Total Energy', sortByKey: 'totalEnergy', colgroup: 'w-[15%]' },
   { key: 'averageDuration', label: 'Average Duration', sortByKey: 'voltage', colgroup: 'w-[15%]' },
-  { key: 'soc', label: 'SoC', sortByKey: 'soc', colgroup: 'w-[15%]' },
+  { key: 'avg_soc', label: 'SoC', sortByKey: 'avg_soc', colgroup: 'w-[15%]' },
   { key: 'status', label: 'Status', sortByKey: 'status', colgroup: 'w-[15%]' },
 ]
 </script>
 <template>
-  <NavBar> <DateRange /></NavBar>
-  <div class="contained max-h-full flex flex-grow flex-col items-start gap-6 overflow-hidden pt-7">
-    <div class="w-full flex gap-4">
-      <ValueCard v-for="card in cards" :key="card.title" :card="card" size="sm" class="flex-grow" />
-    </div>
+  <NavBar
+    ><DateRange /> <SwitchView :views="{ 'table-view': 'table', 'trend-view': 'trend' }"
+  /></NavBar>
+  <FlexLayout class="contained gap-9 pt-8">
+    <div class="w-full flex gap-4 overflow-hidden">
+      <SystemsCard
+        :systems="summary?.system_count"
+        :inverters="summary?.inverter_count"
+        :isLoading="isSummaryLoading"
+        size="sm"
+        class="w-[20%] flex-1"
+      />
+      <StringsCard
+        :strings="summary?.string_count"
+        :active="summary?.string_active_count"
+        :inactive="summary?.string_inactive_count"
+        :isLoading="isSummaryLoading"
+        size="sm"
+        class="w-[20%] flex-1"
+      />
 
-    <div class="w-full flex flex-grow flex-col overflow-hidden">
-      <div class="py-4">
-        <DataTableFilter @filter="setFilter" @reset="resetFilter" />
-      </div>
-      <div class="h-full overflow-auto">
-        <DataTable
-          :data="filteredRecords"
-          itemKey="systemName"
-          class="border-[.5px] border-border"
-          :headers="headers"
-        >
-          <template #systemName="{ rowData }">
-            <td>
-              <router-link :to="`${route.path}/${rowData.id}`" class="font-bold">{{
-                rowData.systemName
-              }}</router-link>
-            </td>
-          </template>
-          <template #totalEnergy="{ rowData }">
-            <td>
-              <div class="flex flex-col gap-2">
-                <div
-                  class="h-4 flex items-center gap-[10px] rounded bg-green-100 px-3 text-xs text-eos-forest"
-                >
-                  <ArrowIcon class="w-[10px] -rotate-90" /><span>{{ rowData.discharge }}</span>
-                </div>
-                <div class="h-4 flex items-center gap-2 rounded bg-yellow-100 px-3 text-xs">
-                  <ArrowIcon class="w-[10px] rotate-90" /><span>{{ rowData.charge }}</span>
-                </div>
-              </div>
-            </td>
-          </template>
-          <template #status="{ rowData }">
-            <td>
-              <div class="flex flex-col gap-2">
-                <div
-                  class="h-6 min-w-16 flex items-center gap-[10px] rounded px-3 text-xs"
-                  :class="[
-                    rowData.status === 'Active'
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-red-100 text-red-800',
-                  ]"
-                >
-                  {{ rowData.status }}
-                </div>
-              </div>
-            </td>
-          </template>
-          <template #soc="{ rowData }">
-            <td>
-              <span class="font-bold">{{ rowData.soc }}</span>
-            </td>
-          </template>
-        </DataTable>
-      </div>
-      <div class="mt-6 text-right">
-        <DataTablePagination :page="4" :total="6054" :per-page="20" />
-      </div>
+      <GlobalEnergyCard
+        :charging="summary?.global_charge_energy"
+        :discharging="summary?.global_discharge_energy"
+        :globalRuntime="summary?.global_run_time_hours"
+        :isLoading="isSummaryLoading"
+        size="sm"
+        class="w-[20%] flex-1"
+      />
+      <AverageDurationCard
+        :averageDuration="summary?.average_discharge_duration"
+        :lessThan4="summary?.discharge_percentage_less_4"
+        :between4And6="summary?.discharge_percentage_between_4_6"
+        :between6And10="summary?.discharge_percentage_between_6_10"
+        :greaterThan10="summary?.discharge_percentage_greater_10"
+        :isLoading="isSummaryLoading"
+        size="sm"
+        class="w-[20%] flex-1"
+      />
+      <SocCard
+        :average="summary?.average_soc"
+        :min="summary?.minimum_soc"
+        :max="summary?.maximum_soc"
+        :isLoading="isSummaryLoading"
+        size="sm"
+        class="w-[20%] flex-1"
+      />
     </div>
-  </div>
+    <Transition name="fade">
+      <LineChart class="h-full" v-if="view === 'trend'" />
+      <FullDataTable :data="list || []" :headers="headers" itemKey="systemNasme" v-else>
+        <template #system_name="{ rowData }">
+          <MainTableCell :label="rowData.system_name" :id="rowData.systemid" />
+        </template>
+        <template #totalEnergy="{ rowData }">
+          <GlobalEnergyCell :data="rowData" />
+        </template>
+        <template #status="{ rowData }">
+          <td>
+            <div class="flex flex-col gap-2">
+              <div
+                class="h-6 min-w-16 flex items-center gap-[10px] rounded px-3 text-xs"
+                :class="[
+                  rowData.status === 'online'
+                    ? 'bg-green-100 text-green-800'
+                    : 'bg-red-100 text-red-800',
+                ]"
+              >
+                {{ rowData.status }}
+              </div>
+            </div>
+          </td>
+        </template>
+        <template #avg_soc="{ rowData }">
+          <td>
+            <span class="font-bold">{{ Math.ceil(rowData.avg_soc) }}%</span>
+          </td>
+        </template>
+      </FullDataTable>
+    </Transition>
+  </FlexLayout>
 </template>

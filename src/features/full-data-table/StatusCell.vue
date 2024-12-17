@@ -1,0 +1,17 @@
+<script setup lang="ts">
+defineProps<{
+  status: 'online' | 'offline'
+}>()
+</script>
+<template>
+  <td>
+    <div class="flex flex-col gap-2">
+      <div
+        class="h-6 min-w-16 flex items-center gap-[10px] rounded px-3 text-xs"
+        :class="[status === 'online' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800']"
+      >
+        {{ status }}
+      </div>
+    </div>
+  </td>
+</template>

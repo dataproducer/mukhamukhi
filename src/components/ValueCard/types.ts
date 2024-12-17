@@ -10,6 +10,7 @@ type CardToggle = {
   buttonClass: string
   icon?: string
   iconClass?: string
+  tooltip?: string
 }
 
 export type Card = {

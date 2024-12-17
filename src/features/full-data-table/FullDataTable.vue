@@ -11,14 +11,21 @@ import {
   useDataTable,
 } from '@/components/DataTable'
 
-const props = defineProps<{
-  data: T[]
-  headers: Header[]
-  itemKey: string
-  page?: number
-  total?: number
-  perPage?: number
-}>()
+const props = withDefaults(
+  defineProps<{
+    data: T[]
+    headers: Header[]
+    itemKey: string
+    page?: number
+    total?: number
+    perPage?: number
+  }>(),
+  {
+    page: 1,
+    total: 0,
+    perPage: 10,
+  },
+)
 
 const { setFilter, filteredRecords, resetFilter } = useDataTable(computed(() => props.data))
 </script>
@@ -45,7 +52,7 @@ const { setFilter, filteredRecords, resetFilter } = useDataTable(computed(() => 
         </DataTable>
       </div>
     </div>
-    <div class="mt-6 text-right">
+    <div class="mt-6 text-right" v-if="total > perPage">
       <slot name="pagination">
         <DataTablePagination :page="props.page" :total="120" :per-page="props?.perPage || 10" />
       </slot>

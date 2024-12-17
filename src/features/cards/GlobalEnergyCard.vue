@@ -4,48 +4,50 @@ import { formatValue } from '@/utils/number'
 import type { Card } from '@/components/ValueCard/types'
 
 const props = defineProps<{
-  charging: number
-  discharging: number
-  globalRuntime: number
+  charging?: number
+  discharging?: number
+  globalRuntime?: number
   isLoading: boolean
   size?: 'sm' | 'base'
 }>()
 const card = computed((): [Card, Card] => [
   {
     title: 'Global Energy',
-    value: formatValue(props.charging, 2),
-    unit: 'kWh',
-    toggle: {
-      label: 'Charging',
-      buttonClass: 'bg-yellow-100',
-      icon: 'ArrowIcon',
-      iconClass: 'rotate-90',
-    },
-    stats: [
-      {
-        label: formatValue(props.globalRuntime, 2) + ' global run-time hours',
-        bulletClass: 'bg-green-100 h-4',
-        icon: 'arrow',
-        iconClass: 'rotate-90',
-      },
-    ],
-  },
-  {
-    title: 'Global Energy',
-    value: formatValue(props.globalRuntime, 2),
+    value: formatValue(props.globalRuntime || 0, 2),
     unit: 'MWh',
     toggle: {
       label: 'Discharging',
       buttonClass: 'bg-green-100',
       icon: 'arrow',
       iconClass: '-rotate-90',
+      tooltip: 'Click to toggle between charging and discharging',
     },
     stats: [
       {
-        label: formatValue(props.globalRuntime, 2) + ' global run-time hours',
+        label: formatValue(props.globalRuntime || 0, 2) + ' global run-time hours',
         bulletClass: 'bg-green-100 h-4',
         icon: 'arrow',
-        iconClass: 'rotate-90',
+        iconClass: '-rotate-90',
+      },
+    ],
+  },
+  {
+    title: 'Global Energy',
+    value: formatValue(props.charging || 0, 2),
+    unit: 'MWh',
+    toggle: {
+      label: 'Charging',
+      buttonClass: 'bg-yellow-100',
+      icon: 'ArrowIcon',
+      iconClass: 'rotate-90',
+      tooltip: 'Click to toggle between charging and discharging',
+    },
+    stats: [
+      {
+        label: formatValue(props.globalRuntime || 0, 2) + ' global run-time hours',
+        bulletClass: 'bg-green-100 h-4',
+        icon: 'arrow',
+        iconClass: '-rotate-90',
       },
     ],
   },

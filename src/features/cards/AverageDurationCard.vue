@@ -3,17 +3,17 @@ import { computed } from 'vue'
 import { formatValue } from '@/utils/number'
 
 const props = defineProps<{
-  averageDuration: number
-  lessThan4: number
-  between4And6: number
-  between6And10: number
-  greaterThan10: number
-  isLoading: boolean
+  averageDuration?: number
+  lessThan4?: number
+  between4And6?: number
+  between6And10?: number
+  greaterThan10?: number
+  isLoading?: boolean
   size?: 'sm' | 'base'
 }>()
 const card = computed(() => ({
   title: 'Average Discharge Duration',
-  value: formatValue(props.averageDuration, 2),
+  value: formatValue(props.averageDuration || 0, 2),
   stats: [
     {
       label: props.between4And6 + '% 4-6 hours',

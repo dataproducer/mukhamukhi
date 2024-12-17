@@ -1,0 +1,27 @@
+<script setup lang="ts">
+defineProps<{
+  data: {
+    discharge_energy: number
+    charge_energy: number
+  }
+}>()
+</script>
+<template>
+  <td>
+    <div class="flex flex-col gap-2">
+      <UiTooltip tooltipText="Discharging">
+        <div
+          class="h-4 flex items-center gap-[10px] rounded bg-green-100 px-3 text-xs text-eos-forest"
+        >
+          <ArrowIcon class="w-[10px] -rotate-90" /><span>{{ data.discharge_energy }} MWh</span>
+        </div>
+      </UiTooltip>
+
+      <UiTooltip tooltipText="Charging">
+        <div class="h-4 flex items-center gap-2 rounded bg-yellow-100 px-3 text-xs">
+          <ArrowIcon class="w-[10px] rotate-90" /><span>{{ data.charge_energy }} MWh</span>
+        </div>
+      </UiTooltip>
+    </div>
+  </td>
+</template>

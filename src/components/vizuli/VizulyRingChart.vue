@@ -1,6 +1,9 @@
+<!-- eslint-disable @typescript-eslint/no-explicit-any -->
+// @ts-nocheck
+
 <script setup lang="ts">
 import { ref, watch, onMounted, nextTick, useTemplateRef } from 'vue'
-import RingChart from './RingChart'
+import RingChart from './RingChart.js'
 
 interface Property {
   [key: string]: any
@@ -74,7 +77,7 @@ const update = () => {
 
 watch(
   () => props.properties,
-  (newValue) => {
+  () => {
     setProperties()
     _needsUpdate.value = true
     nextTick(update)
@@ -84,7 +87,7 @@ watch(
 
 watch(
   () => props.styles,
-  (newValue) => {
+  () => {
     setStyles()
     _needsUpdate.value = true
     nextTick(update)
@@ -94,7 +97,7 @@ watch(
 
 watch(
   () => props.events,
-  (newValue) => {
+  () => {
     setEvents()
   },
   { deep: true },
@@ -102,7 +105,7 @@ watch(
 
 watch(
   () => props.watchers,
-  (newValue) => {
+  () => {
     setWatchers()
   },
   { deep: true },

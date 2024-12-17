@@ -3,8 +3,8 @@ import { computed } from 'vue'
 import { formatValue } from '@/utils/number'
 
 const props = defineProps<{
-  sum: number
-  total: number
+  sum?: number
+  total?: number
   isLoading: boolean
   size?: 'sm' | 'base'
 }>()
@@ -14,7 +14,7 @@ const card = computed(() => ({
   unit: 'MWh',
   stats: [
     {
-      label: formatValue(props.total, 2) + ' MWh total stored energy',
+      label: formatValue(props.total || 0, 2) + ' MWh total stored energy',
       bulletClass: 'bg-green-100 h-4',
       icon: 'arrow',
       iconClass: 'rotate-90',
