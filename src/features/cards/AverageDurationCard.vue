@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { formatValue } from '@/utils/number'
+import { makeLabel } from '@/components/ValueCard'
 
 const props = defineProps<{
   averageDuration?: number
@@ -11,20 +12,21 @@ const props = defineProps<{
   isLoading?: boolean
   size?: 'sm' | 'base'
 }>()
+
 const card = computed(() => ({
   title: 'Average Discharge Duration',
-  value: formatValue(props.averageDuration || 0, 2),
+  value: props.averageDuration !== null ? formatValue(props.averageDuration!, 2) : '',
   stats: [
     {
-      label: props.between4And6 + '% 4-6 hours',
+      label: makeLabel(props.between4And6, '% 4-6 hours', props.isLoading),
       bulletClass: 'bg-eos-greenery h-4',
     },
     {
-      label: props.between6And10 + '% 6-10 hours',
+      label: makeLabel(props.between6And10, '% 6-10 hours', props.isLoading),
       bulletClass: 'bg-clover h-4',
     },
     {
-      label: props.greaterThan10 + '% 10+ hours',
+      label: makeLabel(props.greaterThan10, '% 10+ hours', props.isLoading),
       bulletClass: 'bg-eos-forest h-4',
     },
   ],

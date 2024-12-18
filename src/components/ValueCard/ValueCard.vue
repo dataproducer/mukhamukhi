@@ -61,7 +61,10 @@ const buttonTranslate = computed(() =>
             v-if="_card.chart && _card.chart.component === 'donut-chart'"
           />
 
-          <div v-else-if="_card.chart && _card.chart.component === 'percentage-chart'" class="w-20">
+          <div
+            v-else-if="_card.chart && _card.chart.component === 'percentage-chart'"
+            class="w-[30%]"
+          >
             <PercentageChart :value="Number(_card.value)" />
           </div>
 

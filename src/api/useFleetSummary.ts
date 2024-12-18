@@ -3,22 +3,25 @@ import { useDateRange } from '@/features/date-range/useDateRange'
 import api from './api'
 
 export type FleetSummary = {
-  customer_count: number
-  system_count: number
-  block_count: number
-  nameplate_sum: number
-  total_stored_energy: number
+  average_discharge_duration: number
   average_soc: number
-  minimum_soc: number
-  maximum_soc: number
-  global_discharge_energy: number
-  global_charge_energy: number
-  discharge_percentage_less_4: number
+  block_charge_count: number
+  block_count: number
+  block_discharge_count: number
+  block_idle_count: number
+  customer_count: number
   discharge_percentage_between_4_6: number
   discharge_percentage_between_6_10: number
   discharge_percentage_greater_10: number
+  discharge_percentage_less_4: number
+  global_charge_energy: number
+  global_discharge_energy: number
   global_run_time_hours: number
-  average_discharge_duration: number
+  maximum_soc: number
+  minimum_soc: number
+  nameplate_sum: number
+  system_count: number
+  total_stored_energy: number
 }
 
 type ApiResponse = FleetSummary[]

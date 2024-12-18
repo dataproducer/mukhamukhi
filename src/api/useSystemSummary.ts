@@ -11,6 +11,7 @@ export type SystemSummary = {
   discharge_percentage_between_6_10: number
   discharge_percentage_greater_10: number
   discharge_percentage_less_4: number
+  event_count: number
   fault_event_count: number
   global_charge_energy: number
   global_discharge_energy: number

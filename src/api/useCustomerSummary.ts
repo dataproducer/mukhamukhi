@@ -4,24 +4,24 @@ import { type Ref } from 'vue'
 import api from './api'
 
 export type CustomerSummary = {
-  system_count: number
-  inverter_count: number
-  string_count: number
-  string_active_count: number
-  string_inactive_count: number
-  nameplate_sum: number
-  total_stored_energy: number
+  average_discharge_duration: number
   average_soc: number
-  minimum_soc: number
-  maximum_soc: number
-  global_discharge_energy: number
-  global_charge_energy: number
-  discharge_percentage_less_4: number
   discharge_percentage_between_4_6: number
   discharge_percentage_between_6_10: number
   discharge_percentage_greater_10: number
+  discharge_percentage_less_4: number
+  global_charge_energy: number
+  global_discharge_energy: number
   global_run_time_hours: number
-  average_discharge_duration: number
+  inverter_count: number
+  maximum_soc: number
+  minimum_soc: number
+  nameplate_sum: number
+  string_active_count: number
+  string_count: number
+  string_inactive_count: number
+  system_count: number
+  total_stored_energy: number
 }
 
 type ApiResponse = CustomerSummary[]

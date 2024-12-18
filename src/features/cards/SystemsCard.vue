@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useExplicitProps } from '@/composables/useExplicitProps'
 import type { Card } from '@/components/ValueCard/types'
 
 const props = defineProps<{
@@ -11,19 +12,21 @@ const props = defineProps<{
   size?: 'sm' | 'base'
 }>()
 
+const { propsStatus } = useExplicitProps<typeof props>(['customers', 'blocks', 'inverters'])
+
 const card = computed(() => {
   const card: Card = {
     title: 'Systems',
     value: props.systems,
   }
   card.stats = card.stats || []
-  if (props.customers !== undefined) {
+  if (propsStatus.value.customers) {
     card.stats.push({ label: props.customers + ' Customers', bulletClass: 'bg-clover h-4' })
   }
-  if (props.blocks !== undefined) {
+  if (propsStatus.value.blocks) {
     card.stats.push({ label: props.blocks + ' Blocks', bulletClass: 'bg-eos-greenery h-4' })
   }
-  if (props.inverters !== undefined) {
+  if (propsStatus.value.inverters) {
     card.stats.push({ label: props.inverters + ' Inverters', bulletClass: 'bg-eos-greenery h-4' })
   }
   return card

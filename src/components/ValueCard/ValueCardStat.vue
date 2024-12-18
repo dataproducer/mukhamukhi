@@ -27,7 +27,7 @@ const textSize = computed(() => (props.size === 'base' ? 'text-sm' : 'text-xs'))
 //const { label, bulletClass, icon, iconClass } = props.config || {}
 </script>
 <template>
-  <div class="flex items-center gap-2">
+  <div class="flex items-center gap-2" v-if="config?.label">
     <slot name="bullet">
       <ValueCardBullet :dir="dir" :mode="mode" :class="[config?.bulletClass]">
         <Icon
@@ -36,12 +36,11 @@ const textSize = computed(() => (props.size === 'base' ? 'text-sm' : 'text-xs'))
           v-if="config?.icon"
           class="h-3 transform text-midnight transition-all transition-duration-300"
         />
-        <!-- <component :is="config?.icon" :class="[config?.iconClass]" v-if="config?.icon" /> -->
       </ValueCardBullet>
     </slot>
     <span class="skeleton w-30 text-sm" v-if="isLoading">&nbsp;</span>
-    <span :class="[textSize]" v-else
-      ><slot>{{ config?.label }}</slot></span
-    >
+    <span :class="[textSize]" v-else>
+      <slot>{{ config?.label }}</slot>
+    </span>
   </div>
 </template>

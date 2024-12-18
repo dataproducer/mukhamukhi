@@ -18,7 +18,7 @@ const textSize = computed(() => (props.size === 'base' ? 'text-5xl' : 'text-4xl'
 <template>
   <transition name="fade" mode="out-in">
     <p class="inline-flex items-end gap-1 font-bold" :class="[textSize]" v-if="isLoading">
-      <span class="skeleton w-40" :class="[textSize]">&nbsp;</span
+      <span class="skeleton w-20" :class="[textSize]">&nbsp;</span
       ><span class="skeleton w-8 text-base">&nbsp;</span>
     </p>
 

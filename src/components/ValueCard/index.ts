@@ -1,6 +1,5 @@
 import ValueCard from './ValueCard.vue'
-import ValueCardSkeleton from './ValueCardSkeleton.vue'
 
-import { formatVariance } from './utils'
+import { formatVariance, makeLabel } from './utils'
 
-export { ValueCard, ValueCardSkeleton, formatVariance }
+export { ValueCard, formatVariance, makeLabel }

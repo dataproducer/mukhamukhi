@@ -4,15 +4,14 @@ import type { Ref } from 'vue'
 import api from './api'
 
 export type InvertersList = {
-  systemid: number
-  system_name: string
-  no_of_blocks: number
-  no_of_inverters: number
-  charge_energy: number
-  discharge_energy: number
   avg_duration: number
   avg_soc: number
-  status: string
+  charge_energy: number
+  discharge_energy: number
+  inverterid: number
+  inverters: string
+  no_of_strings: string
+  status: 'offline' | 'online'
 }
 
 type ApiResponse = InvertersList[]

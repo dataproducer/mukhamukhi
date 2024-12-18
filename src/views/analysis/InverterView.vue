@@ -11,11 +11,11 @@ import { FullDataTable, MainTableCell, GlobalEnergyCell } from '@/features/full-
 
 import {
   BlocksCard,
-  InverterCard,
-  StringsCard,
+  TempCard,
+  PowerCard,
   GlobalEnergyCard,
-  AverageDurationCard,
   SocCard,
+  EventsCard,
 } from '@/features/cards'
 
 const route = useRoute()
@@ -55,21 +55,20 @@ const headers = [
     <div class="w-full flex gap-4 overflow-hidden">
       <BlocksCard
         :blocks="summary?.block_count"
-        :charge="summary?.block_charge_count"
-        :discharge="summary?.block_discharge_count"
+        :charge="summary?.block_charging_count"
+        :discharge="summary?.block_discharging_count"
         :isLoading="isSummaryLoading"
         size="sm"
         class="flex-1"
       />
-      <StringsCard
-        :strings="summary?.string_count"
-        :active="summary?.string_active_count"
-        :inactive="summary?.string_inactive_count"
+      <TempCard
+        :temp="summary?.temp_avg"
+        :min="summary?.temp_min"
+        :max="summary?.temp_max"
         :isLoading="isSummaryLoading"
         size="sm"
         class="w-[20%] flex-1"
       />
-
       <GlobalEnergyCard
         :charging="summary?.global_charge_energy"
         :discharging="summary?.global_discharge_energy"
@@ -78,12 +77,10 @@ const headers = [
         size="sm"
         class="w-[20%] flex-1"
       />
-      <AverageDurationCard
-        :averageDuration="summary?.average_discharge_duration"
-        :lessThan4="summary?.discharge_percentage_less_4"
-        :between4And6="summary?.discharge_percentage_between_4_6"
-        :between6And10="summary?.discharge_percentage_between_6_10"
-        :greaterThan10="summary?.discharge_percentage_greater_10"
+      <PowerCard
+        :power="summary?.inverter_power"
+        :active="summary?.string_active_count"
+        :inactive="summary?.string_inactive_count"
         :isLoading="isSummaryLoading"
         size="sm"
         class="w-[20%] flex-1"
@@ -96,11 +93,19 @@ const headers = [
         size="sm"
         class="w-[20%] flex-1"
       />
+      <EventsCard
+        :events="summary?.event_count"
+        :faults="summary?.fault_event_count"
+        :warnings="summary?.warning_event_count"
+        :isLoading="isSummaryLoading"
+        size="sm"
+        class="w-[20%] flex-1"
+      />
     </div>
     <Transition name="fade">
       <LineChart class="h-full" v-if="view === 'trend'" />
       <FullDataTable :data="list || []" :headers="headers" itemKey="systemNasme" v-else>
-        <template #inverters="{ rowData }">
+        <template #blocks="{ rowData }">
           <MainTableCell :label="rowData.blocks" :id="rowData.blockid" />
         </template>
         <template #totalEnergy="{ rowData }">

@@ -4,14 +4,13 @@ import type { Ref } from 'vue'
 import api from './api'
 
 export type BlockList = {
-  systemid: number
-  system_name: string
-  no_of_blocks: number
-  no_of_inverters: number
-  charge_energy: number
-  discharge_energy: number
-  avg_duration: number
+  avg_duration: number | null
   avg_soc: number
+  blockid: number
+  blocks: string
+  charge_energy: number | null
+  discharge_energy: number | null
+  no_of_strings: number
   status: string
 }
 

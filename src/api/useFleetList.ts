@@ -4,15 +4,16 @@ import api from './api'
 
 // Define API response and payload types
 export type FleetList = {
-  customer_id: number
-  customer_name: string
-  system_name: string
-  no_of_blocks: number
-  charge_energy: number
-  discharge_energy: number
   avg_duration: number
   avg_soc: number
+  charge_energy: number
+  customer_id: number
+  customer_name: string
+  discharge_energy: number
+  no_of_blocks: number
   status: 'online' | 'offline'
+  system_name: string
+  systemid: number
 }
 
 type ApiResponse = FleetList[]

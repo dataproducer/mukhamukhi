@@ -4,15 +4,16 @@ import type { Ref } from 'vue'
 import api from './api'
 
 export type SystemsList = {
-  customer_name: string
-  system_name: string
-  no_of_blocks: number
-  no_of_inverters: number
-  charge_energy: number
-  discharge_energy: number
   avg_duration: number
   avg_soc: number
+  charge_energy: number
+  customer_name: string
+  discharge_energy: number
+  no_of_blocks: number
+  no_of_inverters: number
   status: string
+  system_name: string
+  systemid: number
 }
 
 type ApiResponse = SystemsList[]
