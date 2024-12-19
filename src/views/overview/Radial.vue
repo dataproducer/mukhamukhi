@@ -90,7 +90,6 @@ const chartWatchers = ref([])
     </div>
 
     <div class="w-full flex justify-center px-10">
-      {{ radialData }}
       <div class="aspect-square h-[80%] h-[80%] max-h-[80%] max-w-[80%]">
         <!-- <VizulyRingChart
           class="Vizuly-component"
