@@ -35,7 +35,6 @@ const fetchCustomerSummary = async (params: {
   return response.data
 }
 
-// Composable
 export const useCustomerSummary = (customer_id: Ref<number>) => {
   const dateRange = useDateRange()
 

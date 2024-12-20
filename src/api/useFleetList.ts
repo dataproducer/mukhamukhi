@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/vue-query'
 import { useDateRange } from '@/features/date-range/useDateRange'
 import api from './api'
 
-// Define API response and payload types
 export type FleetList = {
   avg_duration: number
   avg_soc: number
@@ -26,7 +25,6 @@ const fetchFleetList = async (params: {
   return response.data
 }
 
-// Composable
 export const useFleetList = () => {
   const dateRange = useDateRange()
 

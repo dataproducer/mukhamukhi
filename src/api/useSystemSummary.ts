@@ -38,7 +38,6 @@ const fetchSystemSummary = async (params: {
   return response.data
 }
 
-// Composable
 export const useSystemSummary = (system_id: Ref<number>) => {
   const dateRange = useDateRange()
 

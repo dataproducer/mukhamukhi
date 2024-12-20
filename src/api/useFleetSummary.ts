@@ -34,7 +34,6 @@ const fetchFleetSummary = async (params: {
   return response.data
 }
 
-// Composable
 export const useFleetSummary = () => {
   const dateRange = useDateRange()
 

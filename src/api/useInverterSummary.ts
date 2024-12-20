@@ -41,7 +41,6 @@ const fetchInverterSummary = async (params: {
   return response.data
 }
 
-// Composable
 export const useInverterSummary = (inverter_id: Ref<number>) => {
   const dateRange = useDateRange()
 

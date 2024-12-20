@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useBreadcrumbsStore } from '@/features/breadcrumbs'
+
 import DateRange from '@/features/date-range/DateRange.vue'
 import { SwitchView, useGetView } from '@/features/switch-view'
 
@@ -19,12 +19,6 @@ import {
 
 const route = useRoute()
 const systemId = computed(() => Number(route.params.systemId))
-
-const { updateBreadcrumbs } = useBreadcrumbsStore()
-updateBreadcrumbs({
-  label: 'System ' + systemId.value,
-  url: route.fullPath,
-})
 
 const { view } = useGetView('table')
 

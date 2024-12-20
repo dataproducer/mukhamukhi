@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useBreadcrumbsStore } from '@/features/breadcrumbs'
 import DateRange from '@/features/date-range/DateRange.vue'
 import { SwitchView, useGetView } from '@/features/switch-view'
 
@@ -20,12 +19,6 @@ import {
 
 const route = useRoute()
 const inverterId = computed(() => Number(route.params.inverterId))
-
-const { updateBreadcrumbs } = useBreadcrumbsStore()
-updateBreadcrumbs({
-  label: 'Inverter ' + inverterId.value,
-  url: route.fullPath,
-})
 
 const { view } = useGetView('table')
 

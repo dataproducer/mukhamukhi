@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/vue-query'
 import { useDateRange } from '@/features/date-range/useDateRange'
 import api from '@/api'
 
-// Define API response and payload types
 export type AnalysisSystemView = {
   customer_count: number
   system_count: number
@@ -33,7 +32,6 @@ const fetchAnalysisSystems = async (params: {
   return response.data
 }
 
-// Composable
 export const useSystemsView = () => {
   const dateRange = useDateRange()
 

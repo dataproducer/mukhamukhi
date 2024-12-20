@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { useBreadcrumbsStore } from '@/features/breadcrumbs'
 import DateRange from '@/features/date-range/DateRange.vue'
 import { SwitchView, useGetView } from '@/features/switch-view'
 
@@ -21,12 +20,6 @@ import {
 const route = useRoute()
 const customerId = computed(() => Number(route.params.customerId))
 
-const { updateBreadcrumbs } = useBreadcrumbsStore()
-
-updateBreadcrumbs({
-  label: 'Customer ' + customerId.value,
-  url: route.fullPath,
-})
 const { view } = useGetView('table')
 
 const { data: summary, isLoading: isSummaryLoading } = useCustomerSummary(customerId)

@@ -1,7 +1,31 @@
 <script setup lang="ts">
-import { useBreadcrumbsStore } from './store'
+import { computed, type Ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { useFetchBreadcrumbs, type BreadcrumbLevel } from '@/api/useFetchBreadcrumbs'
 
-const breadcrumbsStore = useBreadcrumbsStore()
+const route = useRoute()
+const customerId = computed(() => Number(route.params.customerId))
+const systemId = computed(() => Number(route.params.systemId))
+const inverterId = computed(() => Number(route.params.inverterId))
+const blockId = computed(() => Number(route.params.blockId))
+
+const level: Ref<BreadcrumbLevel | undefined> = computed(() => {
+  if (blockId.value) return 'block'
+  if (inverterId.value) return 'inverter'
+  if (systemId.value) return 'system'
+  if (customerId.value) return 'customer'
+  return undefined
+})
+
+const id = computed(() => {
+  if (blockId.value) return blockId.value
+  if (inverterId.value) return inverterId.value
+  if (systemId.value) return systemId.value
+  if (customerId.value) return customerId.value
+  return 0
+})
+
+const { breadcrumbs } = useFetchBreadcrumbs(level, id)
 </script>
 
 <template>
@@ -10,7 +34,7 @@ const breadcrumbsStore = useBreadcrumbsStore()
       <li class="w-5">
         <router-link to="/"><HomeIcon class="h-5" /></router-link>
       </li>
-      <li v-for="(breadcrumb, index) in breadcrumbsStore.breadcrumbs" :key="index">
+      <li v-for="(breadcrumb, index) in breadcrumbs" :key="index">
         <router-link :to="breadcrumb.url" class="text-sm text-midnight">{{
           breadcrumb.label
         }}</router-link>

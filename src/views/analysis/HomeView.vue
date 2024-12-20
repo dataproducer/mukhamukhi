@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useBreadcrumbsStore } from '@/features/breadcrumbs'
 import DateRange from '@/features/date-range/DateRange.vue'
 import { SwitchView, useGetView } from '@/features/switch-view'
 
+import { useFetchBreadcrumbs } from '@/api/useFetchBreadcrumbs'
 import { useFleetSummary, useFleetList } from '@/api'
 
 import {
@@ -26,8 +26,8 @@ const route = useRoute()
 const { data: summary, isLoading: isSummaryLoading } = useFleetSummary()
 const { data: list } = useFleetList()
 
-const { updateBreadcrumbs } = useBreadcrumbsStore()
-updateBreadcrumbs({ label: 'Analysis Home', url: '/analysis' })
+useFetchBreadcrumbs()
+
 const { view } = useGetView('table')
 const headers = [
   { key: 'customer_name', label: 'Customer Name', sortByKey: 'customer_name', colgroup: 'w-[15%]' },

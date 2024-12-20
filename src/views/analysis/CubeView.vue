@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useBreadcrumbsStore } from '@/features/breadcrumbs'
 
 import DateRange from '@/features/date-range/DateRange.vue'
 import { SwitchView } from '@/features/switch-view/'
@@ -14,16 +13,9 @@ import sampleRecords from '@/assets/sample-records.json'
 import type { Card } from '@/components/ValueCard/types'
 
 const route = useRoute()
-const blockId = computed(() => route.params.blockId)
 const cube = computed(() => route.query.cube)
 const string = computed(() => route.query.string)
 const view = computed(() => route.query.view || 'table')
-
-const { updateBreadcrumbs } = useBreadcrumbsStore()
-updateBreadcrumbs({
-  label: 'Block ' + blockId.value,
-  url: route.fullPath,
-})
 
 const cards = ref<(Card | [Card, Card])[]>([
   {
