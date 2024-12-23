@@ -25,14 +25,14 @@ const fetchBlockList = async (params: {
   return response.data
 }
 
-export const useBlockList = (systemId: Ref<number>) => {
+export const useBlockList = (inverterId: Ref<number>) => {
   const dateRange = useDateRange()
 
   const { data, isLoading, error } = useQuery<BlockList[], unknown, BlockList[]>({
-    queryKey: ['get_block_list', dateRange.dateRange, systemId],
+    queryKey: ['get_block_list', dateRange.dateRange, inverterId],
     queryFn: () =>
       fetchBlockList({
-        in_inverter_id: systemId.value,
+        in_inverter_id: inverterId.value,
         in_start_date: dateRange.dateRange.value.startDate,
         in_end_date: dateRange.dateRange.value.endDate,
       }),

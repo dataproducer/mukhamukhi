@@ -37,53 +37,6 @@ const routes = [
           { path: 'grid', name: 'OverviewGrid', component: OverviewGrid },
         ],
       },
-      // {
-      //   path: '/analysis',
-      //   name: 'analysis',
-      //   meta: { breadcrumb: 'Analysis Home' },
-      //   component: AnalysisHome,
-
-      //   children: [
-      //     {
-      //       path: ':customerId',
-      //       name: 'customer',
-      //       meta: { breadcrumb: 'Customer', group: 'analysis' },
-      //       component: () => import('@/views/analysis/CustomerView.vue'),
-      //       children: [
-      //         {
-      //           path: ':systemId',
-      //           name: 'system',
-      //           meta: { breadcrumb: 'System', group: 'analysis' },
-      //           component: () => import('@/views/analysis/SystemView.vue'),
-      //           children: [
-      //             {
-      //               path: ':inverterId',
-      //               name: 'inverter',
-      //               meta: { breadcrumb: 'Inverter', group: 'analysis' },
-      //               component: () => import('@/views/analysis/InverterVue.vue'),
-      //               children: [
-      //                 {
-      //                   path: ':cubeId',
-      //                   name: 'cube',
-      //                   meta: { breadcrumb: 'Cube', group: 'analysis' },
-      //                   component: () => import('@/views/analysis/CubeView.vue'),
-      //                   children: [
-      //                     {
-      //                       path: ':stringId',
-      //                       name: 'string',
-      //                       meta: { breadcrumb: 'String', group: 'analysis' },
-      //                       component: () => import('@/views/analysis/StringView.vue'),
-      //                     },
-      //                   ],
-      //                 },
-      //               ],
-      //             },
-      //           ],
-      //         },
-      //       ],
-      //     },
-      //   ],
-      // },
       {
         path: '/analysis',
         name: 'analysis',
@@ -92,33 +45,51 @@ const routes = [
         children: [
           {
             path: '',
-            name: 'home',
-            meta: { breadcrumb: 'Customer', group: 'analysis' },
+            name: 'AnalysisHome',
             component: () => import('@/views/analysis/HomeView.vue'),
           },
           {
             path: ':customerId',
             name: 'customer',
-            meta: { breadcrumb: 'Customer', group: 'analysis' },
             component: () => import('@/views/analysis/CustomerView.vue'),
           },
           {
             path: ':customerId/:systemId',
             name: 'system',
-            meta: { breadcrumb: 'System', group: 'analysis' },
             component: () => import('@/views/analysis/SystemView.vue'),
           },
           {
             path: ':customerId/:systemId/:inverterId',
             name: 'inverter',
-            meta: { breadcrumb: 'Inverter', group: 'analysis' },
             component: () => import('@/views/analysis/InverterView.vue'),
           },
           {
             path: ':customerId/:systemId/:inverterId/:blockId',
-            name: 'block',
+            name: 'GridLayout',
             meta: { breadcrumb: 'Block', group: 'analysis' },
-            component: () => import('@/views/analysis/CubeView.vue'),
+            component: () => import('@/views/analysis/BlockParentView.vue'),
+            children: [
+              {
+                path: '',
+                name: 'block',
+                component: () => import('@/views/analysis/BlockView.vue'),
+              },
+              {
+                path: ':cubeId',
+                name: 'cube',
+                component: () => import('@/views/analysis/CubeView.vue'),
+              },
+              {
+                path: ':cubeId/:stringId',
+                name: 'string',
+                component: () => import('@/views/analysis/StringView.vue'),
+              },
+              {
+                path: ':cubeId/:stringId/:pbuId',
+                name: 'pbu',
+                component: () => import('@/views/analysis/PbuView.vue'),
+              },
+            ],
           },
         ],
       },

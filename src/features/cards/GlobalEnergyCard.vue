@@ -59,5 +59,5 @@ const card = computed((): [Card, Card] => [
 ])
 </script>
 <template>
-  <ValueCard :card="card" :isLoading="isLoading" :size="size" />
+  <ValueCard :card="card" :isLoading="isLoading" :size="size" class="min-w-[250px]" />
 </template>
