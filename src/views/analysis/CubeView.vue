@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useGetView } from '@/features/switch-view'
+import { useSwitchView } from '@/features/switch-view'
 
 import { useCubeSummary, useStringList } from '@/api'
 
@@ -12,7 +12,7 @@ import { TempCard, PowerCard, GlobalEnergyCard, SocCard, EventsCard } from '@/fe
 const route = useRoute()
 const cubeId = computed(() => Number(route.params.cubeId))
 
-const { view } = useGetView('table')
+const { view } = useSwitchView('table')
 
 const { data: summary, isLoading: isSummaryLoading } = useCubeSummary(cubeId)
 const { data: stringList } = useStringList(cubeId)
@@ -44,7 +44,7 @@ const headers = [
         class="w-[20%] flex-1"
       />
       <PowerCard
-        :power="summary?.block_power"
+        :power="summary?.string_power"
         :active="summary?.string_active_count"
         :inactive="summary?.string_inactive_count"
         :isLoading="isSummaryLoading"

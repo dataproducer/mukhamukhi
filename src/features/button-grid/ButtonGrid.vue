@@ -16,13 +16,14 @@ const router = useRouter()
 
 const setSelection = (value: number) => {
   const updatedParams = { ...route.params }
-
+  console.log({ ...updatedParams })
+  console.log(props.resets)
   if (props.resets) {
     props.resets.forEach((key) => {
-      delete updatedParams[key]
+      delete updatedParams[key + 'Id']
     })
   }
-
+  console.log({ ...updatedParams })
   if (route.params[props.parameter] === value.toString()) {
     delete updatedParams[props.parameter]
   } else {

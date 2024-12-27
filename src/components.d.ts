@@ -48,6 +48,7 @@ declare module 'vue' {
     TooltipContent: typeof import('./components/ui/tooltip/TooltipContent.vue')['default']
     TooltipProvider: typeof import('./components/ui/tooltip/TooltipProvider.vue')['default']
     TooltipTrigger: typeof import('./components/ui/tooltip/TooltipTrigger.vue')['default']
+    TrendChart: typeof import('./components/charts/TrendChart/TrendChart.vue')['default']
     TrendViewIcon: typeof import('./components/ui/Icon/icons/TrendViewIcon.vue')['default']
     UiTooltip: typeof import('./components/ui/tooltip/UiTooltip.vue')['default']
     ValueCard: typeof import('./components/ValueCard/ValueCard.vue')['default']

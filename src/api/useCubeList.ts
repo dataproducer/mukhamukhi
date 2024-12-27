@@ -5,10 +5,10 @@ import api from './api'
 
 export type CubeListItem = {
   cube_name: string
-  temperature: number
-  soc: number
-  voltage: number
   cubeid: number
+  soc: number
+  temperature: number
+  voltage: number
 }
 
 type ApiResponse = CubeListItem[]

@@ -8,8 +8,14 @@ const customerId = computed(() => Number(route.params.customerId))
 const systemId = computed(() => Number(route.params.systemId))
 const inverterId = computed(() => Number(route.params.inverterId))
 const blockId = computed(() => Number(route.params.blockId))
+const cubeId = computed(() => Number(route.params.cubeId))
+const stringId = computed(() => Number(route.params.stringId))
+const pbuId = computed(() => Number(route.params.pbuId))
 
 const level: Ref<BreadcrumbLevel | undefined> = computed(() => {
+  if (pbuId.value) return 'pbu'
+  if (stringId.value) return 'string'
+  if (cubeId.value) return 'cube'
   if (blockId.value) return 'block'
   if (inverterId.value) return 'inverter'
   if (systemId.value) return 'system'
@@ -18,6 +24,9 @@ const level: Ref<BreadcrumbLevel | undefined> = computed(() => {
 })
 
 const id = computed(() => {
+  if (pbuId.value) return pbuId.value
+  if (stringId.value) return stringId.value
+  if (cubeId.value) return cubeId.value
   if (blockId.value) return blockId.value
   if (inverterId.value) return inverterId.value
   if (systemId.value) return systemId.value

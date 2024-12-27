@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useGetView } from '@/features/switch-view'
+import { useSwitchView } from '@/features/switch-view'
 
-import { useBlockSummary, useCubeList } from '@/api'
+import { useBlockSummary, useCubeList, useBlockTrends } from '@/api'
 
 import { FullDataTable, MainTableCell } from '@/features/full-data-table/'
 
@@ -12,10 +12,10 @@ import { TempCard, PowerCard, GlobalEnergyCard, SocCard, EventsCard } from '@/fe
 const route = useRoute()
 const blockId = computed(() => Number(route.params.blockId))
 
-const { view } = useGetView('table')
+const { view } = useSwitchView('trend')
 
 const { data: summary, isLoading: isSummaryLoading } = useBlockSummary(blockId)
-const { data: cubeList } = useCubeList(blockId)
+const { data: cubeList, isLoading: isListLoading } = useCubeList(blockId)
 
 const headers = [
   { key: 'cube_name', label: 'Cube Name', sortByKey: 'cube_name', colgroup: 'w-[15%]' },
@@ -23,6 +23,8 @@ const headers = [
   { key: 'voltage', label: 'Voltage', sortByKey: 'voltage', colgroup: 'w-[15%]' },
   { key: 'soc', label: 'SoC', sortByKey: 'soc', colgroup: 'w-[15%]' },
 ]
+
+const { trends, isLoading: isTrendsLoading } = useBlockTrends(blockId)
 </script>
 <template>
   <FlexLayout class="flex-grow gap-4">
@@ -69,48 +71,26 @@ const headers = [
       />
     </div>
 
-    <Transition name="fade">
-      <LineChart class="mt-4 h-full" v-if="view === 'trend'" />
-      <FullDataTable :data="cubeList || []" :headers="headers" itemKey="systemNasme" v-else>
-        <template #cube_name="{ rowData }">
-          <MainTableCell :label="rowData.cube_name" :id="rowData.cubeid" />
-        </template>
-        <template #totalEnergy="{ rowData }">
-          <td>
-            <div class="flex flex-col gap-2">
-              <div
-                class="h-4 flex items-center gap-[10px] rounded bg-green-100 px-3 text-xs text-eos-forest"
-              >
-                <ArrowIcon class="w-[10px] -rotate-90" /><span>{{ rowData.discharge }}</span>
-              </div>
-              <div class="h-4 flex items-center gap-2 rounded bg-yellow-100 px-3 text-xs">
-                <ArrowIcon class="w-[10px] rotate-90" /><span>{{ rowData.charge }}</span>
-              </div>
-            </div>
-          </td>
-        </template>
-        <template #status="{ rowData }">
-          <td>
-            <div class="flex flex-col gap-2">
-              <div
-                class="h-6 min-w-16 flex items-center gap-[10px] rounded px-3 text-xs"
-                :class="[
-                  rowData.status === 'Active'
-                    ? 'bg-green-100 text-green-800'
-                    : 'bg-red-100 text-red-800',
-                ]"
-              >
-                {{ rowData.status }}
-              </div>
-            </div>
-          </td>
-        </template>
-        <template #soc="{ rowData }">
-          <td>
-            <span class="font-bold">{{ rowData.soc }}</span>
-          </td>
-        </template>
-      </FullDataTable>
-    </Transition>
+    <TrendChart
+      class="max-h-full flex-grow overflow-hidden"
+      v-if="view === 'trend'"
+      :data="trends"
+      :is-loading="isTrendsLoading"
+    />
+    <FullDataTable
+      :data="cubeList || []"
+      :headers="headers"
+      itemKey="systemNasme"
+      v-else-if="view === 'table' && !isListLoading"
+    >
+      <template #cube_name="{ rowData }">
+        <MainTableCell :label="rowData.cube_name" :id="rowData.cubeid" />
+      </template>
+      <template #soc="{ rowData }">
+        <td>
+          <span class="font-bold">{{ rowData.soc }}</span>
+        </td>
+      </template>
+    </FullDataTable>
   </FlexLayout>
 </template>

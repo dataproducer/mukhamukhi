@@ -19,6 +19,7 @@ const route = useRoute()
 const blockId = computed(() => Number(route.params.blockId))
 const cubeId = computed(() => Number(route.params.cubeId))
 const stringId = computed(() => Number(route.params.stringId))
+const pbuId = computed(() => Number(route.params.pbuId))
 
 const { data: cubeList } = useCubeList(blockId)
 const { data: stringList } = useStringList(cubeId)
@@ -38,16 +39,17 @@ const strings = computed(
 )
 const pbus = computed(
   () =>
-    pbuList?.value?.map((item: PbuListItem) => ({
-      label: item.pbuid.toString(),
-      id: item.pbuid,
+    pbuList?.value?.map((item: PbuListItem, index) => ({
+      label: (index + 1).toString(),
+      id: index + 1,
     })) || Array.from({ length: 28 }, (_, i) => ({ label: `${i + 1}`, id: i + 1 })),
 )
 </script>
 <template>
-  <NavBar
-    ><DateRange /> <SwitchView :views="{ 'table-view': 'table', 'trend-view': 'trend' }"
-  /></NavBar>
+  <NavBar>
+    <DateRange />
+    <SwitchView :views="{ 'table-view': 'table', 'trend-view': 'trend' }" v-if="!pbuId" />
+  </NavBar>
   <FlexLayout class="contained gap-6 pt-10" horizontal>
     <div class="flex flex-none flex-col gap-4">
       <div class="bordered min-h-[169px] flex flex-col gap-4 px-8 pb-7 pt-3">

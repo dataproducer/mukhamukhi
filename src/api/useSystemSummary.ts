@@ -6,24 +6,19 @@ import api from './api'
 export type SystemSummary = {
   average_discharge_duration: number
   average_soc: number
-  block_count: number
-  discharge_percentage_between_4_6: number
-  discharge_percentage_between_6_10: number
-  discharge_percentage_greater_10: number
-  discharge_percentage_less_4: number
   event_count: number
   fault_event_count: number
   global_charge_energy: number
   global_discharge_energy: number
   global_run_time_hours: number
-  inverter_count: number
   maximum_soc: number
   minimum_soc: number
-  nameplate_sum: number
   string_active_count: number
-  string_count: number
   string_inactive_count: number
-  total_stored_energy: number
+  string_power: number
+  temp_avg: number
+  temp_max: number
+  temp_min: number
   warning_event_count: number
 }
 

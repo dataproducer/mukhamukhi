@@ -4,11 +4,12 @@ import { type Ref, watch } from 'vue'
 import api from './api'
 
 export type PbuListItem = {
-  avg_soc: null
-  avg_temp: null
-  pbuid: 1
-  pbus: 'Pbu 01'
-  voltage_sum: null
+  avg_soc: number
+  avg_temp: number
+  pbuname: string
+  pbu_pos: number
+  stringid: number
+  sum_voltage: number
 }
 
 type ApiResponse = PbuListItem[]

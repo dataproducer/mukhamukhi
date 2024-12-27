@@ -6,12 +6,6 @@ import api from './api'
 export type CubeSummary = {
   average_discharge_duration: number
   average_soc: number
-  average_temp: number
-  block_power: number
-  discharge_percentage_between_4_6: number
-  discharge_percentage_between_6_10: number
-  discharge_percentage_greater_10: number
-  discharge_percentage_less_4: number
   event_count: number
   fault_event_count: number
   global_charge_energy: number
@@ -21,6 +15,7 @@ export type CubeSummary = {
   minimum_soc: number
   string_active_count: number
   string_inactive_count: number
+  string_power: number
   temp_avg: number
   temp_max: number
   temp_min: number
@@ -30,24 +25,24 @@ export type CubeSummary = {
 type ApiResponse = CubeSummary[]
 
 const fetchCubeSummary = async (params: {
-  in_block_id: number
+  in_cube_id: number
   in_start_date: string
   in_end_date: string
 }): Promise<ApiResponse> => {
-  const response = await api.get<ApiResponse>('/rpc/get_block_summary', { params })
+  const response = await api.get<ApiResponse>('/rpc/get_cube_summary', { params })
   return response.data
 }
 
-export const useCubeSummary = (block_id: Ref<number>) => {
+export const useCubeSummary = (cube_id: Ref<number>) => {
   const dateRange = useDateRange()
 
   const { data, isLoading, error } = useQuery<CubeSummary[], unknown, CubeSummary>({
-    queryKey: ['get_block_summary', dateRange.dateRange, block_id],
+    queryKey: ['get_cube_summary', dateRange.dateRange, cube_id],
     queryFn: () =>
       fetchCubeSummary({
         in_start_date: dateRange.dateRange.value.startDate,
         in_end_date: dateRange.dateRange.value.endDate,
-        in_block_id: block_id.value,
+        in_cube_id: cube_id.value,
       }),
     select: (data): CubeSummary => {
       return data[0]

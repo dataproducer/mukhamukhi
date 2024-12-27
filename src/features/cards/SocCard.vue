@@ -19,7 +19,7 @@ const card = computed(() => ({
   ],
   chart: {
     component: 'percentage-chart',
-    value: props.average,
+    series: [props.average || 0],
   },
 }))
 </script>

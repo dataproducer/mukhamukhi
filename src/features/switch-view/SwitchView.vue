@@ -4,13 +4,13 @@ import { useSwitchView } from './useSwitchView'
 const props = defineProps<{
   views: Record<string, string>
 }>()
-const switchView = useSwitchView(props.views)
+const switchView = useSwitchView()
 </script>
 
 <template>
   <nav class="flex gap-5">
     <button
-      v-for="($view, icon) in switchView.views"
+      v-for="($view, icon) in props.views"
       @click="switchView.setView($view)"
       :key="$view"
       class="text-clover transition-all"

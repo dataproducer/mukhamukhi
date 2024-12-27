@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import DateRange from '@/features/date-range/DateRange.vue'
-import { SwitchView, useGetView } from '@/features/switch-view'
+import { SwitchView, useSwitchView } from '@/features/switch-view'
 
 import { useSystemSummary, useInvertersList } from '@/api'
 
@@ -20,7 +20,7 @@ import {
 const route = useRoute()
 const systemId = computed(() => Number(route.params.systemId))
 
-const { view } = useGetView('table')
+const { view } = useSwitchView('table')
 
 const { data: summary, isLoading: isSummaryLoading } = useSystemSummary(systemId)
 const { data: list } = useInvertersList(systemId)

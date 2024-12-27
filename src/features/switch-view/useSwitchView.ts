@@ -1,11 +1,11 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-export const useSwitchView = (views: Record<string, string>) => {
+export const useSwitchView = (initialView?: string) => {
   const route = useRoute()
   const router = useRouter()
 
-  const setView = (value: keyof typeof views) => {
+  const setView = (value: string) => {
     router.push({
       query: {
         ...route.query,
@@ -13,13 +13,14 @@ export const useSwitchView = (views: Record<string, string>) => {
       },
     })
   }
+  if (initialView) setView(initialView)
+
   const view = computed(() => {
-    return (route.query.view as string) || views[Object.keys(views)[0]]
+    return route.query.view as string
   })
 
   return {
     view,
-    views,
     setView,
   }
 }

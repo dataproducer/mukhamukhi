@@ -1,28 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useGetView } from '@/features/switch-view'
 
-import { useBlockSummary, useCubeList } from '@/api'
-
-import { FullDataTable, MainTableCell } from '@/features/full-data-table/'
+import { usePbuSummary } from '@/api'
 
 import { TempCard, PowerCard, GlobalEnergyCard, SocCard, EventsCard } from '@/features/cards'
 
 const route = useRoute()
-const blockId = computed(() => Number(route.params.blockId))
+const pbuId = computed(() => Number(route.params.pbuId))
+const stringId = computed(() => Number(route.params.stringId))
 
-const { view } = useGetView('table')
-
-const { data: summary, isLoading: isSummaryLoading } = useBlockSummary(blockId)
-const { data: cubeList } = useCubeList(blockId)
-
-const headers = [
-  { key: 'cube_name', label: 'Cube Name', sortByKey: 'cube_name', colgroup: 'w-[15%]' },
-  { key: 'temperature', label: 'Temperature', sortByKey: 'temperature', colgroup: 'w-[15%]' },
-  { key: 'voltage', label: 'Voltage', sortByKey: 'voltage', colgroup: 'w-[15%]' },
-  { key: 'soc', label: 'SoC', sortByKey: 'soc', colgroup: 'w-[15%]' },
-]
+const { data: summary, isLoading: isSummaryLoading } = usePbuSummary(stringId, pbuId)
 </script>
 <template>
   <FlexLayout class="flex-grow gap-4">
@@ -44,9 +32,9 @@ const headers = [
         class="w-[20%] flex-1"
       />
       <PowerCard
-        :power="summary?.block_power"
-        :active="summary?.string_active_count"
-        :inactive="summary?.string_inactive_count"
+        :power="summary?.pbu_power"
+        :active="summary?.pbu_active_count"
+        :inactive="summary?.pbu_offline_count"
         :isLoading="isSummaryLoading"
         size="sm"
         class="w-[20%] flex-1"
@@ -70,47 +58,7 @@ const headers = [
     </div>
 
     <Transition name="fade">
-      <LineChart class="mt-4 h-full" v-if="view === 'trend'" />
-      <FullDataTable :data="cubeList || []" :headers="headers" itemKey="systemNasme" v-else>
-        <template #cube_name="{ rowData }">
-          <MainTableCell :label="rowData.cube_name" :id="rowData.cubeid" />
-        </template>
-        <template #totalEnergy="{ rowData }">
-          <td>
-            <div class="flex flex-col gap-2">
-              <div
-                class="h-4 flex items-center gap-[10px] rounded bg-green-100 px-3 text-xs text-eos-forest"
-              >
-                <ArrowIcon class="w-[10px] -rotate-90" /><span>{{ rowData.discharge }}</span>
-              </div>
-              <div class="h-4 flex items-center gap-2 rounded bg-yellow-100 px-3 text-xs">
-                <ArrowIcon class="w-[10px] rotate-90" /><span>{{ rowData.charge }}</span>
-              </div>
-            </div>
-          </td>
-        </template>
-        <template #status="{ rowData }">
-          <td>
-            <div class="flex flex-col gap-2">
-              <div
-                class="h-6 min-w-16 flex items-center gap-[10px] rounded px-3 text-xs"
-                :class="[
-                  rowData.status === 'Active'
-                    ? 'bg-green-100 text-green-800'
-                    : 'bg-red-100 text-red-800',
-                ]"
-              >
-                {{ rowData.status }}
-              </div>
-            </div>
-          </td>
-        </template>
-        <template #soc="{ rowData }">
-          <td>
-            <span class="font-bold">{{ rowData.soc }}</span>
-          </td>
-        </template>
-      </FullDataTable>
+      <LineChart class="mt-4 h-full" />
     </Transition>
   </FlexLayout>
 </template>

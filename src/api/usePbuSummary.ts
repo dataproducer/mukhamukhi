@@ -4,33 +4,22 @@ import { type Ref } from 'vue'
 import api from './api'
 
 export type PbuSummary = {
-  average_discharge_duration: number
   average_soc: number
-  average_temp: number
-  block_power: number
-  discharge_percentage_between_4_6: number
-  discharge_percentage_between_6_10: number
-  discharge_percentage_greater_10: number
-  discharge_percentage_less_4: number
-  event_count: number
-  fault_event_count: number
-  global_charge_energy: number
-  global_discharge_energy: number
-  global_run_time_hours: number
   maximum_soc: number
   minimum_soc: number
-  string_active_count: number
-  string_inactive_count: number
+  pbu_active_count: number
+  pbu_offline_count: number
+  pbu_power: number
   temp_avg: number
   temp_max: number
   temp_min: number
-  warning_event_count: number
 }
 
 type ApiResponse = PbuSummary[]
 
 const fetchPbuSummary = async (params: {
-  in_pbu_id: number
+  in_string_id: number
+  in_pbu_position: number
   in_start_date: string
   in_end_date: string
 }): Promise<ApiResponse> => {
@@ -38,16 +27,17 @@ const fetchPbuSummary = async (params: {
   return response.data
 }
 
-export const usePbuSummary = (pbu_id: Ref<number>) => {
+export const usePbuSummary = (string_id: Ref<number>, in_pbu_position: Ref<number>) => {
   const dateRange = useDateRange()
 
   const { data, isLoading, error } = useQuery<PbuSummary[], unknown, PbuSummary>({
-    queryKey: ['get_pbu_summary', dateRange.dateRange, pbu_id],
+    queryKey: ['get_pbu_summary', dateRange.dateRange, in_pbu_position],
     queryFn: () =>
       fetchPbuSummary({
         in_start_date: dateRange.dateRange.value.startDate,
         in_end_date: dateRange.dateRange.value.endDate,
-        in_pbu_id: pbu_id.value,
+        in_string_id: string_id.value,
+        in_pbu_position: in_pbu_position.value,
       }),
     select: (data): PbuSummary => {
       return data[0]

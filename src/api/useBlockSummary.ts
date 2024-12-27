@@ -6,7 +6,6 @@ import api from './api'
 export type BlockSummary = {
   average_discharge_duration: number
   average_soc: number
-  average_temp: number
   block_power: number
   discharge_percentage_between_4_6: number
   discharge_percentage_between_6_10: number

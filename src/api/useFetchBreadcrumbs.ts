@@ -19,7 +19,15 @@ type ApiBreadcrumb = {
     }
   }
 }
-export type BreadcrumbLevel = 'customer' | 'system' | 'inverter' | 'block' | undefined
+export type BreadcrumbLevel =
+  | 'customer'
+  | 'system'
+  | 'inverter'
+  | 'block'
+  | 'cube'
+  | 'string'
+  | 'pbu'
+  | undefined
 type ApiResponse = ApiBreadcrumb[]
 
 const fetchBreadcrumbs = async (params: {
