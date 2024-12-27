@@ -1,7 +1,7 @@
 import { computed, type Ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useDateRange } from '@/features/date-range/useDateRange'
-import api from './api'
+import { fetchTrend, mapForChart } from './utils/trends'
 
 import type {
   SocTrendResponse,
@@ -12,21 +12,8 @@ import type {
   TrendResponse,
   SelectTrend,
   TrendItem,
-  AxisData,
   Trends,
 } from './types'
-
-type FetchParams = {
-  in_block_id: number
-  in_start_date: string
-  in_end_date: string
-  in_time_bucket: string
-}
-
-const fetchTrend = async <T>(endpoint: string, params: FetchParams): Promise<T[]> => {
-  const response = await api.get<T[]>(`/rpc/${endpoint}`, { params })
-  return response.data
-}
 
 export const useBlockTrends = (blockId: Ref<number>) => {
   const dateRange = useDateRange()
@@ -109,42 +96,6 @@ export const useBlockTrends = (blockId: Ref<number>) => {
       durationQuery.error.value ||
       dischargeQuery.error.value,
   )
-
-  const mapForChart = (name: string, data: TrendItem[]) => {
-    const parsed = {
-      ...data.reduce(
-        (acc, item) => {
-          const date = item.date
-          acc.avg.push({ x: date, y: item.avg })
-          acc.min.push({ x: date, y: item.min })
-          acc.max.push({ x: date, y: item.max })
-          return acc
-        },
-        {
-          avg: [] as AxisData[],
-          min: [] as AxisData[],
-          max: [] as AxisData[],
-        },
-      ),
-    }
-    return {
-      name,
-      series: [
-        {
-          name: 'max',
-          data: parsed.max,
-        },
-        {
-          name: 'avg',
-          data: parsed.avg,
-        },
-        {
-          name: 'min',
-          data: parsed.min,
-        },
-      ],
-    }
-  }
 
   return {
     trends: {

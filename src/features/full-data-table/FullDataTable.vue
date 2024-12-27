@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends DataItem">
-import { computed } from 'vue'
+import { computed, getCurrentInstance } from 'vue'
 
 import {
   type DataItem,
@@ -28,6 +28,9 @@ const props = withDefaults(
 )
 
 const { setFilter, filteredRecords, resetFilter } = useDataTable(computed(() => props.data))
+
+const instance = getCurrentInstance()
+const slots = instance?.slots || {}
 </script>
 
 <template>
@@ -46,7 +49,7 @@ const { setFilter, filteredRecords, resetFilter } = useDataTable(computed(() => 
           class="border-[.5px] border-border"
         >
           <!-- Pass dynamic templates for rows to DataTable -->
-          <template v-for="(_, name: string) in $slots" #[name]="slotProps">
+          <template v-for="(slot, name) in slots" #[name]="slotProps">
             <slot :name="name" v-bind="slotProps || {}"></slot>
           </template>
         </DataTable>

@@ -19,7 +19,7 @@ export const ENDPOINTS = {
 }
 
 type Params = { in_start_date: string; in_end_date: string }
-type DataResponse = any // Adjust based on actual API response types
+type DataResponse = any // TODO: Define the type of the response
 
 export const fetchMultipleEndpoints = async (
   range: 'hourly' | 'daily',

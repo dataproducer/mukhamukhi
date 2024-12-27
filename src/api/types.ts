@@ -33,8 +33,6 @@ export type TrendResponse =
   | DurationTrendResponse
   | DischargeTrendResponse
 
-export type TrendTypes = 'soc' | 'temp' | 'power' | 'duration' | 'discharge'
-
 export type TrendItem = {
   date: string
   avg: number
@@ -54,4 +52,5 @@ export type Trend = {
   }[]
 }
 
-export type Trends = { [K in TrendTypes]: Ref<Trend> }
+export type TrendTypes = 'soc' | 'temp' | 'power' | 'duration' | 'discharge'
+export type Trends = { [K in TrendTypes]?: Ref<Trend> }

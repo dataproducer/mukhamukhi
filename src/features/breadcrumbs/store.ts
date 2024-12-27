@@ -7,7 +7,6 @@ export const useBreadcrumbsStore = defineStore('breadcrumbs', () => {
   const breadcrumbs = ref<Breadcrumb[]>([])
 
   const setBreadcrumbs = (newBreadcrumbs: Breadcrumb[]) => {
-    console.log('Setting breadcrumbs:', newBreadcrumbs)
     breadcrumbs.value = newBreadcrumbs
     nextTick()
   }

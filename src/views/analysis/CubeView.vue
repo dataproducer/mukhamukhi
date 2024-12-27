@@ -3,19 +3,20 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSwitchView } from '@/features/switch-view'
 
-import { useCubeSummary, useStringList } from '@/api'
+import { useCubeSummary, useStringList, useCubeTrends } from '@/api'
 
 import { FullDataTable, MainTableCell } from '@/features/full-data-table/'
+import { formatValue } from '@/utils/number'
 
 import { TempCard, PowerCard, GlobalEnergyCard, SocCard, EventsCard } from '@/features/cards'
 
 const route = useRoute()
 const cubeId = computed(() => Number(route.params.cubeId))
 
-const { view } = useSwitchView('table')
+const { view } = useSwitchView()
 
 const { data: summary, isLoading: isSummaryLoading } = useCubeSummary(cubeId)
-const { data: stringList } = useStringList(cubeId)
+const { data: stringList, isLoading: isListLoading } = useStringList(cubeId)
 
 const headers = [
   { key: 'strings', label: 'String Name', sortByKey: 'strings', colgroup: 'w-[15%]' },
@@ -23,6 +24,8 @@ const headers = [
   { key: 'voltage_sum', label: 'Voltage', sortByKey: 'voltage_sum', colgroup: 'w-[15%]' },
   { key: 'avg_soc', label: 'SoC', sortByKey: 'avg_soc', colgroup: 'w-[15%]' },
 ]
+
+const { trends, isLoading: isTrendsLoading } = useCubeTrends(cubeId)
 </script>
 <template>
   <FlexLayout class="flex-grow gap-4">
@@ -69,18 +72,27 @@ const headers = [
       />
     </div>
 
-    <Transition name="fade">
-      <LineChart class="mt-4 h-full" v-if="view === 'trend'" />
-      <FullDataTable :data="stringList || []" :headers="headers" itemKey="systemNasme" v-else>
-        <template #strings="{ rowData }">
-          <MainTableCell :label="rowData.strings" :id="rowData.stringid" />
-        </template>
-        <template #avg_soc="{ rowData }">
-          <td>
-            <span class="font-bold">{{ rowData.avg_soc }}</span>
-          </td>
-        </template>
-      </FullDataTable>
-    </Transition>
+    <TrendChart
+      class="max-h-full flex-grow overflow-hidden"
+      v-if="view === 'trend'"
+      :data="trends"
+      :metrics="['temp', 'soc']"
+      :is-loading="isTrendsLoading"
+    />
+    <FullDataTable
+      :data="stringList || []"
+      :headers="headers"
+      itemKey="stringid"
+      v-else-if="view === 'table' && !isListLoading"
+    >
+      <template #strings="{ rowData }">
+        <MainTableCell :label="rowData.strings" :id="rowData.stringid" />
+      </template>
+      <template #avg_soc="{ rowData }">
+        <td>
+          <span class="font-bold">{{ formatValue(rowData.avg_soc, 2) }}</span>
+        </td>
+      </template>
+    </FullDataTable>
   </FlexLayout>
 </template>

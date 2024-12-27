@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, type Ref } from 'vue'
+import { computed, ref } from 'vue'
 import { greenery, forest, pear } from '@/config/colors'
 import type { Trends, TrendTypes } from '@/api/types'
 import { useRoute, useRouter } from 'vue-router'
@@ -9,10 +9,16 @@ const extraData = ref<Record<number, string>>({})
 const route = useRoute()
 const router = useRouter()
 
-const props = defineProps<{
-  data: Trends
-  isLoading: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    data: Trends
+    metrics?: TrendTypes[]
+    isLoading: boolean
+  }>(),
+  {
+    metrics: () => ['temp', 'power', 'soc', 'duration', 'discharge'],
+  },
+)
 
 const chartOptions = ref({
   chart: {
@@ -74,21 +80,21 @@ const chartOptions = ref({
   legend: { show: false },
 })
 
-const parameters = {
+const metricsLabels = {
   temp: 'Temperature',
   power: 'Power',
   soc: 'SoC',
   duration: 'Duration',
   discharge: 'Discharge',
 }
-const parameter = computed(() => (route.query.trend || 'temp') as TrendTypes)
+const selectedMetric = computed(() => (route.query.trend || 'temp') as TrendTypes)
 
 const reference = [
   { color: greenery, label: 'min' },
   { color: pear, label: 'max' },
   { color: forest, label: 'avg' },
 ]
-const selectedData = computed(() => props.data[parameter.value].value.series || [])
+const selectedData = computed(() => props.data[selectedMetric.value]?.value.series || [])
 
 const setCurrentTrend = (trend: TrendTypes) => {
   router.push({
@@ -103,13 +109,13 @@ const setCurrentTrend = (trend: TrendTypes) => {
   <div class="bordered flex flex-none flex-col p-4">
     <div class="flex gap-5">
       <Button
-        v-for="(label, p) in parameters"
-        :key="p"
-        @click="() => setCurrentTrend(p)"
-        :variant="parameter === p ? undefined : 'outline'"
+        v-for="metric in metrics"
+        :key="metric"
+        @click="() => setCurrentTrend(metric)"
+        :variant="selectedMetric === metric ? undefined : 'outline'"
         class="capitalize"
       >
-        {{ label }}
+        {{ metricsLabels[metric] }}
       </Button>
     </div>
     <div id="chart" class="flex-grow pt-5">

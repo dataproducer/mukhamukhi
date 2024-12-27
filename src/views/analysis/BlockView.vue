@@ -12,7 +12,7 @@ import { TempCard, PowerCard, GlobalEnergyCard, SocCard, EventsCard } from '@/fe
 const route = useRoute()
 const blockId = computed(() => Number(route.params.blockId))
 
-const { view } = useSwitchView('trend')
+const { view } = useSwitchView()
 
 const { data: summary, isLoading: isSummaryLoading } = useBlockSummary(blockId)
 const { data: cubeList, isLoading: isListLoading } = useCubeList(blockId)
@@ -80,7 +80,7 @@ const { trends, isLoading: isTrendsLoading } = useBlockTrends(blockId)
     <FullDataTable
       :data="cubeList || []"
       :headers="headers"
-      itemKey="systemNasme"
+      itemKey="cube_name"
       v-else-if="view === 'table' && !isListLoading"
     >
       <template #cube_name="{ rowData }">

@@ -86,7 +86,7 @@ const headers = [
     </div>
     <Transition name="fade">
       <LineChart class="h-full" v-if="view === 'trend'" />
-      <FullDataTable :data="list || []" :headers="headers" itemKey="systemNasme" v-else>
+      <FullDataTable :data="list || []" :headers="headers" itemKey="systemid" v-else>
         <template #system_name="{ rowData }">
           <MainTableCell :label="rowData.system_name" :id="rowData.systemid" />
         </template>

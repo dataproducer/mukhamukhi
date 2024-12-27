@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSwitchView } from '@/features/switch-view'
 
-import { useStringSummary, usePbuList } from '@/api'
+import { useStringSummary, usePbuList, useStringTrends } from '@/api'
 
 import { FullDataTable, MainTableCell } from '@/features/full-data-table/'
 
@@ -12,10 +12,10 @@ import { TempCard, PowerCard, GlobalEnergyCard, SocCard, EventsCard } from '@/fe
 const route = useRoute()
 const stringId = computed(() => Number(route.params.stringId))
 
-const { view } = useSwitchView('table')
+const { view } = useSwitchView()
 
 const { data: summary, isLoading: isSummaryLoading } = useStringSummary(stringId)
-const { data: pbuList } = usePbuList(stringId)
+const { data: pbuList, isLoading: isListLoading } = usePbuList(stringId)
 
 const headers = [
   { key: 'pbuname', label: 'PBU Name', sortByKey: 'pbuname', colgroup: 'w-[15%]' },
@@ -23,6 +23,8 @@ const headers = [
   { key: 'sum_voltage', label: 'Voltage', sortByKey: 'sum_voltage', colgroup: 'w-[15%]' },
   { key: 'avg_soc', label: 'SoC', sortByKey: 'avg_soc', colgroup: 'w-[15%]' },
 ]
+
+const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
 </script>
 <template>
   <FlexLayout class="flex-grow gap-4">
@@ -69,23 +71,31 @@ const headers = [
       />
     </div>
 
-    <Transition name="fade">
-      <LineChart class="mt-4 h-full" v-if="view === 'trend'" />
-      <FullDataTable :data="pbuList || []" :headers="headers" itemKey="pbuname" v-else>
-        <template #pbuname="{ rowData }">
-          <MainTableCell
-            :label="rowData.pbuname"
-            :id="rowData.cubeid"
-            :url="`${route.path}/${rowData.pbu_pos}`"
-          />
-        </template>
+    <TrendChart
+      class="max-h-full flex-grow overflow-hidden"
+      v-if="view === 'trend'"
+      :data="trends"
+      :is-loading="isTrendsLoading"
+    />
+    <FullDataTable
+      :data="pbuList || []"
+      :headers="headers"
+      itemKey="pbuid"
+      v-else-if="view === 'table' && !isListLoading"
+    >
+      <template #pbuname="{ rowData }">
+        <MainTableCell
+          :label="rowData.pbuname"
+          :id="rowData.pbuid"
+          :url="`${route.path}/${rowData.pbu_pos}`"
+        />
+      </template>
 
-        <template #avg_soc="{ rowData }">
-          <td>
-            <span class="font-bold">{{ rowData.avg_soc }}</span>
-          </td>
-        </template>
-      </FullDataTable>
-    </Transition>
+      <template #avg_soc="{ rowData }">
+        <td>
+          <span class="font-bold">{{ rowData.avg_soc }}</span>
+        </td>
+      </template>
+    </FullDataTable>
   </FlexLayout>
 </template>

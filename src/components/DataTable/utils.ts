@@ -1,5 +1,5 @@
 export const searchByValue = (
-  data: any[],
+  data: { [key: string]: string | number }[],
   value: string | number,
   keysToSearch?: string[],
   locale: string = 'en',
@@ -10,7 +10,6 @@ export const searchByValue = (
   return data.filter((item) =>
     keys.some((key) => {
       const val = item[key]
-      console.log(key, val)
       if (typeof val === 'string') {
         // Normalize both strings for locale comparison
         const normalizedVal = val.toLocaleLowerCase(locale)

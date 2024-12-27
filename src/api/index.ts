@@ -12,10 +12,13 @@ import { useBlockSummary, type BlockSummary } from './useBlockSummary'
 import { useBlockTrends } from './useBlockTrends'
 import { useCubeList, type CubeListItem } from './useCubeList'
 import { useCubeSummary, type CubeSummary } from './useCubeSummary'
+import { useCubeTrends } from './useCubeTrend'
 import { useStringList, type StringListItem } from './useStringList'
 import { useStringSummary, type StringSummary } from './useStringSummary'
+import { useStringTrends } from './useStringTrend'
 import { usePbuList, type PbuListItem } from './usePbuList'
 import { usePbuSummary, type PbuSummary } from './usePbuSummary'
+import { usePbuTrends } from './usePbuTrend'
 
 export {
   api,
@@ -29,13 +32,16 @@ export {
   useInverterSummary,
   useBlockList,
   useBlockSummary,
+  useBlockTrends,
   useCubeList,
   useCubeSummary,
+  useCubeTrends,
   useStringList,
   useStringSummary,
+  useStringTrends,
   usePbuList,
   usePbuSummary,
-  useBlockTrends,
+  usePbuTrends,
 }
 export type {
   FleetList,

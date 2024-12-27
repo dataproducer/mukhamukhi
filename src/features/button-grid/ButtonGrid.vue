@@ -16,14 +16,11 @@ const router = useRouter()
 
 const setSelection = (value: number) => {
   const updatedParams = { ...route.params }
-  console.log({ ...updatedParams })
-  console.log(props.resets)
   if (props.resets) {
     props.resets.forEach((key) => {
       delete updatedParams[key + 'Id']
     })
   }
-  console.log({ ...updatedParams })
   if (route.params[props.parameter] === value.toString()) {
     delete updatedParams[props.parameter]
   } else {
@@ -35,16 +32,8 @@ const setSelection = (value: number) => {
       .map((key) => updatedParams[key])
       .join('/')
 
-  router.push(path)
+  router.push({ path, query: route.query })
 }
-// watch(
-//   () => props.selected,
-//   (value) => {
-//     if (value) {
-//       setSelection(value)
-//     }
-//   },
-// )
 
 const gridClass = computed(() => {
   return props.columns === 3
