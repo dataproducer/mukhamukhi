@@ -3,7 +3,7 @@ import DateRange from '@/features/date-range/DateRange.vue'
 import { SwitchView, useSwitchView } from '@/features/switch-view'
 
 import { useFetchBreadcrumbs } from '@/api/useFetchBreadcrumbs'
-import { useFleetSummary, useFleetList } from '@/api'
+import { useFleetSummary, useFleetList, useFleetTrends } from '@/api'
 
 import {
   FullDataTable,
@@ -44,12 +44,14 @@ const headers = [
   { key: 'avg_soc', label: 'SoC', sortByKey: 'avg_soc', colgroup: 'w-[15%]' },
   { key: 'status', label: 'Status', sortByKey: 'status', colgroup: 'w-[15%]' },
 ]
+
+const { trends, isLoading: isTrendsLoading } = useFleetTrends()
 </script>
 <template>
   <NavBar
     ><DateRange /> <SwitchView :views="{ 'table-view': 'table', 'trend-view': 'trend' }"
   /></NavBar>
-  <FlexLayout class="contained gap-9 pt-8">
+  <FlexLayout class="contained flex-grow gap-9 pt-8">
     <div class="w-full flex gap-4">
       <SystemsCard
         :systems="summary?.system_count"
@@ -93,31 +95,37 @@ const headers = [
         class="flex-1"
       />
     </div>
-    <Transition name="fade">
-      <LineChart class="h-full" v-if="view === 'trend'" />
-      <FullDataTable :data="list || []" :headers="headers" itemKey="customer_name" v-else>
-        <template #customer_name="{ rowData }">
-          <MainTableCell :label="rowData.customer_name" :id="rowData.customer_id" />
-        </template>
-        <template #system_name="{ rowData }">
-          <MainTableCell
-            :label="rowData.system_name"
-            :id="rowData.systemid"
-            :url="`${route.path}/${rowData.customer_id}/${rowData.systemid}`"
-          />
-        </template>
-        <template #totalEnergy="{ rowData }">
-          <GlobalEnergyCell :data="rowData" />
-        </template>
-        <template #status="{ rowData }">
-          <StatusCell :status="rowData.status" />
-        </template>
-        <template #avg_soc="{ rowData }">
-          <td>
-            <span class="font-bold">{{ Math.ceil(rowData.avg_soc) }}%</span>
-          </td>
-        </template>
-      </FullDataTable>
-    </Transition>
+
+    <TrendChart
+      class="max-h-full flex-grow overflow-hidden"
+      v-if="view === 'trend'"
+      :data="trends"
+      :metrics="['temp', 'soc', 'runtime', 'duration', 'discharge']"
+      :is-loading="isTrendsLoading"
+    />
+
+    <FullDataTable :data="list || []" :headers="headers" itemKey="customer_name" v-else>
+      <template #customer_name="{ rowData }">
+        <MainTableCell :label="rowData.customer_name" :id="rowData.customer_id" />
+      </template>
+      <template #system_name="{ rowData }">
+        <MainTableCell
+          :label="rowData.system_name"
+          :id="rowData.systemid"
+          :url="`${route.path}/${rowData.customer_id}/${rowData.systemid}`"
+        />
+      </template>
+      <template #totalEnergy="{ rowData }">
+        <GlobalEnergyCell :data="rowData" />
+      </template>
+      <template #status="{ rowData }">
+        <StatusCell :status="rowData.status" />
+      </template>
+      <template #avg_soc="{ rowData }">
+        <td>
+          <span class="font-bold">{{ Math.ceil(rowData.avg_soc) }}%</span>
+        </td>
+      </template>
+    </FullDataTable>
   </FlexLayout>
 </template>

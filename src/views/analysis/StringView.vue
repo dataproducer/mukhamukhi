@@ -86,7 +86,7 @@ const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
       <template #pbuname="{ rowData }">
         <MainTableCell
           :label="rowData.pbuname"
-          :id="rowData.pbuid"
+          :id="rowData.pbu_pos"
           :url="`${route.path}/${rowData.pbu_pos}`"
         />
       </template>

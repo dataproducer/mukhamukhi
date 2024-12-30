@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router'
 import DateRange from '@/features/date-range/DateRange.vue'
 import { SwitchView, useSwitchView } from '@/features/switch-view'
 
-import { useSystemSummary, useInvertersList } from '@/api'
+import { useSystemSummary, useInvertersList, useSystemTrends } from '@/api'
 
 import { FullDataTable, MainTableCell, GlobalEnergyCell } from '@/features/full-data-table/'
 
@@ -20,7 +20,7 @@ import {
 const route = useRoute()
 const systemId = computed(() => Number(route.params.systemId))
 
-const { view } = useSwitchView('table')
+const { view } = useSwitchView()
 
 const { data: summary, isLoading: isSummaryLoading } = useSystemSummary(systemId)
 const { data: list } = useInvertersList(systemId)
@@ -38,13 +38,15 @@ const headers = [
   { key: 'avg_soc', label: 'SoC', sortByKey: 'avg_soc', colgroup: 'w-[15%]' },
   { key: 'status', label: 'Status', sortByKey: 'status', colgroup: 'w-[15%]' },
 ]
+
+const { trends, isLoading: isTrendsLoading } = useSystemTrends(systemId)
 </script>
 <template>
   <NavBar>
     <DateRange />
     <SwitchView :views="{ 'table-view': 'table', 'trend-view': 'trend' }" />
   </NavBar>
-  <FlexLayout class="contained gap-9 pt-8">
+  <FlexLayout class="contained flex-grow gap-9 pt-8">
     <div class="w-full flex gap-4 overflow-hidden">
       <InverterCard
         :blocks="summary?.block_count"
@@ -89,37 +91,43 @@ const headers = [
         class="w-[20%] flex-1"
       />
     </div>
-    <Transition name="fade">
-      <LineChart class="h-full" v-if="view === 'trend'" />
-      <FullDataTable :data="list || []" :headers="headers" itemKey="inverterid" v-else>
-        <template #inverters="{ rowData }">
-          <MainTableCell :label="rowData.inverters" :id="rowData.inverterid" />
-        </template>
-        <template #totalEnergy="{ rowData }">
-          <GlobalEnergyCell :data="rowData" />
-        </template>
-        <template #status="{ rowData }">
-          <td>
-            <div class="flex flex-col gap-2">
-              <div
-                class="h-6 min-w-16 flex items-center gap-[10px] rounded px-3 text-xs"
-                :class="[
-                  rowData.status === 'online'
-                    ? 'bg-green-100 text-green-800'
-                    : 'bg-red-100 text-red-800',
-                ]"
-              >
-                {{ rowData.status }}
-              </div>
+
+    <TrendChart
+      class="max-h-full flex-grow overflow-hidden"
+      v-if="view === 'trend'"
+      :data="trends"
+      :metrics="['temp', 'soc', 'duration', 'discharge']"
+      :is-loading="isTrendsLoading"
+    />
+
+    <FullDataTable :data="list || []" :headers="headers" itemKey="inverterid" v-else>
+      <template #inverters="{ rowData }">
+        <MainTableCell :label="rowData.inverters" :id="rowData.inverter_id" />
+      </template>
+      <template #totalEnergy="{ rowData }">
+        <GlobalEnergyCell :data="rowData" />
+      </template>
+      <template #status="{ rowData }">
+        <td>
+          <div class="flex flex-col gap-2">
+            <div
+              class="h-6 min-w-16 flex items-center gap-[10px] rounded px-3 text-xs"
+              :class="[
+                rowData.status === 'online'
+                  ? 'bg-green-100 text-green-800'
+                  : 'bg-red-100 text-red-800',
+              ]"
+            >
+              {{ rowData.status }}
             </div>
-          </td>
-        </template>
-        <template #avg_soc="{ rowData }">
-          <td>
-            <span class="font-bold">{{ Math.ceil(rowData.avg_soc) }}%</span>
-          </td>
-        </template>
-      </FullDataTable>
-    </Transition>
+          </div>
+        </td>
+      </template>
+      <template #avg_soc="{ rowData }">
+        <td>
+          <span class="font-bold">{{ Math.ceil(rowData.avg_soc) }}%</span>
+        </td>
+      </template>
+    </FullDataTable>
   </FlexLayout>
 </template>

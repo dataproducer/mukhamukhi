@@ -52,5 +52,12 @@ export type Trend = {
   }[]
 }
 
-export type TrendTypes = 'soc' | 'temp' | 'power' | 'duration' | 'discharge'
+export type TrendTypes =
+  | 'soc'
+  | 'temp'
+  | 'power'
+  | 'duration'
+  | 'discharge'
+  | 'components'
+  | 'runtime'
 export type Trends = { [K in TrendTypes]?: Ref<Trend> }

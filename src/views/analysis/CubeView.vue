@@ -90,7 +90,7 @@ const { trends, isLoading: isTrendsLoading } = useCubeTrends(cubeId)
       </template>
       <template #avg_soc="{ rowData }">
         <td>
-          <span class="font-bold">{{ formatValue(rowData.avg_soc, 2) }}</span>
+          <span class="font-bold">{{ formatValue(rowData.avg_soc || 0, 2) }}</span>
         </td>
       </template>
     </FullDataTable>

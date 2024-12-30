@@ -48,14 +48,14 @@ const textClass = computed(() => (props.disabled ? 'text-black' : 'text-white'))
 <template>
   <div class="inline-grid justify-start gap-3" :class="gridClass">
     <button
-      v-for="item in list"
+      v-for="(item, index) in list"
       :key="item.id"
       class="h-9 w-9 rounded bg-clover transition-all"
       :class="[bgClass, textClass, current === item.id ? 'border-4 border-pear' : '']"
       :disabled="props.disabled"
       @click="setSelection(item.id)"
     >
-      {{ item.id }}
+      {{ index + 1 }}
     </button>
   </div>
 </template>

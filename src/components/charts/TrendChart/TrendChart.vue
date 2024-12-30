@@ -86,6 +86,8 @@ const metricsLabels = {
   soc: 'SoC',
   duration: 'Duration',
   discharge: 'Discharge',
+  components: 'Components',
+  runtime: 'Runtime',
 }
 const selectedMetric = computed(() => (route.query.trend || 'temp') as TrendTypes)
 

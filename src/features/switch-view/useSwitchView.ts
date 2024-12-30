@@ -16,7 +16,7 @@ export const useSwitchView = (initialView?: 'table') => {
   if (initialView) setView(initialView)
 
   const view = computed(() => {
-    return route.query.view as string
+    return (route.query.view as string | undefined) || 'table'
   })
 
   return {

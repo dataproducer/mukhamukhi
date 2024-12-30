@@ -16,7 +16,7 @@ import type {
 type FetchMadatoryParams = {
   in_start_date: string
   in_end_date: string
-  in_time_bucket: 'hourly' | 'daily' | 'weekly'
+  in_time_bucket?: 'hourly' | 'daily' | 'weekly'
 }
 
 type FetchExclusiveParam =
@@ -27,6 +27,7 @@ type FetchExclusiveParam =
   | { in_cube_id: number }
   | { in_string_id: number }
   | { in_pbu_position: number }
+  | object
 
 type FetchParams = FetchMadatoryParams & FetchExclusiveParam
 
@@ -36,8 +37,12 @@ export const fetchTrend = async <T>(endpoint: string, params: FetchParams): Prom
 }
 
 export const mapForChart = (name: string, data: TrendItem[]) => {
+  const sortedData = [...data].sort(
+    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+  )
+
   const parsed = {
-    ...data.reduce(
+    ...sortedData.reduce(
       (acc, item) => {
         const date = item.date
         acc.avg.push({ x: date, y: item.avg })

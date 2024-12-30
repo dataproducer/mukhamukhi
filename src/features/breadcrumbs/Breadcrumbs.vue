@@ -44,6 +44,7 @@ const { breadcrumbs } = useFetchBreadcrumbs(level, id)
         <router-link to="/"><HomeIcon class="h-5" /></router-link>
       </li>
       <li v-for="(breadcrumb, index) in breadcrumbs" :key="index">
+        <!-- TODO: update and add query params? add prop to make it optional -->
         <router-link :to="breadcrumb.url" class="text-sm text-midnight">{{
           breadcrumb.label
         }}</router-link>

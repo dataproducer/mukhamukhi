@@ -8,7 +8,7 @@ export type InvertersList = {
   avg_soc: number
   charge_energy: number
   discharge_energy: number
-  inverterid: number
+  inverter_id: number
   inverters: string
   no_of_strings: string
   status: 'offline' | 'online'
