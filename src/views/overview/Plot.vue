@@ -293,7 +293,11 @@ const filteredRecords = ref([...records])
 
 const handleFilter = (search: FilterItem) => {
   filteredRecords.value = search.value
-    ? searchByValue(records, search.value, search.field ? [search.field] : undefined)
+    ? (searchByValue(
+        records,
+        search.value,
+        search.field ? [search.field] : undefined,
+      ) as typeof records)
     : records
 }
 

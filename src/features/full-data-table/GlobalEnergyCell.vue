@@ -1,8 +1,8 @@
 <script setup lang="ts">
 defineProps<{
   data: {
-    discharge_energy: number
-    charge_energy: number
+    discharge_energy: number | null
+    charge_energy: number | null
   }
 }>()
 </script>
