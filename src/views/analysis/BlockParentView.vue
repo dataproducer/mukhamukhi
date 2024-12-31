@@ -50,7 +50,7 @@ const pbus = computed(
     <DateRange />
     <SwitchView :views="{ 'table-view': 'table', 'trend-view': 'trend' }" v-if="!pbuId" />
   </NavBar>
-  <FlexLayout class="contained flex-grow gap-6 pt-10" horizontal>
+  <FlexLayout class="contained flex-grow gap-6 pt-8" horizontal>
     <div class="flex flex-none flex-col gap-4">
       <div class="bordered min-h-[169px] flex flex-col gap-4 px-8 pb-7 pt-3">
         <h3 class="text-xl font-bold">Cubes</h3>

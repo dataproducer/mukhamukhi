@@ -212,6 +212,6 @@ button {
   --warning: 38 92% 50%;
   --warning-foreground: 48 96% 89%;
 
-  --accent: var(--pear);
+  --accent: 147 42% 82%; /*  #bfe5d0; */
   --accent-foreground: var(--black);
 }

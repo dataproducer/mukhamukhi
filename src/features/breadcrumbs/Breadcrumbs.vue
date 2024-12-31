@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, type Ref } from 'vue'
+import { computed, ref, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useFetchBreadcrumbs, type BreadcrumbLevel } from '@/api/useFetchBreadcrumbs'
 
@@ -12,15 +12,14 @@ const cubeId = computed(() => Number(route.params.cubeId))
 const stringId = computed(() => Number(route.params.stringId))
 const pbuId = computed(() => Number(route.params.pbuId))
 
-const level: Ref<BreadcrumbLevel | undefined> = computed(() => {
+const level: Ref<BreadcrumbLevel> = computed(() => {
   if (pbuId.value) return 'pbu'
   if (stringId.value) return 'string'
   if (cubeId.value) return 'cube'
   if (blockId.value) return 'block'
   if (inverterId.value) return 'inverter'
   if (systemId.value) return 'system'
-  if (customerId.value) return 'customer'
-  return undefined
+  else return 'customer'
 })
 
 const id = computed(() => {
@@ -34,20 +33,56 @@ const id = computed(() => {
   return 0
 })
 
-const { breadcrumbs } = useFetchBreadcrumbs(level, id)
+const { breadcrumbs, siblings } = useFetchBreadcrumbs(level, id)
+
+const showSiblings = ref(false)
 </script>
 
 <template>
   <nav class="contained border-b-[.5px] border-border border-b-solid">
-    <ul class="h-13 inline-flex items-center gap-5">
+    <ul class="h-13 inline-flex items-center gap-4">
       <li class="w-5">
         <router-link to="/"><HomeIcon class="h-5" /></router-link>
       </li>
-      <li v-for="(breadcrumb, index) in breadcrumbs" :key="index">
+      <li
+        v-for="(breadcrumb, index) in breadcrumbs"
+        :key="index"
+        class="relative inline-flex gap-5"
+      >
+        <ChevronIcon class="w-3 rotate-90 text-border" />
         <!-- TODO: update and add query params? add prop to make it optional -->
-        <router-link :to="breadcrumb.url" class="text-sm text-midnight">{{
+        <div
+          v-if="siblings.length > 1 && index === 4"
+          class="inline-flex cursor-pointer gap-2 text-sm text-midnight"
+          @click="showSiblings = !showSiblings"
+          v-on-click-outside="() => (showSiblings = false)"
+        >
+          <span>{{ breadcrumb.label }}</span>
+          <ChevronIcon class="w-3 transition-all" :class="[showSiblings ? '' : 'rotate-180']" />
+        </div>
+        <router-link :to="breadcrumb.url" class="text-sm text-midnight" v-else>{{
           breadcrumb.label
         }}</router-link>
+
+        <Transition name="fade">
+          <div
+            v-if="siblings.length > 1 && index === 4 && showSiblings"
+            class="absolute left-[20px] top-[24px] z-10 min-w-[200px] border border-border bg-white shadow-sm"
+          >
+            <router-link
+              :to="sibling.url"
+              class="block px-4 text-nowrap text-sm text-midnight"
+              :class="[
+                index === 0 ? 'pt-3' : 'pt-2',
+                index === siblings.length - 1 ? 'pb-3' : 'pb-2',
+                sibling.url === breadcrumb.url ? 'bg-accent' : '',
+              ]"
+              v-for="(sibling, index) in siblings"
+              :key="index"
+              >{{ sibling.label }}</router-link
+            >
+          </div>
+        </Transition>
       </li>
     </ul>
   </nav>

@@ -4,6 +4,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import VueApexCharts from 'vue3-apexcharts'
 import { VueQueryPlugin, QueryClient } from '@tanstack/vue-query'
+import { vOnClickOutside } from '@vueuse/components'
 
 import App from './App.vue'
 import router from './router'
@@ -28,5 +29,6 @@ export const queryClient = new QueryClient({
   },
 })
 app.use(VueQueryPlugin, { queryClient })
+app.directive('on-click-outside', vOnClickOutside)
 
 app.mount('#app')
