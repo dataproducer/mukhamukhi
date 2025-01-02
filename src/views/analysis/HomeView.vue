@@ -7,9 +7,10 @@ import { useFleetSummary, useFleetList, useFleetTrends } from '@/api'
 
 import {
   FullDataTable,
-  MainTableCell,
+  MainCell,
   GlobalEnergyCell,
   StatusCell,
+  SocCell,
 } from '@/features/full-data-table/'
 
 import {
@@ -37,7 +38,7 @@ const headers = [
   { key: 'totalEnergy', label: 'Total Energy', sortByKey: 'discharge_energy', colgroup: 'w-[15%]' },
   {
     key: 'avg_duration',
-    label: 'Average Duration',
+    label: 'Hours',
     sortByKey: 'avg_duration',
     colgroup: 'w-[15%]',
   },
@@ -106,10 +107,10 @@ const { trends, isLoading: isTrendsLoading } = useFleetTrends()
 
     <FullDataTable :data="list || []" :headers="headers" itemKey="customer_name" v-else>
       <template #customer_name="{ rowData }">
-        <MainTableCell :label="rowData.customer_name" :id="rowData.customer_id" />
+        <MainCell :label="rowData.customer_name" :id="rowData.customer_id" />
       </template>
       <template #system_name="{ rowData }">
-        <MainTableCell
+        <MainCell
           :label="rowData.system_name"
           :id="rowData.systemid"
           :url="`${route.path}/${rowData.customer_id}/${rowData.systemid}`"
@@ -122,9 +123,7 @@ const { trends, isLoading: isTrendsLoading } = useFleetTrends()
         <StatusCell :status="rowData.status" />
       </template>
       <template #avg_soc="{ rowData }">
-        <td>
-          <span class="font-bold">{{ Math.ceil(rowData.avg_soc) }}%</span>
-        </td>
+        <SocCell :value="rowData.avg_soc" />
       </template>
     </FullDataTable>
   </FlexLayout>

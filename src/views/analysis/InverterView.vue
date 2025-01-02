@@ -6,7 +6,7 @@ import { SwitchView, useSwitchView } from '@/features/switch-view'
 
 import { useInverterSummary, useBlockList, useInverterTrends } from '@/api'
 
-import { FullDataTable, MainTableCell, GlobalEnergyCell } from '@/features/full-data-table/'
+import { FullDataTable, MainCell, GlobalEnergyCell, SocCell } from '@/features/full-data-table/'
 
 import {
   BlocksCard,
@@ -31,7 +31,7 @@ const headers = [
   { key: 'totalEnergy', label: 'Total Energy', sortByKey: 'status', colgroup: 'w-[15%]' },
   {
     key: 'avg_duration',
-    label: 'Average Duration',
+    label: 'Hours',
     sortByKey: 'avg_duration',
     colgroup: 'w-[15%]',
   },
@@ -108,7 +108,7 @@ const { trends, isLoading: isTrendsLoading } = useInverterTrends(inverterId)
 
     <FullDataTable :data="list || []" :headers="headers" itemKey="blockid" v-else>
       <template #blocks="{ rowData }">
-        <MainTableCell :label="rowData.blocks" :id="rowData.blockid" />
+        <MainCell :label="rowData.blocks" :id="rowData.blockid" />
       </template>
       <template #totalEnergy="{ rowData }">
         <GlobalEnergyCell :data="rowData" />
@@ -131,7 +131,7 @@ const { trends, isLoading: isTrendsLoading } = useInverterTrends(inverterId)
       </template>
       <template #avg_soc="{ rowData }">
         <td>
-          <span class="font-bold">{{ Math.ceil(rowData.avg_soc) }}%</span>
+          <SocCell :value="rowData.avg_soc" />
         </td>
       </template>
     </FullDataTable>

@@ -15,10 +15,11 @@ const card = computed(() => {
   const card: Card = {
     title: 'Power',
     value: formatValue(props?.power || 0, 2),
+    unit: 'MWh',
   }
   card.stats = card.stats || []
-  card.stats.push({ label: props.active + ' active', bulletClass: 'bg-green-100 h-4' })
-  card.stats.push({ label: props.inactive + ' offline', bulletClass: 'bg-yellow-100 h-4' })
+  card.stats.push({ label: props.active + ' active strings', bulletClass: 'bg-green-100 h-4' })
+  card.stats.push({ label: props.inactive + ' offline strings', bulletClass: 'bg-yellow-100 h-4' })
 
   return card
 })

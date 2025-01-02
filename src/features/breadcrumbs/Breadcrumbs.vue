@@ -36,6 +36,10 @@ const id = computed(() => {
 const { breadcrumbs, siblings } = useFetchBreadcrumbs(level, id)
 
 const showSiblings = ref(false)
+
+const queryString = computed(() =>
+  route.query ? '?' + new URLSearchParams(route.query as Record<string, string>).toString() : '',
+)
 </script>
 
 <template>
@@ -60,7 +64,7 @@ const showSiblings = ref(false)
           <span>{{ breadcrumb.label }}</span>
           <ChevronIcon class="w-3 transition-all" :class="[showSiblings ? '' : 'rotate-180']" />
         </div>
-        <router-link :to="breadcrumb.url" class="text-sm text-midnight" v-else>{{
+        <router-link :to="breadcrumb.url + queryString" class="text-sm text-midnight" v-else>{{
           breadcrumb.label
         }}</router-link>
 
@@ -70,7 +74,7 @@ const showSiblings = ref(false)
             class="absolute left-[20px] top-[24px] z-10 min-w-[200px] border border-border bg-white shadow-sm"
           >
             <router-link
-              :to="sibling.url"
+              :to="sibling.url + queryString"
               class="block px-4 text-nowrap text-sm text-midnight"
               :class="[
                 index === 0 ? 'pt-3' : 'pt-2',

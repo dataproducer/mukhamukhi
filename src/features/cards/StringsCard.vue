@@ -12,8 +12,8 @@ const card = computed(() => ({
   title: 'Strings',
   value: props.strings,
   stats: [
-    { label: props.active + ' active', bulletClass: 'bg-green-100 h-4' },
-    { label: props.inactive + ' inactive', bulletClass: 'bg-yellow-100 h-4' },
+    { label: props.active + ' active strings', bulletClass: 'bg-green-100 h-4' },
+    { label: props.inactive + ' inactive strings', bulletClass: 'bg-yellow-100 h-4' },
   ],
 }))
 </script>

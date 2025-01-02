@@ -21,7 +21,7 @@ const links = {
         :to="link"
         :key="link"
         active-class="border-eos-greenery border-b-2"
-        class="flex cursor-pointer items-center px-7 text-black underline-transparent hover:(border-b-2 border-eos-greenery)"
+        class="flex cursor-pointer items-center px-7 text-black font-bold underline-transparent hover:(border-b-2 border-eos-greenery)"
       >
         <span>{{ label }}</span>
       </RouterLink>

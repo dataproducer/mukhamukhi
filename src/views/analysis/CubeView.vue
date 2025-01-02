@@ -5,8 +5,7 @@ import { useSwitchView } from '@/features/switch-view'
 
 import { useCubeSummary, useStringList, useCubeTrends } from '@/api'
 
-import { FullDataTable, MainTableCell } from '@/features/full-data-table/'
-import { formatValue } from '@/utils/number'
+import { FullDataTable, MainCell, SocCell } from '@/features/full-data-table/'
 
 import { TempCard, PowerCard, GlobalEnergyCard, SocCard, EventsCard } from '@/features/cards'
 
@@ -86,12 +85,10 @@ const { trends, isLoading: isTrendsLoading } = useCubeTrends(cubeId)
       v-else-if="view === 'table' && !isListLoading"
     >
       <template #strings="{ rowData }">
-        <MainTableCell :label="rowData.strings" :id="rowData.stringid" />
+        <MainCell :label="rowData.strings" :id="rowData.stringid" />
       </template>
       <template #avg_soc="{ rowData }">
-        <td>
-          <span class="font-bold">{{ formatValue(rowData.avg_soc || 0, 2) }}</span>
-        </td>
+        <SocCell :value="rowData.avg_soc" />
       </template>
     </FullDataTable>
   </FlexLayout>

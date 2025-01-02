@@ -12,8 +12,8 @@ const card = computed(() => ({
   title: 'Blocks',
   value: props.blocks,
   stats: [
-    { label: props.discharge + ' discharging', bulletClass: 'bg-green-100 h-4' },
-    { label: props.charge + ' chargng', bulletClass: 'bg-yellow-100 h-4' },
+    { label: props.discharge + ' blocks discharging', bulletClass: 'bg-green-100 h-4' },
+    { label: props.charge + ' blocks chargng', bulletClass: 'bg-yellow-100 h-4' },
   ],
 }))
 </script>

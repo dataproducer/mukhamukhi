@@ -1,6 +1,7 @@
 import FullDataTable from './FullDataTable.vue'
-import MainTableCell from './MainTableCell.vue'
+import MainCell from './MainCell.vue'
+import SocCell from './SocCell.vue'
 import GlobalEnergyCell from './GlobalEnergyCell.vue'
 import StatusCell from './StatusCell.vue'
 
-export { FullDataTable, MainTableCell, GlobalEnergyCell, StatusCell }
+export { FullDataTable, MainCell, GlobalEnergyCell, StatusCell, SocCell }

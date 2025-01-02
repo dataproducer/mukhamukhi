@@ -5,7 +5,7 @@ import { useSwitchView } from '@/features/switch-view'
 
 import { useBlockSummary, useCubeList, useBlockTrends } from '@/api'
 
-import { FullDataTable, MainTableCell } from '@/features/full-data-table/'
+import { FullDataTable, MainCell, SocCell } from '@/features/full-data-table/'
 
 import { TempCard, PowerCard, GlobalEnergyCard, SocCard, EventsCard } from '@/features/cards'
 
@@ -84,11 +84,11 @@ const { trends, isLoading: isTrendsLoading } = useBlockTrends(blockId)
       v-else-if="view === 'table' && !isListLoading"
     >
       <template #cube_name="{ rowData }">
-        <MainTableCell :label="rowData.cube_name" :id="rowData.cubeid" />
+        <MainCell :label="rowData.cube_name" :id="rowData.cubeid" />
       </template>
       <template #soc="{ rowData }">
         <td>
-          <span class="font-bold">{{ rowData.soc }}</span>
+          <SocCell :value="rowData.soc" />
         </td>
       </template>
     </FullDataTable>

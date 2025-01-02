@@ -7,7 +7,7 @@ import { SwitchView, useSwitchView } from '@/features/switch-view'
 
 import { useCustomerSummary, useSystemsList, useCustomerTrends } from '@/api'
 
-import { FullDataTable, MainTableCell, GlobalEnergyCell } from '@/features/full-data-table/'
+import { FullDataTable, MainCell, GlobalEnergyCell, SocCell } from '@/features/full-data-table/'
 
 import {
   SystemsCard,
@@ -30,7 +30,7 @@ const headers = [
   { key: 'no_of_inverters', label: 'Inverters', sortByKey: 'no_of_inverters', colgroup: 'w-[15%]' },
   { key: 'no_of_blocks', label: 'Blocks', sortByKey: 'no_of_blocks', colgroup: 'w-[15%]' },
   { key: 'totalEnergy', label: 'Total Energy', sortByKey: 'totalEnergy', colgroup: 'w-[15%]' },
-  { key: 'averageDuration', label: 'Average Duration', sortByKey: 'voltage', colgroup: 'w-[15%]' },
+  { key: 'averageDuration', label: 'Hours', sortByKey: 'voltage', colgroup: 'w-[15%]' },
   { key: 'avg_soc', label: 'SoC', sortByKey: 'avg_soc', colgroup: 'w-[15%]' },
   { key: 'status', label: 'Status', sortByKey: 'status', colgroup: 'w-[15%]' },
 ]
@@ -97,7 +97,7 @@ const { trends, isLoading: isTrendsLoading } = useCustomerTrends(customerId)
 
     <FullDataTable :data="list || []" :headers="headers" itemKey="systemid" v-else>
       <template #system_name="{ rowData }">
-        <MainTableCell :label="rowData.system_name" :id="rowData.systemid" />
+        <MainCell :label="rowData.system_name" :id="rowData.systemid" />
       </template>
       <template #totalEnergy="{ rowData }">
         <GlobalEnergyCell :data="rowData" />
@@ -119,9 +119,7 @@ const { trends, isLoading: isTrendsLoading } = useCustomerTrends(customerId)
         </td>
       </template>
       <template #avg_soc="{ rowData }">
-        <td>
-          <span class="font-bold">{{ Math.ceil(rowData.avg_soc) }}%</span>
-        </td>
+        <SocCell :value="rowData.avg_soc" />
       </template>
     </FullDataTable>
   </FlexLayout>

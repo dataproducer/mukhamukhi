@@ -5,7 +5,7 @@ import { useSwitchView } from '@/features/switch-view'
 
 import { useStringSummary, usePbuList, useStringTrends } from '@/api'
 
-import { FullDataTable, MainTableCell } from '@/features/full-data-table/'
+import { FullDataTable, MainCell, SocCell } from '@/features/full-data-table/'
 
 import { TempCard, PowerCard, GlobalEnergyCard, SocCard, EventsCard } from '@/features/cards'
 
@@ -84,7 +84,7 @@ const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
       v-else-if="view === 'table' && !isListLoading"
     >
       <template #pbuname="{ rowData }">
-        <MainTableCell
+        <MainCell
           :label="rowData.pbuname"
           :id="rowData.pbu_pos"
           :url="`${route.path}/${rowData.pbu_pos}`"
@@ -92,9 +92,7 @@ const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
       </template>
 
       <template #avg_soc="{ rowData }">
-        <td>
-          <span class="font-bold">{{ rowData.avg_soc }}</span>
-        </td>
+        <SocCell :value="rowData.avg_soc" />
       </template>
     </FullDataTable>
   </FlexLayout>

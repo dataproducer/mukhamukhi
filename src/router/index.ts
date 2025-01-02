@@ -65,13 +65,12 @@ const routes = [
           },
           {
             path: ':customerId/:systemId/:inverterId/:blockId',
-            name: 'GridLayout',
-            meta: { breadcrumb: 'Block', group: 'analysis' },
+            name: 'block',
             component: () => import('@/views/analysis/BlockParentView.vue'),
             children: [
               {
                 path: '',
-                name: 'block',
+                name: 'block-child',
                 component: () => import('@/views/analysis/BlockView.vue'),
               },
               {
