@@ -171,7 +171,8 @@ export const useFetchBreadcrumbs = (
   })
 
   const siblings = computed(() => {
-    if (!breadcrumbsData.value || levels.indexOf(level.value) < 3) return lastSiblings.value || []
+    if (!siblingsData.value || !breadcrumbsData.value || levels.indexOf(level.value) < 3)
+      return lastSiblings.value || []
 
     const url = `${base.url}/${breadcrumbsData.value!.id}/${breadcrumbsData.value!.systems!.id}/${breadcrumbsData.value!.systems!.inverters!.id}`
     const siblings = siblingsData.value

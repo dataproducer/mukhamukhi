@@ -52,18 +52,18 @@ export const useCustomerTrends = (customerId: Ref<number>) => {
         max: item.temp_max,
       })),
   )
-  const componentsQuery = createQuery<PowerTrendResponse>(
-    'get_customer_components_trend',
-    (
-      data, // TODO: CHECK RETURN TYPE AND CHANGE NAME
-    ) =>
-      data.map((item) => ({
-        date: item.bucket,
-        avg: item.power_avg,
-        min: item.power_min,
-        max: item.power_max,
-      })),
-  )
+  // const componentsQuery = createQuery<PowerTrendResponse>(
+  //   'get_customer_components_trend',
+  //   (
+  //     data, // TODO: CHECK RETURN TYPE AND CHANGE NAME
+  //   ) =>
+  //     data.map((item) => ({
+  //       date: item.bucket,
+  //       avg: item.power_avg,
+  //       min: item.power_min,
+  //       max: item.power_max,
+  //     })),
+  // )
   const durationQuery = createQuery<DurationTrendResponse>('get_customer_duration_trend', (data) =>
     data.map((item) => ({
       date: item.bucket,
@@ -87,7 +87,7 @@ export const useCustomerTrends = (customerId: Ref<number>) => {
     () =>
       socQuery.isLoading.value ||
       temperatureQuery.isLoading.value ||
-      componentsQuery.isLoading.value ||
+      // componentsQuery.isLoading.value ||
       durationQuery.isLoading.value ||
       dischargeQuery.isLoading.value,
   )
@@ -96,7 +96,7 @@ export const useCustomerTrends = (customerId: Ref<number>) => {
     () =>
       socQuery.error.value ||
       temperatureQuery.error.value ||
-      componentsQuery.error.value ||
+      // componentsQuery.error.value ||
       durationQuery.error.value ||
       dischargeQuery.error.value,
   )
@@ -105,7 +105,7 @@ export const useCustomerTrends = (customerId: Ref<number>) => {
     trends: {
       soc: computed(() => mapForChart('SoC', socQuery.data.value || [])),
       temp: computed(() => mapForChart('temp', temperatureQuery.data.value || [])),
-      components: computed(() => mapForChart('power', componentsQuery.data.value || [])),
+      // components: computed(() => mapForChart('power', componentsQuery.data.value || [])),
       duration: computed(() => mapForChart('duration', durationQuery.data.value || [])),
       discharge: computed(() => mapForChart('discharge', dischargeQuery.data.value || [])),
     } as Trends,

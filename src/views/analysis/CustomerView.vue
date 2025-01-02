@@ -91,7 +91,7 @@ const { trends, isLoading: isTrendsLoading } = useCustomerTrends(customerId)
       class="max-h-full flex-grow overflow-hidden"
       v-if="view === 'trend'"
       :data="trends"
-      :metrics="['temp', 'soc', 'components', 'duration', 'discharge']"
+      :metrics="['temp', 'soc', 'duration', 'discharge']"
       :is-loading="isTrendsLoading"
     />
 
