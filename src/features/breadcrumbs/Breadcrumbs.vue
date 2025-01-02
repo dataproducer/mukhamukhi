@@ -54,7 +54,6 @@ const queryString = computed(() =>
         class="relative inline-flex gap-5"
       >
         <ChevronIcon class="w-3 rotate-90 text-border" />
-        <!-- TODO: update and add query params? add prop to make it optional -->
         <div
           v-if="siblings.length > 1 && index === 4"
           class="inline-flex cursor-pointer gap-2 text-sm text-midnight"
@@ -71,7 +70,7 @@ const queryString = computed(() =>
         <Transition name="fade">
           <div
             v-if="siblings.length > 1 && index === 4 && showSiblings"
-            class="absolute left-[20px] top-[24px] z-10 min-w-[200px] border border-border bg-white shadow-sm"
+            class="absolute left-[20px] top-[24px] z-10 min-w-[200px] border border-border bg-white shadow"
           >
             <router-link
               :to="sibling.url + queryString"
@@ -83,8 +82,8 @@ const queryString = computed(() =>
               ]"
               v-for="(sibling, index) in siblings"
               :key="index"
-              >{{ sibling.label }}</router-link
-            >
+              >{{ sibling.label }}
+            </router-link>
           </div>
         </Transition>
       </li>
