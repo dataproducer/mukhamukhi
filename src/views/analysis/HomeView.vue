@@ -11,6 +11,7 @@ import {
   GlobalEnergyCell,
   StatusCell,
   SocCell,
+  AverageDurationCell,
 } from '@/features/full-data-table/'
 
 import {
@@ -38,7 +39,7 @@ const headers = [
   { key: 'totalEnergy', label: 'Total Energy', sortByKey: 'discharge_energy', colgroup: 'w-[15%]' },
   {
     key: 'avg_duration',
-    label: 'Hours',
+    label: 'Average Duration',
     sortByKey: 'avg_duration',
     colgroup: 'w-[15%]',
   },
@@ -121,6 +122,9 @@ const { trends, isLoading: isTrendsLoading } = useFleetTrends()
       </template>
       <template #status="{ rowData }">
         <StatusCell :status="rowData.status" />
+      </template>
+      <template #avg_duration="{ rowData }">
+        <AverageDurationCell :value="rowData.avg_duration" />
       </template>
       <template #avg_soc="{ rowData }">
         <SocCell :value="rowData.avg_soc" />

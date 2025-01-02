@@ -7,7 +7,13 @@ import { SwitchView, useSwitchView } from '@/features/switch-view'
 
 import { useSystemSummary, useInvertersList, useSystemTrends } from '@/api'
 
-import { FullDataTable, MainCell, GlobalEnergyCell, SocCell } from '@/features/full-data-table/'
+import {
+  FullDataTable,
+  MainCell,
+  GlobalEnergyCell,
+  SocCell,
+  AverageDurationCell,
+} from '@/features/full-data-table/'
 
 import {
   InverterCard,
@@ -31,7 +37,7 @@ const headers = [
   { key: 'totalEnergy', label: 'Total Energy', sortByKey: 'status', colgroup: 'w-[15%]' },
   {
     key: 'avg_duration',
-    label: 'Hours',
+    label: 'Average Duration',
     sortByKey: 'avg_duration',
     colgroup: 'w-[15%]',
   },
@@ -122,6 +128,9 @@ const { trends, isLoading: isTrendsLoading } = useSystemTrends(systemId)
             </div>
           </div>
         </td>
+      </template>
+      <template #avg_duration="{ rowData }">
+        <AverageDurationCell :value="rowData.avg_duration" />
       </template>
       <template #avg_soc="{ rowData }">
         <SocCell :value="rowData.avg_soc" />

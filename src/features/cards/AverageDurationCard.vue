@@ -14,7 +14,8 @@ const props = defineProps<{
 }>()
 
 const card = computed(() => ({
-  title: 'Hours',
+  title: 'Average Discharge Duration',
+  unit: 'Hours',
   value: props.averageDuration !== null ? formatValue(props.averageDuration!, 2) : '',
   stats: [
     {

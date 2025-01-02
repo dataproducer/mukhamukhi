@@ -30,7 +30,12 @@ const headers = [
   { key: 'no_of_inverters', label: 'Inverters', sortByKey: 'no_of_inverters', colgroup: 'w-[15%]' },
   { key: 'no_of_blocks', label: 'Blocks', sortByKey: 'no_of_blocks', colgroup: 'w-[15%]' },
   { key: 'totalEnergy', label: 'Total Energy', sortByKey: 'totalEnergy', colgroup: 'w-[15%]' },
-  { key: 'averageDuration', label: 'Hours', sortByKey: 'voltage', colgroup: 'w-[15%]' },
+  {
+    key: 'averageDuration',
+    label: 'Average Duration',
+    sortByKey: 'averageDuration',
+    colgroup: 'w-[15%]',
+  },
   { key: 'avg_soc', label: 'SoC', sortByKey: 'avg_soc', colgroup: 'w-[15%]' },
   { key: 'status', label: 'Status', sortByKey: 'status', colgroup: 'w-[15%]' },
 ]
@@ -117,6 +122,9 @@ const { trends, isLoading: isTrendsLoading } = useCustomerTrends(customerId)
             </div>
           </div>
         </td>
+      </template>
+      <template #avg_duration="{ rowData }">
+        <AverageDurationCell :value="rowData.avg_duration" />
       </template>
       <template #avg_soc="{ rowData }">
         <SocCell :value="rowData.avg_soc" />

@@ -8,10 +8,9 @@ const { data, isLoading, error } = useDischargeDurationCard()
 
 const { period = 'day' } = defineProps<{ period?: 'day' | 'week' | 'month' }>()
 const card = computed(() => ({
-  title: 'Hours',
+  title: 'Average Discharge Duration',
   value: formatValue(data?.value?.avg_discharge_duration || 0, 2),
   unit: 'Hours',
-  graph: '/dummy/pie.png',
   stats: {},
 }))
 const series = computed(() => [
