@@ -18,14 +18,15 @@ import type {
 export const useFleetTrends = () => {
   const dateRange = useDateRange()
   const timeBucket = computed(() => (dateRange.interval.value === 'Last day' ? 'hourly' : 'daily'))
-  const getEndpoint = (endpoint: string) => `${endpoint}_${timeBucket.value}`
+
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
     return useQuery<T[], unknown, TrendItem[]>({
-      queryKey: [getEndpoint(endpoint), timeBucket, dateRange.dateRange],
+      queryKey: [endpoint, timeBucket, dateRange.dateRange],
       queryFn: () =>
-        fetchTrend<T>(getEndpoint(endpoint), {
+        fetchTrend<T>(endpoint, {
           in_start_date: dateRange.dateRange.value.startDate,
           in_end_date: dateRange.dateRange.value.endDate,
+          in_time_bucket: timeBucket.value,
         }),
       select,
       staleTime: 1000 * 60 * 5, // Cache for 5 minutes
