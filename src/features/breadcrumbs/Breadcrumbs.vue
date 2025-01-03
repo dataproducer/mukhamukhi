@@ -34,8 +34,28 @@ const id = computed(() => {
 })
 
 const { breadcrumbs, siblings } = useFetchBreadcrumbs(level, id)
+const totalBreadcrumbs = computed(() => {
+  const totalBreadcrumbsLength = Object.keys(route.params).length + 1
+  const ret = []
+  for (let index = 0; index < totalBreadcrumbsLength; index++) {
+    const breadcrumb = breadcrumbs.value[index]
+      ? { ...breadcrumbs.value[index], class: [] }
+      : {
+          label: '',
+          url: '',
+          class: ['skeleton h-5 w-20'],
+        }
+    if (index === totalBreadcrumbsLength - 1) breadcrumb.class.push('font-bold')
+    if (index !== totalBreadcrumbsLength - 1) breadcrumb.class.push('cursor-pointer')
+    ret.push(breadcrumb)
+  }
+  return ret
+})
 
 const showSiblings = ref(false)
+const replaceBreadcrumbLabel = (label: string) => {
+  breadcrumbs.value[4].label = label
+}
 
 const queryString = computed(() =>
   route.query ? '?' + new URLSearchParams(route.query as Record<string, string>).toString() : '',
@@ -49,23 +69,42 @@ const queryString = computed(() =>
         <router-link to="/"><HomeIcon class="h-5" /></router-link>
       </li>
       <li
-        v-for="(breadcrumb, index) in breadcrumbs"
+        v-for="(breadcrumb, index) in totalBreadcrumbs"
         :key="index"
         class="relative inline-flex gap-5"
       >
         <ChevronIcon class="w-3 rotate-90 text-border" />
+
         <div
           v-if="siblings.length > 1 && index === 4"
           class="inline-flex cursor-pointer gap-2 text-sm text-midnight"
+          :class="breadcrumb.class"
           @click="showSiblings = !showSiblings"
           v-on-click-outside="() => (showSiblings = false)"
         >
           <span>{{ breadcrumb.label }}</span>
-          <ChevronIcon class="w-3 transition-all" :class="[showSiblings ? '' : 'rotate-180']" />
+          <ChevronIcon
+            class="w-3 transition-all"
+            :class="[showSiblings ? '' : 'rotate-180']"
+            v-if="breadcrumb.label"
+          />
         </div>
-        <router-link :to="breadcrumb.url + queryString" class="text-sm text-midnight" v-else>{{
-          breadcrumb.label
-        }}</router-link>
+
+        <div
+          class="inline-flex gap-2 text-sm text-midnight font-bold"
+          :class="breadcrumb.class"
+          v-else-if="index === breadcrumbs.length - 1"
+        >
+          {{ breadcrumb.label }}
+        </div>
+
+        <router-link
+          :to="breadcrumb.url + queryString"
+          class="text-sm text-midnight"
+          :class="breadcrumb.class"
+          v-else
+          >{{ breadcrumb.label }}</router-link
+        >
 
         <Transition name="fade">
           <div
@@ -82,6 +121,7 @@ const queryString = computed(() =>
               ]"
               v-for="(sibling, index) in siblings"
               :key="index"
+              @click="replaceBreadcrumbLabel(sibling.label)"
               >{{ sibling.label }}
             </router-link>
           </div>

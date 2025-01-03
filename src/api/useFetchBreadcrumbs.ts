@@ -121,7 +121,7 @@ export const useFetchBreadcrumbs = (
     const ret = [base]
 
     if (!breadcrumbsData.value) {
-      const stored = (lastBreadcrumbs.value || []).slice(0, levels.indexOf(level.value) + 1)
+      const stored = (lastBreadcrumbs.value || []).slice(0, levels.indexOf(level.value) + 2)
       return stored.length ? stored : ret
     }
 
@@ -173,12 +173,15 @@ export const useFetchBreadcrumbs = (
   const siblings = computed(() => {
     if (!siblingsData.value || !breadcrumbsData.value || levels.indexOf(level.value) < 3)
       return lastSiblings.value || []
-
+    console.log('test', siblingsData.value)
     const url = `${base.url}/${breadcrumbsData.value!.id}/${breadcrumbsData.value!.systems!.id}/${breadcrumbsData.value!.systems!.inverters!.id}`
-    const siblings = siblingsData.value
+    console.log('url', url)
+    const blocks = siblingsData.value[0].systems.inverters.blocks
+    console.log(blocks)
+    const siblings = blocks
       .map((sibling: ApiBreadcrumb) => ({
-        label: 'Block #' + sibling.systems!.inverters!.blocks!.num,
-        url: `${url}/${sibling.systems!.inverters!.blocks!.id}`,
+        label: 'Block #' + sibling.num,
+        url: `${url}/${sibling.id}`,
       }))
       .sort((a, b) => a.label.localeCompare(b.label))
 
