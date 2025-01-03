@@ -120,9 +120,9 @@ export const useFetchBreadcrumbs = (
   const breadcrumbs = computed(() => {
     const ret = [base]
 
-    // if (!breadcrumbsData.value) return ret
     if (!breadcrumbsData.value) {
-      return lastBreadcrumbs.value.slice(0, levels.indexOf(level.value) + 1) || ret
+      const stored = (lastBreadcrumbs.value || []).slice(0, levels.indexOf(level.value) + 1)
+      return stored.length ? stored : ret
     }
 
     let url = base.url

@@ -2,7 +2,6 @@
 import DateRange from '@/features/date-range/DateRange.vue'
 import { SwitchView, useSwitchView } from '@/features/switch-view'
 
-import { useFetchBreadcrumbs } from '@/api/useFetchBreadcrumbs'
 import { useFleetSummary, useFleetList, useFleetTrends } from '@/api'
 
 import {
@@ -28,9 +27,7 @@ const route = useRoute()
 const { data: summary, isLoading: isSummaryLoading } = useFleetSummary()
 const { data: list } = useFleetList()
 
-useFetchBreadcrumbs()
-
-const { view } = useSwitchView('table')
+const { view } = useSwitchView()
 const headers = [
   { key: 'customer_name', label: 'Customer Name', sortByKey: 'customer_name', colgroup: 'w-[15%]' },
   { key: 'system_name', label: 'System Name', sortByKey: 'system_name', colgroup: 'w-[15%]' },
