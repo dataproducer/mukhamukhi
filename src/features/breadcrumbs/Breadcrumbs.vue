@@ -34,6 +34,8 @@ const id = computed(() => {
 })
 
 const { breadcrumbs, siblings } = useFetchBreadcrumbs(level, id)
+const showSiblings = ref(false)
+
 const totalBreadcrumbs = computed(() => {
   const totalBreadcrumbsLength = Object.keys(route.params).length + 1
   const ret = []
@@ -45,14 +47,13 @@ const totalBreadcrumbs = computed(() => {
           url: '',
           class: ['skeleton h-5 w-20'],
         }
-    if (index === totalBreadcrumbsLength - 1) breadcrumb.class.push('font-bold')
-    if (index !== totalBreadcrumbsLength - 1) breadcrumb.class.push('cursor-pointer')
+    breadcrumb.class.push(index === totalBreadcrumbsLength - 1 ? 'font-bold' : 'cursor-pointer')
+
     ret.push(breadcrumb)
   }
   return ret
 })
 
-const showSiblings = ref(false)
 const replaceBreadcrumbLabel = (label: string) => {
   breadcrumbs.value[4].label = label
 }

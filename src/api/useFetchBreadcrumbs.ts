@@ -32,6 +32,20 @@ type ApiBreadcrumb = {
     }
   }
 }
+type ApiSiblings = {
+  id: number
+  name: string
+  systems?: {
+    id: number
+    name: string
+    inverters?: {
+      id: number
+      num: number
+      blocks?: { id: number; num: number }[]
+    }
+  }
+}
+
 export type BreadcrumbLevel =
   | 'customer'
   | 'system'
@@ -56,8 +70,8 @@ const fetchBreadcrumbs = async (params: {
 const fetchSiblins = async (params: {
   in_level: BreadcrumbLevel
   in_id: number
-}): Promise<ApiResponse> => {
-  const response = await api.get<ApiResponse>('/rpc/get_breadcrumbs_with_siblings', { params })
+}): Promise<ApiSiblings[]> => {
+  const response = await api.get<ApiSiblings[]>('/rpc/get_breadcrumbs_with_siblings', { params })
   return response.data
 }
 
@@ -95,7 +109,7 @@ export const useFetchBreadcrumbs = (
     isLoading: isSiblingsLoading,
     error: siblingsError,
     refetch: refetchSiblings,
-  } = useQuery<ApiBreadcrumb[], unknown, ApiBreadcrumb[]>({
+  } = useQuery<ApiSiblings[], unknown, ApiSiblings[]>({
     queryKey: ['get_breadcrumbs_with_siblings', 'block', route.params.blockId],
     queryFn: () =>
       fetchSiblins({
@@ -171,15 +185,12 @@ export const useFetchBreadcrumbs = (
   })
 
   const siblings = computed(() => {
-    if (!siblingsData.value || !breadcrumbsData.value || levels.indexOf(level.value) < 3)
+    if (!siblingsData.value?.[0] || !breadcrumbsData.value || levels.indexOf(level.value) < 3)
       return lastSiblings.value || []
-    console.log('test', siblingsData.value)
     const url = `${base.url}/${breadcrumbsData.value!.id}/${breadcrumbsData.value!.systems!.id}/${breadcrumbsData.value!.systems!.inverters!.id}`
-    console.log('url', url)
-    const blocks = siblingsData.value[0].systems.inverters.blocks
-    console.log(blocks)
+    const blocks = siblingsData.value[0].systems?.inverters?.blocks || []
     const siblings = blocks
-      .map((sibling: ApiBreadcrumb) => ({
+      .map((sibling) => ({
         label: 'Block #' + sibling.num,
         url: `${url}/${sibling.id}`,
       }))
