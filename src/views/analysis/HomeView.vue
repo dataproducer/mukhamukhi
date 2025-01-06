@@ -99,7 +99,7 @@ const { trends, isLoading: isTrendsLoading } = useFleetTrends()
       class="max-h-full flex-grow overflow-hidden"
       v-if="view === 'trend'"
       :data="trends"
-      :metrics="['temp', 'soc', 'runtime', 'duration', 'discharge']"
+      :metrics="['temp', 'soc', 'duration', 'discharge']"
       :is-loading="isTrendsLoading"
     />
 
