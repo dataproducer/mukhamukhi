@@ -2,7 +2,7 @@
 
 This template should help get you started developing with Vue 3 in Vite.
 
-> For Docker-based development and deployment instructions, see [Infrastructure Documentation](./infra/README.md).
+> For Docker-based development and deployment instructions, see [Local Testing Setup](./infra/README.md).
 
 ## Recommended IDE Setup
 
