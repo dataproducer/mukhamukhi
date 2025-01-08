@@ -23,12 +23,10 @@ declare module 'vue' {
     HomeIcon: typeof import('./components/ui/Icon/icons/HomeIcon.vue')['default']
     Icon: typeof import('./components/ui/Icon/Icon.vue')['default']
     Input: typeof import('./components/ui/Input/Input.vue')['default']
-    LineChart: typeof import('./components/charts/LineChart/LineChart.vue')['default']
     NavBar: typeof import('./components/NavBar/NavBar.vue')['default']
     PercentageChart: typeof import('./components/charts/PercentageChart/PercentageChart.vue')['default']
     PlotViewIcon: typeof import('./components/ui/Icon/icons/PlotViewIcon.vue')['default']
     RadialViewIcon: typeof import('./components/ui/Icon/icons/RadialViewIcon.vue')['default']
-    RingChartTest: typeof import('./components/vizuli/RingChartTest.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SearchIcon: typeof import('./components/ui/Icon/icons/SearchIcon.vue')['default']
@@ -46,6 +44,5 @@ declare module 'vue' {
     ValueCardStat: typeof import('./components/ValueCard/ValueCardStat.vue')['default']
     ValueCardTitle: typeof import('./components/ValueCard/ValueCardTitle.vue')['default']
     ValueCardValue: typeof import('./components/ValueCard/ValueCardValue.vue')['default']
-    VizulyRingChart: typeof import('./components/vizuli/VizulyRingChart.vue')['default']
   }
 }

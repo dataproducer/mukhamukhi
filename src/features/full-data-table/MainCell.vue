@@ -4,7 +4,12 @@ import { useRoute } from 'vue-router'
 const route = useRoute()
 
 const props = withDefaults(
-  defineProps<{ label: string; id?: number; url?: string; preserveQuery?: boolean }>(),
+  defineProps<{
+    label: string | number
+    id?: number | string
+    url?: string
+    preserveQuery?: boolean
+  }>(),
   {
     preserveQuery: true,
   },

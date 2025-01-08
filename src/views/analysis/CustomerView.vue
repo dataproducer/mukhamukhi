@@ -7,7 +7,13 @@ import { SwitchView, useSwitchView } from '@/features/switch-view'
 
 import { useCustomerSummary, useSystemsList, useCustomerTrends } from '@/api'
 
-import { FullDataTable, MainCell, GlobalEnergyCell, SocCell } from '@/features/full-data-table/'
+import {
+  FullDataTable,
+  MainCell,
+  GlobalEnergyCell,
+  type GlobalEnergyCellData,
+  SocCell,
+} from '@/features/full-data-table/'
 
 import {
   SystemsCard,
@@ -105,7 +111,7 @@ const { trends, isLoading: isTrendsLoading } = useCustomerTrends(customerId)
         <MainCell :label="rowData.system_name" :id="rowData.systemid" />
       </template>
       <template #totalEnergy="{ rowData }">
-        <GlobalEnergyCell :data="rowData" />
+        <GlobalEnergyCell :data="rowData as unknown as GlobalEnergyCellData" />
       </template>
       <template #status="{ rowData }">
         <td>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
+export type StatusCellStatus = 'online' | 'offline'
+
 defineProps<{
-  status: 'online' | 'offline'
+  status: StatusCellStatus
 }>()
 </script>
 <template>

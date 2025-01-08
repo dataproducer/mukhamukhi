@@ -3,53 +3,9 @@ import { ref, onMounted } from 'vue'
 import { greenery, forest, pear } from '@/config/colors'
 import { searchByValue } from '@/components/DataTable'
 import type { FilterItem } from '@/components/DataTable/types'
+import type { Card } from '@/components/ValueCard/types'
 
-const cards = [
-  {
-    title: 'Customers',
-    value: 185,
-    unit: '',
-    graph: '/dummy/line.png',
-    stats: {
-      variance: 4,
-      up: '182 active',
-      down: '3 offline',
-    },
-  },
-  {
-    title: 'Systems',
-    value: 4490,
-    unit: '',
-    graph: '/dummy/pie.png',
-    stats: {
-      variance: 24,
-      in: '3,817 deployed',
-      out: '673 active',
-    },
-  },
-  {
-    title: 'Installed Nameplate Energy',
-    value: 352,
-    unit: 'MWh',
-    graph: '/dummy/bars.png',
-    stats: {
-      variance: -12,
-      up: '182 active',
-      down: '3 offline',
-    },
-  },
-  {
-    title: 'Total Stored Energy',
-    value: 19.28,
-    unit: 'MWh',
-    graph: '/dummy/radial.png',
-    stats: {
-      variance: 4,
-      up: '182 active',
-      down: '3 offline',
-    },
-  },
-]
+const cards = [] as Card[]
 
 // Data associated with each timestamp
 const extraData = ref<Record<number, string>>({})

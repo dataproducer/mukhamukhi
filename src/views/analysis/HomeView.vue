@@ -8,7 +8,9 @@ import {
   FullDataTable,
   MainCell,
   GlobalEnergyCell,
+  type GlobalEnergyCellData,
   StatusCell,
+  type StatusCellStatus,
   SocCell,
   AverageDurationCell,
 } from '@/features/full-data-table/'
@@ -115,10 +117,10 @@ const { trends, isLoading: isTrendsLoading } = useFleetTrends()
         />
       </template>
       <template #totalEnergy="{ rowData }">
-        <GlobalEnergyCell :data="rowData" />
+        <GlobalEnergyCell :data="rowData as unknown as GlobalEnergyCellData" />
       </template>
       <template #status="{ rowData }">
-        <StatusCell :status="rowData.status" />
+        <StatusCell :status="rowData.status as unknown as StatusCellStatus" />
       </template>
       <template #avg_duration="{ rowData }">
         <AverageDurationCell :value="rowData.avg_duration" />

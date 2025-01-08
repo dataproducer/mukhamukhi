@@ -1,9 +1,11 @@
 <script setup lang="ts">
+export type GlobalEnergyCellData = {
+  discharge_energy: string | number | null
+  charge_energy: string | number | null
+}
+
 defineProps<{
-  data: {
-    discharge_energy: number | null
-    charge_energy: number | null
-  }
+  data: GlobalEnergyCellData
 }>()
 </script>
 <template>

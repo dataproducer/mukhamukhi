@@ -10,6 +10,7 @@ import {
   FullDataTable,
   MainCell,
   GlobalEnergyCell,
+  type GlobalEnergyCellData,
   SocCell,
   AverageDurationCell,
 } from '@/features/full-data-table/'
@@ -117,7 +118,7 @@ const { trends, isLoading: isTrendsLoading } = useInverterTrends(inverterId)
         <MainCell :label="rowData.blocks" :id="rowData.blockid" />
       </template>
       <template #totalEnergy="{ rowData }">
-        <GlobalEnergyCell :data="rowData" />
+        <GlobalEnergyCell :data="rowData as unknown as GlobalEnergyCellData" />
       </template>
       <template #status="{ rowData }">
         <td>

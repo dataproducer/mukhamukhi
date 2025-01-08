@@ -11,6 +11,7 @@ import {
   FullDataTable,
   MainCell,
   GlobalEnergyCell,
+  type GlobalEnergyCellData,
   SocCell,
   AverageDurationCell,
 } from '@/features/full-data-table/'
@@ -108,10 +109,10 @@ const { trends, isLoading: isTrendsLoading } = useSystemTrends(systemId)
 
     <FullDataTable :data="list || []" :headers="headers" itemKey="inverterid" v-else>
       <template #inverters="{ rowData }">
-        <MainCell :label="rowData.inverters" :id="rowData.inverter_id" />
+        <MainCell :label="rowData.inverters" :id="rowData.inverter_id || 0" />
       </template>
       <template #totalEnergy="{ rowData }">
-        <GlobalEnergyCell :data="rowData" />
+        <GlobalEnergyCell :data="rowData as unknown as GlobalEnergyCellData" />
       </template>
       <template #status="{ rowData }">
         <td>
