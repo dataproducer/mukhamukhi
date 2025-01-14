@@ -1,0 +1,34 @@
+# Determine which Authorization header to use
+# If client sends header(modheader) -> use it
+# If no client header but env token exists -> use env token
+# Otherwise -> empty string (no header will be sent)
+map $http_authorization $auth_header {
+    ""        "Bearer ${NGINX_API_TOKEN}";  # No client header, use env token if it exists
+    default   $http_authorization;          # Client header exists, use it
+}
+
+server {
+    listen 80;
+    server_name _;
+
+    # API requests
+    location /api/ {
+        proxy_pass http://ssh-tunnel:3000/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        
+        #CORS
+        add_header 'Access-Control-Allow-Origin' '*';
+        add_header 'Access-Control-Allow-Methods' 'GET, POST, OPTIONS';
+        add_header 'Access-Control-Allow-Headers' 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization';
+
+        proxy_set_header Authorization $auth_header;
+    }
+
+    # Frontend app
+    location / {
+        proxy_pass http://app:8080;
+        proxy_set_header Host $host;    # pass the domain
+        proxy_set_header Authorization $auth_header;
+    }
+}
