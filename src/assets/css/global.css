@@ -1,0 +1,217 @@
+/* src/assets/css/global.css */
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-thin-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-thin-webfont.woff') format('woff');
+  font-weight: thin;
+  font-style: regular;
+}
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-thinitalic-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-thinitalic-webfont.woff') format('woff');
+  font-weight: thin;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-black-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-black-webfont.woff') format('woff');
+  font-weight: black;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-blackitalic-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-blackitalic-webfont.woff') format('woff');
+  font-weight: black;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-bold-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-bold-webfont.woff') format('woff');
+  font-weight: bold;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-bolditalic-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-bolditalic-webfont.woff') format('woff');
+  font-weight: bold;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-book-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-book-webfont.woff') format('woff');
+  font-weight: book;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-bookitalic-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-bookitalic-webfont.woff') format('woff');
+  font-weight: book;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-heavy-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-heavy-webfont.woff') format('woff');
+  font-weight: heavy;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-heavyitalic-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-heavyitalic-webfont.woff') format('woff');
+  font-weight: heavy;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-light-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-light-webfont.woff') format('woff');
+  font-weight: light;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-lightitalic-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-lightitalic-webfont.woff') format('woff');
+  font-weight: light;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-regular-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-regular-webfont.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-regularitalic-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-regularitalic-webfont.woff') format('woff');
+  font-weight: normal;
+  font-style: italic;
+}
+
+body {
+  @apply font-sans;
+  margin: 0;
+}
+
+.contained {
+  @apply px-11;
+}
+.bordered {
+  @apply border-[.5px] border-titanium border-solid;
+}
+.skeleton {
+  @apply bg-gray-200 animate-pulse;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+.fade-enter-to,
+.fade-leave-from {
+  opacity: 1;
+}
+
+button {
+  background-color: transparent;
+}
+
+/* THEME */
+:root {
+  /* EOS */
+  --eos-greenery: 84.1 100% 40%; /* 7ACC00 */
+  --eos-forest: 163 75% 15.7%; /* 0A4635 */
+  --clover: 121.6 100% 30.2%; /* 009A43  */
+  --pear: 64.6 100% 43.5%; /* CDDE00 */
+  --white: 0 0% 100%; /* FFFFFF */
+  --black: 0 0% 0%; /* 000000 */
+  --midnight: 0 0% 32.9%; /* 545454 */
+  --zinc: 0 0% 65.5%; /* A7A7A7 */
+  --titanium: 0 0% 78.8%; /* C9C9C9 */
+  --mist: 0 0% 95.3%; /* F3F3F3 */
+
+  /* UI *
+  /* Default background color of <body />...etc */
+  --background: 0 0% 100%;
+  --foreground: 222.2 47.4% 11.2%;
+
+  /* Muted backgrounds such as <TabsList />, <Skeleton /> and <Switch /> */
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+
+  /* Background color for <Card /> */
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 47.4% 11.2%;
+
+  /* Background color for popovers such as <DropdownMenu />, <HoverCard />, <Popover /> */
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 47.4% 11.2%;
+
+  /* Default border color */
+  --border: var(--titanium);
+  --input: var(--gray-300);
+
+  /* Primary colors for <Button /> */
+  --primary: var(--clover);
+  --primary-foreground: var(white) %;
+
+  /* Secondary colors for <Button /> */
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+
+  /* Used for destructive actions such as <Button variant="destructive"> */
+  --destructive: 14.3 79.3% 56.5%;
+  --destructive-foreground: 210 40% 98%;
+
+  /* Used for focus ring */
+  --ring: 215 20.2% 65.1%;
+
+  /* Border radius for card, input and buttons */
+  --radius: 0.5rem;
+
+  --warning: 38 92% 50%;
+  --warning-foreground: 48 96% 89%;
+
+  --accent: 147 42% 82%; /*  #bfe5d0; */
+  --accent-foreground: var(--black);
+}

@@ -1,14 +1,34 @@
-import './assets/main.css'
+// import './assets/main.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
+import VueApexCharts from 'vue3-apexcharts'
+import { VueQueryPlugin, QueryClient } from '@tanstack/vue-query'
+import { vOnClickOutside } from '@vueuse/components'
 
 import App from './App.vue'
 import router from './router'
+
+import 'uno.css'
+// import '@unocss/reset/eric-meyer.css'
+import '@unocss/reset/tailwind-compat.css'
+import '@/assets/css/global.css'
 
 const app = createApp(App)
 
 app.use(createPinia())
 app.use(router)
+
+app.use(VueApexCharts)
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+    },
+  },
+})
+app.use(VueQueryPlugin, { queryClient })
+app.directive('on-click-outside', vOnClickOutside)
 
 app.mount('#app')

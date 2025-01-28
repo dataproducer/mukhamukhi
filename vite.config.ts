@@ -4,13 +4,35 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import UnoCSS from 'unocss/vite'
+import Components from 'unplugin-vue-components/vite'
 
-// https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), vueDevTools(), UnoCSS()],
+  plugins: [
+    vue(),
+    vueDevTools(),
+    UnoCSS(),
+    Components({
+      dirs: ['src/components', 'src/components/ui'], // Automatically import components from the components folder
+      extensions: ['vue'],
+      deep: true,
+      dts: 'src/components.d.ts', // Generate TypeScript declaration file
+    }),
+  ],
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@': fileURLToPath(new URL('./src', import.meta.url)), // Alias for src folder
+    },
+  },
+  server: {
+    watch: {
+      usePolling: true,
+    },
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3000', // Database server
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''), // Remove `/api` prefix
+      },
     },
   },
 })
