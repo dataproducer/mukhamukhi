@@ -2,6 +2,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import path from 'path';
 import cookieParser from 'cookie-parser';
 import jwt from 'jsonwebtoken';
+import { healthCheck } from './healthCheck';
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -12,6 +13,9 @@ const AUTH_HEADER_NAME = process.env.AUTH_HEADER_NAME || 'authorization';
 app.use(cookieParser());
 
 const distPath = path.join(__dirname, '../dist');
+
+// Health Check endpoint
+app.get('/health', healthCheck(distPath));
 
 app.use((req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers[AUTH_HEADER_NAME.toLowerCase()];
@@ -41,6 +45,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
         });
       } else {
         res.clearCookie('auth_name');
+        console.error('Invalid token decoded:', decoded)
       }
     } catch (error) {
       console.error('Error processing token:', error);
@@ -59,4 +64,5 @@ app.get('*', (req: Request, res: Response) => {
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
   console.log(`Using authentication header: ${AUTH_HEADER_NAME}`);
+  console.log('Serving static content from:', distPath);
 });
