@@ -3,6 +3,8 @@ services:
     build:
       context: ../ 
       dockerfile: Dockerfile
+    environment:
+      - AUTH_HEADER_NAME=${AUTH_HEADER_NAME} # Overrides the default Authorization header name
     expose:
       - "8080"
 

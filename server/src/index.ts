@@ -6,47 +6,57 @@ import jwt from 'jsonwebtoken';
 const app = express();
 const PORT = process.env.PORT || 8080;
 
-// Cookie parser middleware
+// Support environment variable for auth header name (default to 'authorization')
+const AUTH_HEADER_NAME = process.env.AUTH_HEADER_NAME || 'authorization';
+
 app.use(cookieParser());
 
 const distPath = path.join(__dirname, '../dist');
 
-// Middleware to extract name from Bearer token
 app.use((req: Request, res: Response, next: NextFunction) => {
-  const authHeader = req.headers.authorization;
-  if (authHeader?.startsWith('Bearer ')) {
-    const token = authHeader.substring(7);
+  const authHeader = req.headers[AUTH_HEADER_NAME.toLowerCase()];
+
+  // Clear existing auth cookie if no header present
+  if (!authHeader) {
+    res.clearCookie('auth_name');
+    return next();
+  }
+
+  if (typeof authHeader === 'string') {
+    let token = authHeader;
+    if (authHeader.startsWith('Bearer ')) {
+      token = authHeader.substring(7);
+    }
+
     try {
-      // Decode JWT token
       const decoded = jwt.decode(token);
 
       if (decoded && typeof decoded === 'object' && decoded.name) {
-        // Extract name claim from token
         const name = decoded.name;
-
-        // Set cookie
         res.cookie('auth_name', name, {
           httpOnly: false,
           secure: true,
           sameSite: 'strict',
           path: '/'
         });
+      } else {
+        res.clearCookie('auth_name');
       }
     } catch (error) {
       console.error('Error processing token:', error);
+      res.clearCookie('auth_name');
     }
   }
   next();
 });
 
-// Serve static files from Vue build
 app.use(express.static(distPath));
 
-// All unmatched routes go to index.html (SPA)
 app.get('*', (req: Request, res: Response) => {
   res.sendFile(path.join(distPath, 'index.html'));
 });
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
+  console.log(`Using authentication header: ${AUTH_HEADER_NAME}`);
 });
