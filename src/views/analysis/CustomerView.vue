@@ -13,6 +13,7 @@ import {
   GlobalEnergyCell,
   type GlobalEnergyCellData,
   SocCell,
+  AverageDurationCell,
 } from '@/features/full-data-table/'
 
 import {
@@ -37,7 +38,7 @@ const headers = [
   { key: 'no_of_blocks', label: 'Blocks', sortByKey: 'no_of_blocks', colgroup: 'w-[15%]' },
   { key: 'totalEnergy', label: 'Total Energy', sortByKey: 'totalEnergy', colgroup: 'w-[15%]' },
   {
-    key: 'averageDuration',
+    key: 'avg_duration',
     label: 'Average Duration',
     sortByKey: 'averageDuration',
     colgroup: 'w-[15%]',
