@@ -1,5 +1,5 @@
 # Stage 1: Build frontend
-FROM node:22.12.0-alpine AS frontend-build
+FROM 148761654372.dkr.ecr.us-east-1.amazonaws.com/node:22.12.0-alpine AS frontend-build
 WORKDIR /app
 # Copy frontend files
 COPY package*.json ./
@@ -8,7 +8,7 @@ COPY . .
 RUN npm run build-only
 
 # Stage 2: Build server
-FROM node:22.12.0-alpine AS server-build
+FROM 148761654372.dkr.ecr.us-east-1.amazonaws.com/node:22.12.0-alpine AS server-build
 WORKDIR /app
 # Copy server files
 COPY server/package*.json ./
@@ -18,7 +18,7 @@ COPY server/src ./src
 RUN npm run build
 
 # Stage 3: Production
-FROM node:22.12.0-alpine
+FROM 148761654372.dkr.ecr.us-east-1.amazonaws.com/node:22.12.0-alpine
 WORKDIR /app
 
 # Copy built frontend
