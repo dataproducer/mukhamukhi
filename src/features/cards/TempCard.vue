@@ -23,7 +23,7 @@ const card = computed(() => {
   })
 
   card.stats.push({
-    label: makeLabel(props.max, 'º max', props.isLoading),
+    label: makeLabel(props.max, 'º maxd', props.isLoading),
     bulletClass: 'bg-yellow-100 h-4',
   })
 

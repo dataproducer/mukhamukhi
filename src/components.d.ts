@@ -23,6 +23,7 @@ declare module 'vue' {
     HomeIcon: typeof import('./components/ui/Icon/icons/HomeIcon.vue')['default']
     Icon: typeof import('./components/ui/Icon/Icon.vue')['default']
     Input: typeof import('./components/ui/Input/Input.vue')['default']
+    MapboxChart: typeof import('./components/charts/MapboxChart/MapboxChart.vue')['default']
     NavBar: typeof import('./components/NavBar/NavBar.vue')['default']
     PercentageChart: typeof import('./components/charts/PercentageChart/PercentageChart.vue')['default']
     PlotViewIcon: typeof import('./components/ui/Icon/icons/PlotViewIcon.vue')['default']
