@@ -1,8 +1,21 @@
 import axios from 'axios'
 
-export default axios.create({
+const api = axios.create({
   baseURL: '/api',
   headers: {
     'Content-Type': 'application/json',
   },
 })
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 302) {
+      console.log('Redirecting to login page')
+      window.location.reload()
+    }
+    return Promise.reject(error)
+  },
+)
+
+export default api
