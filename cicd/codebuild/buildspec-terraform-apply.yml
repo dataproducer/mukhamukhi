@@ -3,8 +3,7 @@ env:
   shell: bash
   secrets-manager:
     AWS_ACCESS_KEY_ID: CodeBuild-CICD-Admin:/CodeBuild/AWS_ACCESS_KEY
-    AWS_SECRET_ACCESS_KEY: CodeBuild-CICD-Admin:/CodeBuild/AWS_SECRET_ACCESS_KEY
-    DB_PASSWORD: CodeBuild-CICD-Admin:/CodeBuild/db_password
+    AWS_SECRET_ACCESS_KEY: CodeBuild-CICD-Admin:/CodeBuild/AWS_SECRET_ACCESS_KEY    
     
 phases:
   pre_build:
