@@ -22,9 +22,7 @@ type FetchMadatoryParams = {
 type FetchExclusiveParam =
   | { in_customer_id: number }
   | { in_system_id: number }
-  | { in_inverter_id: number }
-  | { in_block_id: number }
-  | { in_cube_id: number }
+  | { in_group_id: number }
   | { in_string_id: number }
   | { in_pbu_position: number }
   | object
@@ -45,15 +43,19 @@ export const mapForChart = (name: string, data: TrendItem[]) => {
     ...sortedData.reduce(
       (acc, item) => {
         const date = item.date
-        acc.avg.push({ x: date, y: item.avg })
-        acc.min.push({ x: date, y: item.min })
-        acc.max.push({ x: date, y: item.max })
+        if (item.avg) acc.avg.push({ x: date, y: item.avg })
+        if (item.min) acc.min.push({ x: date, y: item.min })
+        if (item.max) acc.max.push({ x: date, y: item.max })
+        if (item.count) acc.count.push({ x: date, y: item.count })
+        if (item.total) acc.total.push({ x: date, y: item.total })
         return acc
       },
       {
         avg: [] as AxisData[],
         min: [] as AxisData[],
         max: [] as AxisData[],
+        count: [] as AxisData[],
+        total: [] as AxisData[],
       },
     ),
   }
@@ -71,6 +73,14 @@ export const mapForChart = (name: string, data: TrendItem[]) => {
       {
         name: 'min',
         data: parsed.min,
+      },
+      {
+        name: 'count',
+        data: parsed.count,
+      },
+      {
+        name: 'total',
+        data: parsed.total,
       },
     ],
   }

@@ -18,11 +18,11 @@ const card = computed(() => {
     stats: [
       {
         label: makeLabel(props.faults, ' faults', props.isLoading),
-        bulletClass: 'bg-yellow-100 h-4',
+        bulletClass: 'bg-red-300 h-4',
       },
       {
         label: makeLabel(props.warnings, ' warnings', props.isLoading),
-        bulletClass: 'bg-red-100 h-4',
+        bulletClass: 'bg-yellow-300 h-4',
       },
     ],
   }

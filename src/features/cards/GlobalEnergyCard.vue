@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { formatValue } from '@/utils/number'
 import type { Card } from '@/components/ValueCard/types'
-import { makeLabel } from '@/components/ValueCard'
+// import { makeLabel } from '@/components/ValueCard'
 
 const props = defineProps<{
   charging?: number
@@ -11,53 +11,66 @@ const props = defineProps<{
   isLoading: boolean
   size?: 'sm' | 'base'
 }>()
-const card = computed((): [Card, Card] => [
+const cards = computed((): [Card, Card] => [
   {
     title: 'Global Energy',
     value: props.discharging !== null ? formatValue(props.discharging!, 2) : '',
     unit: props.discharging !== null ? 'MWh' : '',
-    toggle: {
-      label: 'Discharging',
-      buttonClass: 'bg-green-100',
-      icon: 'arrow',
-      iconClass: '-rotate-90',
-      tooltip: 'Click to toggle between charging and discharging',
-    },
-    stats: [
-      {
-        label: makeLabel(props.globalRuntime, ' global run-time hours', props.isLoading, (value) =>
-          formatValue(value as number, 2),
-        ),
-        bulletClass: 'bg-green-100 h-4',
-        icon: 'arrow',
-        iconClass: '-rotate-90',
-      },
-    ],
+    // stats: [
+    //   {
+    //     label: makeLabel(props.globalRuntime, ' global run-time hours', props.isLoading, (value) =>
+    //       formatValue(value as number, 2),
+    //     ),
+    //     bulletClass: 'bg-green-100 h-4',
+    //     icon: 'arrow',
+    //     iconClass: '-rotate-90',
+    //   },
+    // ],
   },
   {
     title: 'Global Energy',
     value: props.charging !== null ? formatValue(props.charging!, 2) : '',
     unit: 'MWh',
-    toggle: {
-      label: 'Charging',
-      buttonClass: 'bg-yellow-100',
-      icon: 'ArrowIcon',
-      iconClass: 'rotate-90',
-      tooltip: 'Click to toggle between charging and discharging',
-    },
-    stats: [
-      {
-        label: makeLabel(props.globalRuntime, ' global run-time hours', props.isLoading, (value) =>
-          formatValue(value as number, 2),
-        ),
-        bulletClass: 'bg-green-100 h-4',
-        icon: 'arrow',
-        iconClass: '-rotate-90',
-      },
-    ],
+    // stats: [
+    //   {
+    //     label: makeLabel(props.globalRuntime, ' global run-time hours', props.isLoading, (value) =>
+    //       formatValue(value as number, 2),
+    //     ),
+    //     bulletClass: 'bg-green-100 h-4',
+    //     icon: 'arrow',
+    //     iconClass: '-rotate-90',
+    //   },
+    // ],
   },
 ])
+const cardIndex = ref(0)
+const card = computed(() => cards.value[cardIndex.value])
 </script>
 <template>
-  <ValueCard :card="card" :isLoading="isLoading" :size="size" class="min-w-[250px]" />
+  <ValueCard :card="card" :isLoading="isLoading" :size="size" class="min-w-[250px]">
+    <template #toggle>
+      <div class="mt-3">
+        <UiTooltip tooltip-text="Click to toggle between charging and discharging">
+          <div
+            class="mx-auto inline-flex overflow-hidden border border-titanium rounded-lg border-solid divide-x divide-titanium"
+          >
+            <button
+              class="100 inline-flex items-center gap-2 px-2 px-4 py-1 text-sm transition-all transition-duration-300"
+              :class="cardIndex === 0 ? 'bg-green-100' : 'bg-gray-100 '"
+              @click="cardIndex = 0"
+            >
+              Charging
+            </button>
+            <button
+              class="inline-flex items-center gap-2 px-2 py-1 text-sm transition-all transition-duration-300"
+              :class="cardIndex === 1 ? 'bg-green-100' : 'bg-gray-100 '"
+              @click="cardIndex = 1"
+            >
+              Discharging
+            </button>
+          </div>
+        </UiTooltip>
+      </div>
+    </template>
+  </ValueCard>
 </template>

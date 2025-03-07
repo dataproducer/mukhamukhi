@@ -3,6 +3,8 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 const route = useRoute()
 
+const path = computed(() => route.path.replace(/\/$/, ''))
+
 const props = withDefaults(
   defineProps<{
     label: string | number
@@ -17,7 +19,7 @@ const props = withDefaults(
 
 const to = computed(
   () =>
-    (props.url || `${route.path}/${props.id}`) +
+    (props.url || `${path.value}/${props.id}`) +
     (props.preserveQuery
       ? '?' + new URLSearchParams(route.query as Record<string, string>).toString()
       : ''),

@@ -1,10 +1,11 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 
-const { total, perPage } = defineProps<{
+const { total = 0, perPage = 10 } = defineProps<{
   total: number
   perPage: number
 }>()
+
 const page = defineModel('page', {
   type: Number,
   default: 1,
@@ -33,7 +34,7 @@ const links = computed(() => {
   for (let i = leftItem.value; i <= rightItem.value; i += 1) {
     ret.push(i)
   }
-  // totalPages -1 is hte last possible floating link
+  // totalPages -1 is the last possible floating link
   // if lower totalPages -1, then we show a gap
   if (rightItem.value < totalPages.value - 1) {
     ret.push('...')

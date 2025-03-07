@@ -1,0 +1,136 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { formatValue } from '@/utils/number'
+
+import DateRange from '@/features/date-range/DateRange.vue'
+
+import { useSystemSummary, useGroupList, useSystemTrends } from '@/api'
+
+import { FullTableTrend } from '@/features/full-table-trend'
+import { type Header } from '@/components/DataTable'
+
+import {
+  MainCell,
+  GlobalEnergyCell,
+  type GlobalEnergyCellData,
+  StatusCell,
+  type StatusCellStatus,
+} from '@/features/full-data-table/'
+
+import {
+  GroupCard,
+  GlobalEnergyCard,
+  AverageDurationCard,
+  SocCard,
+  NameplateEnergyCard,
+} from '@/features/cards'
+const route = useRoute()
+
+const systemId = computed(() => Number(route.params.systemId))
+
+const { data: summary, isLoading: isSummaryLoading } = useSystemSummary(systemId)
+const { data: list } = useGroupList(systemId)
+
+const headers = computed((): Header[] => [
+  {
+    key: 'parent_name',
+    label: list.value?.[0].parent_type || '',
+    sortByKey: 'parent_name',
+  },
+  { key: 'count_string', label: 'Strings', sortByKey: 'count_string' },
+  {
+    key: 'totalEnergy',
+    label: 'Total Energy',
+    sortByKey: 'sum_discharge_energy',
+  },
+  {
+    key: 'sum_power',
+    label: 'Power',
+    sortByKey: 'sum_power',
+  },
+  { key: 'avg_temp', label: 'Temp', sortByKey: 'avg_temp' },
+  { key: 'avg_soc', label: 'SoC', sortByKey: 'avg_soc' },
+  { key: 'avg_soh', label: 'SoH', sortByKey: 'avg_soh' },
+  { key: 'status', label: 'Status', sortByKey: 'status' },
+])
+// const isGroupLeaf = computed(() => list.value?.[0].is_leaf || false)
+
+const { trends, isLoading: isTrendsLoading } = useSystemTrends(systemId)
+</script>
+<template>
+  <NavBar>
+    <DateRange />
+  </NavBar>
+  <FlexLayout class="contained flex-grow gap-9 pt-8">
+    <div class="w-full flex gap-4 overflow-hidden">
+      <GroupCard
+        :child_group_name="summary?.child_group_name"
+        :child_count="summary?.count_child"
+        :isLoading="isSummaryLoading"
+        class="w-[20%] flex-1"
+      />
+
+      <GlobalEnergyCard
+        :charging="summary?.global_charge_energy"
+        :discharging="summary?.global_discharge_energy"
+        :globalRuntime="summary?.global_run_time_hours"
+        :isLoading="isSummaryLoading"
+        class="w-[20%] flex-1"
+      />
+
+      <NameplateEnergyCard
+        :sum="summary?.sum_nameplate"
+        :total="summary?.total_stored_energy"
+        :isLoading="isSummaryLoading"
+        class="flex-1"
+      />
+
+      <AverageDurationCard
+        :averageDuration="summary?.average_discharge_duration"
+        :lessThan4="summary?.discharge_percentage_less_4"
+        :between4And6="summary?.discharge_percentage_between_4_6"
+        :between6And10="summary?.discharge_percentage_between_6_10"
+        :greaterThan10="summary?.discharge_percentage_greater_10"
+        :isLoading="isSummaryLoading"
+        class="w-[20%] flex-1"
+      />
+
+      <SocCard
+        :average="summary?.avg_soc"
+        :min="summary?.min_soc"
+        :max="summary?.max_soc"
+        :isLoading="isSummaryLoading"
+        class="w-[20%] flex-1"
+      />
+    </div>
+
+    <FullTableTrend :data="list || []" :headers="headers" itemKey="customer_name">
+      <template #parent_name="{ rowData }">
+        <MainCell :label="rowData.parent_name" :id="`path/${rowData.group_id}`" />
+      </template>
+
+      <template #totalEnergy="{ rowData }">
+        <GlobalEnergyCell :data="rowData as unknown as GlobalEnergyCellData" />
+      </template>
+      <template #status="{ rowData }">
+        <StatusCell :status="rowData.status as unknown as StatusCellStatus" />
+      </template>
+
+      <template #avg_soc="{ rowData }"> {{ rowData.avg_soc }} % </template>
+
+      <template #sum_power="{ rowData }">
+        {{ formatValue(rowData.sum_power) }}
+      </template>
+
+      <template #trend>
+        <TrendChart
+          class="h-full"
+          :data="trends"
+          :metrics="['temp', 'soc', 'discharge_duration', 'energy_discharged']"
+          :is-loading="isTrendsLoading"
+        />
+      </template>
+    </FullTableTrend>
+  </FlexLayout>
+</template>

@@ -21,9 +21,8 @@ provideLoadingState(computed(() => props.isLoading))
 
 const mode = ref<0 | 1>(0)
 const _card = computed(() => (Array.isArray(props.card) ? props.card[mode.value] : props.card))
-const cardPadding = computed(() => (props.size === 'base' ? 'px-8 py-4' : 'py-[6px] px-[10px]'))
-const buttonTranslate = computed(() =>
-  props.size === 'base' ? 'translate-x-[16px]' : 'translate-x-[4px]',
+const cardPadding = computed(() =>
+  props.size === 'base' ? 'px-4 pt-1 pb-3' : 'py-[6px] px-[10px]',
 )
 </script>
 
@@ -32,23 +31,9 @@ const buttonTranslate = computed(() =>
     <div class="h-7 flex items-center justify-between">
       <slot name="title" :card="card">
         <ValueCardTitle :size="size">{{ _card?.title }}</ValueCardTitle>
-        <UiTooltip :tooltip-text="_card.toggle?.tooltip">
-          <button
-            v-if="_card.toggle"
-            class="w-[120px] inline-flex translate-x-[16px] items-center gap-2 rounded-lg px-2 py-1 text-sm transition-all transition-duration-300"
-            :class="[_card.toggle.buttonClass, buttonTranslate]"
-            @click="mode = mode === 0 ? 1 : 0"
-          >
-            <span class="w-4">
-              <ArrowIcon
-                class="h-4 transform text-midnight transition-all transition-duration-300"
-                :class="_card.toggle.iconClass" /></span
-            >{{ _card.toggle.label }}
-          </button>
-        </UiTooltip>
       </slot>
     </div>
-    <div class="flex items-center justify-between" :class="[size === 'base' ? 'h-13' : 'h-10']">
+    <div class="flex items-center justify-between" :class="[size === 'base' ? 'h-10' : 'h-18']">
       <slot name="value" :card="card">
         <ValueCardValue :size="size">
           {{ _card.value && _card?.value }}
@@ -71,18 +56,36 @@ const buttonTranslate = computed(() =>
           <!-- TODO: register charts globally if we are going to use more than one -->
           <!-- <component :is="'DonutChart'" :series="card.graph.series" v-if="card.graph" /> -->
         </slot>
+
+        <!-- <UiTooltip :tooltip-text="_card.toggle?.tooltip">
+          <button
+            v-if="_card.toggle"
+            class="w-[120px] inline-flex translate-x-[16px] items-center gap-2 rounded-lg px-2 py-1 text-sm transition-all transition-duration-300"
+            :class="[_card.toggle.buttonClass, buttonTranslate]"
+            @click="mode = mode === 0 ? 1 : 0"
+          >
+            <span class="w-4">
+              <ArrowIcon
+                class="h-4 transform text-midnight transition-all transition-duration-300"
+                :class="_card.toggle.iconClass" /></span
+            >{{ _card.toggle.label }}
+          </button>
+        </UiTooltip> -->
       </slot>
     </div>
+    <slot name="toggle"></slot>
     <slot name="stats" :card="card">
       <template v-if="_card.stats">
-        <ValueCardStat
-          v-for="(stat, key) in _card?.stats"
-          :key="key"
-          class="mt-2"
-          :size="size"
-          :config="stat"
-        >
-        </ValueCardStat>
+        <div class="mt-2">
+          <ValueCardStat
+            v-for="(stat, key) in _card?.stats"
+            :key="key"
+            class="mt-1"
+            :size="size"
+            :config="stat"
+          >
+          </ValueCardStat>
+        </div>
       </template>
     </slot>
   </div>

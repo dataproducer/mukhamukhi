@@ -1,5 +1,5 @@
 import AverageDurationCard from './AverageDurationCard.vue'
-import BlocksCard from './BlocksCard.vue'
+import GroupCard from './GroupCard.vue'
 import EventsCard from './EventsCard.vue'
 import GlobalEnergyCard from './GlobalEnergyCard.vue'
 import InverterCard from './InverterCard.vue'
@@ -12,7 +12,7 @@ import TempCard from './TempCard.vue'
 
 export {
   AverageDurationCard,
-  BlocksCard,
+  GroupCard,
   EventsCard,
   GlobalEnergyCard,
   InverterCard,

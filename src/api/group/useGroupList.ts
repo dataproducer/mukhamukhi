@@ -1,0 +1,59 @@
+import { useQuery } from '@tanstack/vue-query'
+import { useDateRange } from '@/features/date-range/useDateRange'
+import type { Ref } from 'vue'
+import api from '../api'
+
+export type GroupList = {
+  count_string: number
+  parent_name: string
+  parent_type: string
+  group_id: number
+  sum_discharge_energy: number
+  sum_charge_energy: number
+  charge_power: number
+  discharge_power: number
+  rest_power: number
+  sum_power: number
+  avg_temp: number
+  avg_soc: number
+  avg_soh: number
+  status: 'online' | 'offline'
+  is_leaf: boolean
+}
+
+type ApiResponse = GroupList[]
+
+const fetchGroupList = async (params: {
+  in_start_date: string
+  in_end_date: string
+  in_system_id: number
+  in_group_id?: number
+}): Promise<ApiResponse> => {
+  const response = await api.get<ApiResponse>('/rpc/get_group_list', { params })
+  return response.data
+}
+
+export const useGroupList = (systemId: Ref<number>, groupId?: Ref<number>) => {
+  const dateRange = useDateRange()
+
+  const { data, isLoading, error } = useQuery<GroupList[], unknown, GroupList[]>({
+    queryKey: ['get_group_list', dateRange.dateRange, systemId, groupId],
+    queryFn: () =>
+      fetchGroupList({
+        in_system_id: systemId.value,
+        in_group_id: groupId?.value || 0,
+        in_start_date: dateRange.dateRange.value.startDate,
+        in_end_date: dateRange.dateRange.value.endDate,
+      }),
+
+    staleTime: 1000 * 60 * 5, // 5 minutes
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+  })
+
+  return {
+    data,
+    isLoading,
+    error,
+  }
+}

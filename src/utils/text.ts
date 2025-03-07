@@ -28,3 +28,11 @@ export const containsSpecialCharacter = (str: string): boolean => {
 
 export const generateId = (): string =>
   `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`
+
+export const getInitials = (name: string): string => {
+  return name
+    .split(' ') // Split by spaces
+    .filter((word) => word.length > 0) // Remove empty parts (extra spaces)
+    .map((word) => word[0].toUpperCase()) // Get the first letter and uppercase
+    .join('') // Join initials
+}

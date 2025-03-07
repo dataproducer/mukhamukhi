@@ -8,13 +8,15 @@ const api = axios.create({
 })
 
 api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 302) {
+  (response) => {
+    if (response.status === 302) {
       console.log('Redirecting to login page')
       window.location.reload()
     }
-    return Promise.reject(error)
+    return response
+  },
+  (error) => {
+    return Promise.reject(error) // Standard error handling
   },
 )
 

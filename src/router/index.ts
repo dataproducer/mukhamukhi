@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import NotFoundView from '@/views/NotFoundView.vue'
-import UIView from '@/views/UIView.vue'
 
 import MainLayout from '@/layouts/MainLayout.vue'
 
@@ -44,51 +43,47 @@ const routes = [
         component: AnalysisLayout,
         children: [
           {
+            name: 'fleet',
             path: '',
-            name: 'AnalysisHome',
-            component: () => import('@/views/analysis/HomeView.vue'),
+            component: () => import('@/views/analysis/Fleet.vue'),
           },
           {
-            path: ':customerId',
             name: 'customer',
-            component: () => import('@/views/analysis/CustomerView.vue'),
+            path: 'customer/:customerId',
+            component: () => import('@/views/analysis/Customer.vue'),
           },
           {
-            path: ':customerId/:systemId',
             name: 'system',
-            component: () => import('@/views/analysis/SystemView.vue'),
+            path: 'customer/:customerId/system/:systemId',
+            component: () => import('@/views/analysis/System.vue'),
           },
           {
-            path: ':customerId/:systemId/:inverterId',
-            name: 'inverter',
-            component: () => import('@/views/analysis/InverterView.vue'),
-          },
-          {
-            path: ':customerId/:systemId/:inverterId/:blockId',
-            name: 'block',
-            component: () => import('@/views/analysis/BlockParentView.vue'),
+            name: 'squares',
+            path: 'customer/:customerId/system/:systemId/path/:groupId*/leaf/:leafId',
+            component: () => import('@/views/analysis/Leaf.vue'),
             children: [
               {
+                name: 'leaf',
                 path: '',
-                name: 'block-child',
-                component: () => import('@/views/analysis/BlockView.vue'),
+                component: () => import('@/views/analysis/Group.vue'),
               },
               {
-                path: ':cubeId',
-                name: 'cube',
-                component: () => import('@/views/analysis/CubeView.vue'),
-              },
-              {
-                path: ':cubeId/:stringId',
                 name: 'string',
-                component: () => import('@/views/analysis/StringView.vue'),
+                path: 'string/:stringId',
+                component: () => import('@/views/analysis/String.vue'),
               },
               {
-                path: ':cubeId/:stringId/:pbuId',
                 name: 'pbu',
-                component: () => import('@/views/analysis/PbuView.vue'),
+                path: 'string/:stringId/pbu/:pbuId',
+                component: () => import('@/views/analysis/Pbu.vue'),
               },
             ],
+          },
+
+          {
+            name: 'path',
+            path: 'customer/:customerId/system/:systemId/path/:groupId*',
+            component: () => import('@/views/analysis/Path.vue'),
           },
         ],
       },
@@ -105,19 +100,34 @@ const routes = [
     ],
   },
 ]
-if (import.meta.env.VITE_APP_ENV === 'dev') {
-  routes.push({
-    path: '/ui/:componentName?',
-    component: UIView,
-    children: [
-      {
-        path: ':componentName?',
-        name: 'ui',
-        component: UIView,
-      },
-    ],
-  })
-}
+
+// {
+//             path: ':customerId/:systemId/:inverterId/:blockId',
+//             name: 'block',
+//             component: () => import('@/views/analysis/BlockParentView.vue'),
+//             children: [
+//               {
+//                 path: '',
+//                 name: 'block-child',
+//                 component: () => import('@/views/analysis/BlockView.vue'),
+//               },
+//               {
+//                 path: ':cubeId',
+//                 name: 'cube',
+//                 component: () => import('@/views/analysis/CubeView.vue'),
+//               },
+//               {
+//                 path: ':cubeId/:stringId',
+//                 name: 'string',
+//                 component: () => import('@/views/analysis/StringView.vue'),
+//               },
+//               {
+//                 path: ':cubeId/:stringId/:pbuId',
+//                 name: 'pbu',
+//                 component: () => import('@/views/analysis/PbuView.vue'),
+//               },
+//             ],
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,

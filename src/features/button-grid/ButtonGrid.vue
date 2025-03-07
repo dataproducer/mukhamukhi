@@ -6,6 +6,7 @@ const props = defineProps<{
   list: { label: string; id: number }[] | undefined
   columns: number
   parameter: string
+  level: 'string' | 'pbu'
   resets?: string[]
   disabled?: boolean
   selected?: number
@@ -26,13 +27,8 @@ const setSelection = (value: number) => {
   } else {
     updatedParams[props.parameter] = value.toString()
   }
-  const path =
-    '/analysis/' +
-    Object.keys(updatedParams)
-      .map((key) => updatedParams[key])
-      .join('/')
 
-  router.push({ path, query: route.query })
+  router.push({ name: props.level, params: updatedParams, query: route.query })
 }
 
 const gridClass = computed(() => {

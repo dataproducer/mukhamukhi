@@ -13,7 +13,7 @@ const props = withDefaults(
 
 const isLoading = useLoadingState()
 
-const textSize = computed(() => (props.size === 'base' ? 'text-5xl' : 'text-4xl'))
+const textSize = computed(() => (props.size === 'base' ? 'text-4xl' : 'text-3xl'))
 </script>
 <template>
   <transition name="fade" mode="out-in">

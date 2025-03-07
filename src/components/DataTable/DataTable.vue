@@ -111,7 +111,6 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
       class="absolute inset-0 z-10 flex items-center justify-center bg-gray-200 bg-opacity-20"
     />
     <thead>
-      <!-- TODO: update sorting icon-->
       <tr class="relative border-b border-b-gray-200">
         <th
           v-for="header in resolvedHeaders"
@@ -125,7 +124,12 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
         >
           <div class="flex items-center font-medium">
             <div class="relative whitespace-nowrap text-xs text-gray-500 uppercase">
-              {{ header.label }}
+              <template v-if="header.label">
+                {{ header.label }}
+              </template>
+              <template v-else>
+                <div class="skeleton w-20">&nbsp;</div>
+              </template>
               <div
                 v-if="header.sortByKey !== null"
                 class="absolute right-0 top-[-1px] h-5 w-5 flex translate-x-full items-center justify-center"
@@ -161,7 +165,7 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
           <td
             v-for="header in resolvedHeaders"
             :key="header.key"
-            class="p-4"
+            class="p-4 text-sm text-gray-900"
             :class="{ 'hidden sm:table-cell': props.hideOnMobile?.includes(header.key) }"
           >
             <slot
@@ -171,7 +175,7 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
               :index="index"
             >
               <template v-if="header.key !== 'actions'">
-                <span class="text-sm text-gray-900">{{ resolvePath(item, header.key) }}</span>
+                <span>{{ resolvePath(item, header.key) }}</span>
               </template>
               <template v-else>
                 <div class="flex align-middle space-x-2">
@@ -181,7 +185,7 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
                     class="inline-flex items-center"
                   >
                     Edit
-                    <base-icon name="edit" size="sm" class="text-success-500 ml-2" />
+                    <Icon name="edit" size="sm" class="text-success-500 ml-2" />
                   </button>
                   <button
                     v-if="canDelete"
@@ -189,7 +193,7 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
                     class="inline-flex items-center"
                   >
                     Delete
-                    <base-icon name="trash" size="sm" class="text-error-500 ml-2" />
+                    <Icon name="trash" size="sm" class="text-error-500 ml-2" />
                   </button>
                 </div>
               </template>

@@ -20,7 +20,7 @@ const card = computed(() => {
     value: props.systems,
   }
   card.stats = card.stats || []
-  if (propsStatus.value.customers) {
+  if (propsStatus.value.customers && (props.customers ?? 0) > 1) {
     card.stats.push({ label: props.customers + ' Customers', bulletClass: 'bg-clover h-4' })
   }
   if (propsStatus.value.blocks) {

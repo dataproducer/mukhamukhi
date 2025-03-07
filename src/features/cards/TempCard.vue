@@ -19,12 +19,12 @@ const card = computed(() => {
   card.stats = card.stats || []
   card.stats.push({
     label: makeLabel(props.min, 'º min', props.isLoading),
-    bulletClass: 'bg-green-100 h-4',
+    bulletClass: 'bg-clover h-4',
   })
 
   card.stats.push({
     label: makeLabel(props.max, 'º maxd', props.isLoading),
-    bulletClass: 'bg-yellow-100 h-4',
+    bulletClass: 'bg-pear h-4',
   })
 
   return card

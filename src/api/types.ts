@@ -1,43 +1,52 @@
 import type { Ref } from 'vue'
 
-export type MetricStats = {
-  avg: number
-  min: number
-  max: number
-}
-
-// Generic trend metric type that uses MetricStats
-export type TrendMetric<T extends string> = {
-  [K in T as `${K}_${keyof MetricStats}`]: number
-}
-
 // Base trend response type
 export type BaseTrendResponse = {
   bucket: string
 }
 
-// Generic trend response that combines base response with specific metric
-export type GenericTrendResponse<T extends string> = BaseTrendResponse & TrendMetric<T>
-
 // Specific trend response types using the generic structure
-export type SocTrendResponse = GenericTrendResponse<'soc'>
-export type TemperatureTrendResponse = GenericTrendResponse<'temp'>
-export type PowerTrendResponse = GenericTrendResponse<'power'>
-export type DurationTrendResponse = GenericTrendResponse<'duration'>
-export type DischargeTrendResponse = GenericTrendResponse<'discharge'>
+export type SocTrendResponse = BaseTrendResponse & {
+  avg_soc: number
+  min_soc: number
+  max_soc: number
+}
+export type TemperatureTrendResponse = BaseTrendResponse & {
+  avg_temp: number
+  min_temp: number
+  max_temp: number
+}
+export type CurrentTrendResponse = BaseTrendResponse & {
+  avg_current: number
+  min_current: number
+  max_current: number
+}
+export type VoltageTrendResponse = BaseTrendResponse & {
+  avg_voltage: number
+  min_voltage: number
+  max_voltage: number
+}
+
+export type RuntimeTrendResponse = BaseTrendResponse & { total_discharge_run_time: number }
+export type DurationTrendResponse = BaseTrendResponse & { avg_discharge_duration: number }
+export type DischargeTrendResponse = BaseTrendResponse & { total_energy_discharged: number }
 
 export type TrendResponse =
   | SocTrendResponse
   | TemperatureTrendResponse
-  | PowerTrendResponse
+  | RuntimeTrendResponse
   | DurationTrendResponse
   | DischargeTrendResponse
+  | CurrentTrendResponse
+  | VoltageTrendResponse
 
 export type TrendItem = {
   date: string
-  avg: number
-  min: number
-  max: number
+  avg?: number
+  min?: number
+  max?: number
+  total?: number
+  count?: number
 }
 
 export type SelectTrend<T extends TrendResponse> = (data: T[]) => TrendItem[]
@@ -55,9 +64,11 @@ export type Trend = {
 export type TrendTypes =
   | 'soc'
   | 'temp'
-  | 'power'
-  | 'duration'
-  | 'discharge'
-  | 'components'
   | 'runtime'
+  | 'discharge_duration'
+  | 'energy_discharged'
+  | 'components'
+  | 'discharge_run_time'
+  | 'voltage'
+  | 'current'
 export type Trends = { [K in TrendTypes]?: Ref<Trend> }

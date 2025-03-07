@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { greenery, forest, pear } from '@/config/colors'
 import type { Trends, TrendTypes } from '@/api/types'
 import { useRoute, useRouter } from 'vue-router'
+import { c } from 'node_modules/vite/dist/node/types.d-aGj9QkWt'
 
 const extraData = ref<Record<number, string>>({})
 
@@ -16,7 +17,15 @@ const props = withDefaults(
     isLoading: boolean
   }>(),
   {
-    metrics: () => ['temp', 'power', 'soc', 'duration', 'discharge'],
+    metrics: () => [
+      'temp',
+      'runtime',
+      'soc',
+      'discharge_duration',
+      'energy_discharged',
+      'voltage',
+      'current',
+    ],
   },
 )
 
@@ -84,19 +93,33 @@ const metricsLabels = {
   temp: 'Temperature',
   power: 'Power',
   soc: 'SoC',
-  duration: 'Duration',
-  discharge: 'Discharge',
+  discharge_duration: 'Discharge Duration',
+  energy_discharged: 'Energy Discharged',
   components: 'Components',
   runtime: 'Runtime',
+  discharge_run_time: 'Discharge Run Time',
+  voltage: 'Voltage',
+  current: 'Current',
 }
+
 const selectedMetric = computed(() => (route.query.trend || 'temp') as TrendTypes)
 
 const reference = [
   { color: greenery, label: 'min' },
   { color: pear, label: 'max' },
   { color: forest, label: 'avg' },
+  { color: pear, label: 'total' },
+  { color: pear, label: 'count' },
 ]
-const selectedData = computed(() => props.data[selectedMetric.value]?.value.series || [])
+
+const selectedData = computed(
+  () =>
+    props.data[selectedMetric.value]?.value.series.filter((group) => group.data.length > 0) || [],
+)
+const selectedDataGroups = computed(() => selectedData.value.map((group) => group.name))
+const selectedReferences = computed(() =>
+  reference.filter((ref) => selectedDataGroups.value.includes(ref.label)),
+)
 
 const setCurrentTrend = (trend: TrendTypes) => {
   router.push({
@@ -131,7 +154,7 @@ const setCurrentTrend = (trend: TrendTypes) => {
       />
     </div>
     <ul class="mt-5 flex gap-5">
-      <li v-for="ref in reference" :key="ref.label" class="inline-flex items-center gap-2">
+      <li v-for="ref in selectedReferences" :key="ref.label" class="inline-flex items-center gap-2">
         <span class="h-5 w-5 rounded-full" :style="{ backgroundColor: ref.color }" />
         <span class="text-xs">{{ ref.label }}</span>
       </li>

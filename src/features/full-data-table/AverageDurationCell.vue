@@ -2,7 +2,5 @@
 defineProps<{ value: string | number | null }>()
 </script>
 <template>
-  <td>
-    <span class="font-bold">{{ value }} {{ value !== null ? 'hours' : '' }}</span>
-  </td>
+  <span>{{ value }} {{ value !== null ? 'hours' : '' }}</span>
 </template>
