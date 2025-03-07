@@ -10,7 +10,7 @@ cd ../terraform
 terraform init
 
 # # apply terraform
-terraform apply -var="db_password=${DB_PASSWORD}" -auto-approve
+terraform apply -auto-approve
 
 # destroy terraform
 # terraform destroy -auto-approve
