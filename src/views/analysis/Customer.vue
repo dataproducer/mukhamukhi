@@ -121,7 +121,7 @@ const { trends, isLoading: isTrendsLoading } = useCustomerTrends(customerId)
       </template>
       <template #avg_duration="{ rowData }">
         <AverageDurationCell
-          :value="rowData.avg_duration ? formatValue(rowData.avg_duration) : null"
+          :value="rowData.avg_duration ? formatValue(Number(rowData.avg_duration)) : null"
         />
       </template>
       <template #avg_soc="{ rowData }">

@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 import { greenery, forest, pear } from '@/config/colors'
 import type { Trends, TrendTypes } from '@/api/types'
 import { useRoute, useRouter } from 'vue-router'
-import { c } from 'node_modules/vite/dist/node/types.d-aGj9QkWt'
 
 const extraData = ref<Record<number, string>>({})
 

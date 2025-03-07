@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 import type { Card } from '@/components/ValueCard/types'
 import { formatValue } from '@/utils/number'
-import CardTrack from '@/components/CardTrack/CardTrack.vue'
 
 const props = defineProps<{
   power?: number

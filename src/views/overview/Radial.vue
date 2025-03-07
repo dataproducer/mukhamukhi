@@ -60,33 +60,7 @@ const { data, isLoading } = useFleetSummary()
 </script>
 <template>
   <div class="mt-8 h-full w-full flex gap-8">
-    <div class="h-full min-w-[330px] w-[330px] flex flex-col gap-8 overflow-auto">
-      <SystemsCard
-        :systems="data?.system_count"
-        :blocks="data?.block_count"
-        :customers="data?.customer_count"
-        :isLoading="isLoading"
-      />
-      <NameplateEnergyCard
-        :sum="data?.nameplate_sum"
-        :total="data?.total_stored_energy"
-        :isLoading="isLoading"
-      />
-      <GlobalEnergyCard
-        :charging="data?.global_charge_energy"
-        :discharging="data?.global_discharge_energy"
-        :globalRuntime="data?.global_run_time_hours"
-        :isLoading="isLoading"
-      />
-      <AverageDurationCard
-        :averageDuration="data?.average_discharge_duration"
-        :lessThan4="data?.discharge_percentage_less_4"
-        :between4And6="data?.discharge_percentage_between_4_6"
-        :between6And10="data?.discharge_percentage_between_6_10"
-        :greaterThan10="data?.discharge_percentage_greater_10"
-        :isLoading="isLoading"
-      />
-    </div>
+    <div class="h-full min-w-[330px] w-[330px] flex flex-col gap-8 overflow-auto"></div>
 
     <div class="w-full flex justify-center px-10">
       <div class="aspect-square h-[80%] h-[80%] max-h-[80%] max-w-[80%]">

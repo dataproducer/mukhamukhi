@@ -35,28 +35,30 @@ const id = computed(() => {
 
 const { breadcrumbs } = useFetchBreadcrumbs(level, id)
 
-const totalBreadcrumbs = computed(() => {
-  console.log(Object.keys(route.params).length)
-  const totalBreadcrumbsLength = Object.keys(route.params).reduce(
-    (acc, key) => acc + (Array.isArray(route.params[key]) ? route.params[key].length : 1),
-    0,
-  )
-  console.log(totalBreadcrumbsLength)
-  const ret = []
-  for (let index = 0; index < totalBreadcrumbsLength; index++) {
-    const breadcrumb = breadcrumbs.value[index]
-      ? { ...breadcrumbs.value[index], class: [] }
-      : {
-          label: '',
-          url: '',
-          class: ['skeleton h-5 w-20'],
-        }
-    breadcrumb.class.push(index === totalBreadcrumbsLength - 1 ? 'font-bold' : 'cursor-pointer')
+// const totalBreadcrumbs = computed(() => {
+//   console.log(Object.keys(route.params).length)
+//   const totalBreadcrumbsLength = Object.keys(route.params).reduce(
+//     (acc, key) => acc + (Array.isArray(route.params[key]) ? route.params[key].length : 1),
+//     0,
+//   )
+//   console.log(totalBreadcrumbsLength)
+//   const ret = []
+//   for (let index = 0; index < totalBreadcrumbsLength; index++) {
+//     const breadcrumb = breadcrumbs.value[index]
+//       ? { ...breadcrumbs.value[index], class: [] }
+//       : {
+//           label: '',
+//           url: '',
+//           class: ['skeleton h-5 w-20'],
+//         }
+//     breadcrumb.class.push(index === totalBreadcrumbsLength - 1 ? 'font-bold' : 'cursor-pointer')
 
-    ret.push(breadcrumb)
-  }
-  return ret
-})
+//     ret.push(breadcrumb)
+//   }
+//   return ret
+// })
+
+const totalBreadcrumbs = computed(() => breadcrumbs.value.map((b) => ({ ...b, class: [] })))
 
 const queryString = computed(() =>
   route.query ? '?' + new URLSearchParams(route.query as Record<string, string>).toString() : '',
@@ -70,7 +72,7 @@ const queryString = computed(() =>
         <router-link to="/"><HomeIcon class="h-5" /></router-link>
       </li>
       <li
-        v-for="(breadcrumb, index) in breadcrumbs"
+        v-for="(breadcrumb, index) in totalBreadcrumbs"
         :key="index"
         class="relative inline-flex gap-5"
       >
@@ -79,7 +81,7 @@ const queryString = computed(() =>
         <div
           class="inline-flex gap-2 text-sm text-midnight font-bold"
           :class="breadcrumb.class"
-          v-if="index === breadcrumbs.length - 1"
+          v-if="index === totalBreadcrumbs.length - 1"
         >
           {{ breadcrumb.label }}
         </div>

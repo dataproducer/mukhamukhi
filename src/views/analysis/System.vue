@@ -120,7 +120,7 @@ const { trends, isLoading: isTrendsLoading } = useSystemTrends(systemId)
       <template #avg_soc="{ rowData }"> {{ rowData.avg_soc }} % </template>
 
       <template #sum_power="{ rowData }">
-        {{ formatValue(rowData.sum_power) }}
+        {{ formatValue(Number(rowData.sum_power)) }}
       </template>
 
       <template #trend>

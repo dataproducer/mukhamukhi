@@ -85,7 +85,7 @@ const headers = [
       </template>
 
       <template #sum_voltage="{ rowData }">
-        <span class="text-sm text-gray-900">{{ formatValue(rowData.sum_voltage) }}</span>
+        <span class="text-sm text-gray-900">{{ formatValue(Number(rowData.sum_voltage)) }}</span>
       </template>
 
       <template #avg_soc="{ rowData }">

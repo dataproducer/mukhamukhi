@@ -6,7 +6,7 @@ import { fetchTrend, mapForChart } from '../utils/trends'
 import type {
   SocTrendResponse,
   TemperatureTrendResponse,
-  PowerTrendResponse,
+  VoltageTrendResponse,
   DurationTrendResponse,
   DischargeTrendResponse,
   TrendResponse,
@@ -37,9 +37,9 @@ export const useStringTrends = (stringId: Ref<number>) => {
   const socQuery = createQuery<SocTrendResponse>('get_string_soc_trend', (data) =>
     data.map((item) => ({
       date: item.bucket,
-      avg: item.soc_avg,
-      min: item.soc_min,
-      max: item.soc_max,
+      avg: item.avg_soc,
+      min: item.min_soc,
+      max: item.max_soc,
     })),
   )
   const temperatureQuery = createQuery<TemperatureTrendResponse>(
@@ -47,35 +47,33 @@ export const useStringTrends = (stringId: Ref<number>) => {
     (data) =>
       data.map((item) => ({
         date: item.bucket,
-        avg: item.temp_avg,
-        min: item.temp_min,
-        max: item.temp_max,
+        avg: item.avg_temp,
+        min: item.min_temp,
+        max: item.max_temp,
       })),
   )
-  const powerQuery = createQuery<PowerTrendResponse>(
+  const powerQuery = createQuery<VoltageTrendResponse>(
     'get_string_power_voltage_current_trend',
     (data) =>
       data.map((item) => ({
         date: item.bucket,
-        avg: item.power_avg,
-        min: item.power_min,
-        max: item.power_max,
+        avg: item.avg_voltage,
+        min: item.min_voltage,
+        max: item.max_voltage,
       })),
   )
   const durationQuery = createQuery<DurationTrendResponse>('get_string_duration_trend', (data) =>
     data.map((item) => ({
       date: item.bucket,
-      avg: item.duration_avg,
-      min: item.duration_min,
-      max: item.duration_max,
+      avg: item.avg_discharge_duration,
     })),
   )
   const dischargeQuery = createQuery<DischargeTrendResponse>('get_string_discharge_trend', (data) =>
     data.map((item) => ({
       date: item.bucket,
-      avg: item.discharge_avg,
-      min: item.discharge_min,
-      max: item.discharge_max,
+      total: item.total_energy_discharged,
+      // min: item.min_discharge,
+      // max: item.max_discharge,
     })),
   )
 
