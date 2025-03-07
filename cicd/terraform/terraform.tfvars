@@ -1,6 +1,6 @@
 namespace = "app"
 replicas = 1
-image = "148761654372.dkr.ecr.us-east-1.amazonaws.com/bms:latest"
+image = "148761654372.dkr.ecr.us-east-1.amazonaws.com/eos-client:latest"
 cpu_request = "100m"
 memory_request = "128Mi"
 service_name = "bms"
