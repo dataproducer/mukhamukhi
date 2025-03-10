@@ -6,8 +6,7 @@ resource "kubernetes_ingress_v1" "postgrest" {
       "nginx.ingress.kubernetes.io/auth-cache-key"         = "$cookie__oauth2_proxy"
       "nginx.ingress.kubernetes.io/auth-response-headers"  = "x-auth-request-user, x-auth-request-groups, x-auth-request-email, x-auth-request-preferred-username, x-auth-request-access-token, authorization"
       "nginx.ingress.kubernetes.io/auth-signin"            = var.auth_signin_url
-      "nginx.ingress.kubernetes.io/auth-url"               = var.auth_url
-      "nginx.ingress.kubernetes.io/rewrite-target"         = "/$2"
+      "nginx.ingress.kubernetes.io/auth-url"               = var.auth_url      
       "nginx.ingress.kubernetes.io/server-alias"           = "bms.*"
     }
   }
