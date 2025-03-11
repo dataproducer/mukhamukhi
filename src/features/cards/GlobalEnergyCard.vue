@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { formatValue } from '@/utils/number'
-import type { Card } from '@/components/ValueCard/types'
+import type { Card } from '@/components/Cards/types'
 // import { makeLabel } from '@/components/ValueCard'
 
 const props = defineProps<{

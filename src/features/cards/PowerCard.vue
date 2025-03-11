@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Card } from '@/components/ValueCard/types'
+import type { Card } from '@/components/Cards/types'
 import { formatValue } from '@/utils/number'
 
 const props = defineProps<{

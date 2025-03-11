@@ -11,52 +11,6 @@ import {
 // import * as d3 from 'd3'
 
 const { data, isLoading } = useFleetSummary()
-
-// Ring Chart
-//const { data: radialData, isLoading: isRadialLoadings } = useRadialChartData()
-// const dateRange = useDateRange()
-
-// function createSeries(data: any) {
-//   const parseDate = d3.timeParse('%Y-%m-%d %H:%M:%S')
-//   const formatDate =
-//     dateRange.interval.value === 'Last day' ? d3.timeFormat('%H:%M:%S') : d3.timeFormat('%Y-%m-%d')
-
-//   // data.forEach((d: any) => {
-//   //   d.Date = parseDate(d.datetime)
-//   //   d.Value = +d.value
-//   // })
-
-//   // const series = {
-//   //   data,
-//   //   label: 'Series Label',
-//   //   x: (d: any) => d.Date,
-//   //   y: (d: any) => d.Value,
-//   //   plotType: 'LINE_AREA',
-//   //   plotRatio: 0.2,
-//   //   dataTipLabels: (d: any, datum: any) => [
-//   //     'Value: ' + d3.format(',.2f')(datum.Value),
-//   //     formatDate(datum.Date),
-//   //   ],
-//   // }
-
-//   // return [series]
-// }
-
-// const chartProps = computed(() => [
-//   { series: createSeries(data) },
-//   { outerRadius: '50%' },
-//   { innerRadius: 100 },
-//   { xTickCount: 24 },
-//   { dateRange: () => [new Date('12/23/2006'), new Date('12/28/2006')] },
-// ])
-
-// const chartStyles = ref([
-//   { 'gutter-fill': '#AAA' },
-//   { 'gutter-fill-opacity': 0.15 },
-//   { 'series-label-color': '#000' },
-// ])
-// const chartEvents = ref([])
-// const chartWatchers = ref([])
 </script>
 <template>
   <div class="mt-8 h-full w-full flex gap-8">

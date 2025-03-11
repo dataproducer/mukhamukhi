@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import DateRange from '@/features/date-range/DateRange.vue'
-import { SwitchView } from '@/features/switch-view'
 
 import { useStringList, type StringListItem, usePbuList, type PbuListItem } from '@/api'
 
@@ -11,7 +10,6 @@ import ButtonGrid from '@/features/button-grid/ButtonGrid.vue'
 const route = useRoute()
 const groupId = computed(() => Number(route.params.leafId))
 const stringId = computed(() => Number(route.params.stringId))
-const pbuId = computed(() => Number(route.params.pbuId))
 
 const { data: stringList } = useStringList(groupId)
 const { data: pbuList } = usePbuList(stringId)

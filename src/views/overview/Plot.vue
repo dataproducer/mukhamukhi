@@ -3,7 +3,7 @@ import { ref, onMounted } from 'vue'
 import { greenery, forest, pear } from '@/config/colors'
 import { searchByValue } from '@/components/DataTable'
 import type { FilterItem } from '@/components/DataTable/types'
-import type { Card } from '@/components/ValueCard/types'
+import type { Card } from '@/components/Cards/types'
 
 const cards = [] as Card[]
 

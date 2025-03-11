@@ -3,6 +3,7 @@ import {
   defineConfig,
   presetUno,
   presetIcons,
+  presetMini,
   transformerDirectives,
   transformerVariantGroup,
 } from 'unocss'
@@ -10,6 +11,7 @@ import {
 export default defineConfig({
   presets: [
     presetUno(),
+    presetMini(),
     presetIcons({
       scale: 1.2,
       extraProperties: {
@@ -48,6 +50,10 @@ export default defineConfig({
       'accent-foreground': 'hsl(var(--black))',
       border: 'hsl(var(--border))',
       input: 'hsl(var(--input))',
+      outline: '#FF0000',
     },
+  },
+  shortcuts: {
+    'green-overlay': 'bg-[rgb(10,70,53)] bg-opacity-[.35] backdrop-blur-sm',
   },
 })

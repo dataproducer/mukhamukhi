@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { formatValue } from '@/utils/number'
-import { makeLabel } from '@/components/ValueCard'
+import { makeLabel } from '@/components/Cards'
 
 const props = defineProps<{
   averageDuration?: number

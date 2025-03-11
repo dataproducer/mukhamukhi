@@ -12,7 +12,9 @@ const dateRange = useDateRange()
       :key="$interval"
       class="font-bold transition-colors duration-200"
       :class="[
-        dateRange.interval.value === $interval ? 'text-clover' : 'text-midnight hover:(text-pear)',
+        dateRange.interval.value === $interval
+          ? 'text-clover dark:text-white'
+          : 'text-midnight dark:text-titanium hover:(text-pear)',
       ]"
     >
       {{ $interval }}

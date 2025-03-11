@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Card } from '@/components/ValueCard/types'
+import type { Card } from '@/components/Cards/types'
 
 const props = defineProps<{
   child_group_name?: string

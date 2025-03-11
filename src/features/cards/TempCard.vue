@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Card } from '@/components/ValueCard/types'
-import { makeLabel } from '@/components/ValueCard'
+import type { Card } from '@/components/Cards/types'
+import { makeLabel } from '@/components/Cards'
 
 const props = defineProps<{
   temp?: number

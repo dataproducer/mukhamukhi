@@ -17,7 +17,7 @@ import type {
 
 export const useGroupTrend = (systemId: Ref<number>, groupId: Ref<number>) => {
   const dateRange = useDateRange()
-  const timeBucket = computed(() => (dateRange.interval.value === 'Last day' ? 'hourly' : 'daily'))
+  const timeBucket = computed(() => (dateRange.interval.value === 'Yesterday' ? 'hourly' : 'daily'))
 
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
     return useQuery<T[], unknown, TrendItem[]>({

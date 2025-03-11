@@ -54,7 +54,7 @@ export const useSystemSummary = (system_id: Ref<number>) => {
       fetchSystemSummary({
         in_start_date: dateRange.dateRange.value.startDate,
         in_end_date: dateRange.dateRange.value.endDate,
-        in_system_id: system_id.value,
+        in_system_id: system_id.value || 0,
       }),
     select: (data): SystemSummary => {
       return data[0]

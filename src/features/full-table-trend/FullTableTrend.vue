@@ -50,27 +50,33 @@ const { view } = useSwitchView()
     </div>
 
     <transition name="fade" mode="out-in">
-      <div v-if="view === 'table'">
-        <div class="mt-6 flex-grow overflow-hidden">
-          <div class="h-full overflow-auto">
-            <DataTable
-              :data="filteredRecords"
-              :headers="headers"
-              :item-key="itemKey"
-              class="border-[.5px] border-border"
-            >
-              <!-- Pass dynamic templates for rows to DataTable -->
-              <template v-for="(slot, name) in slots" #[name]="slotProps">
-                <slot :name="name" v-bind="slotProps || {}"></slot>
-              </template>
-            </DataTable>
+      <div v-if="view === 'table'" class="mt-6 flex-grow overflow-hidden">
+        <div class="h-full flex flex-col overflow-hidden">
+          <div class="flex-grow overflow-hidden">
+            <div class="h-full overflow-auto">
+              <DataTable
+                :data="filteredRecords"
+                :headers="headers"
+                :item-key="itemKey"
+                class="border-[.5px] border-border"
+              >
+                <!-- Pass dynamic templates for rows to DataTable -->
+                <template v-for="(slot, name) in slots" #[name]="slotProps">
+                  <slot :name="name" v-bind="slotProps || {}"></slot>
+                </template>
+              </DataTable>
+            </div>
           </div>
-        </div>
 
-        <div class="mt-6 text-right" v-if="total > perPage">
-          <slot name="pagination">
-            <DataTablePagination :page="props.page" :total="120" :per-page="props?.perPage || 10" />
-          </slot>
+          <div class="mt-6 flex-none text-right" v-if="total > perPage">
+            <slot name="pagination">
+              <DataTablePagination
+                :page="props.page"
+                :total="120"
+                :per-page="props?.perPage || 10"
+              />
+            </slot>
+          </div>
         </div>
       </div>
       <template v-else>

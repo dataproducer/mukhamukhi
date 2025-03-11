@@ -36,3 +36,9 @@ export const getInitials = (name: string): string => {
     .map((word) => word[0].toUpperCase()) // Get the first letter and uppercase
     .join('') // Join initials
 }
+
+export const pluralize = (word: string | undefined, count: number = 1): string => {
+  if (!word) return ''
+
+  return count === 1 ? word : `${word}s`
+}

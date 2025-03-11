@@ -138,6 +138,9 @@ body {
 .skeleton {
   @apply bg-gray-200 animate-pulse;
 }
+.green-overlay {
+  @apply bg-[rgb(10,70,53)] bg-opacity-[.35] backdrop-blur-md;
+}
 
 .fade-enter-active,
 .fade-leave-active {
@@ -154,6 +157,28 @@ body {
 
 button {
   background-color: transparent;
+}
+
+/* Scrollbar Styles */
+.dark ::-webkit-scrollbar {
+  width: 8px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #cdde00;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #009a43;
+}
+.dark * {
+  /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: #cdde00 transparent;
 }
 
 /* THEME */

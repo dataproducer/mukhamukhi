@@ -27,7 +27,7 @@ const props = withDefaults(
   },
 )
 
-const { setFilter, filteredRecords, resetFilter } = useDataTable(computed(() => props.data))
+const { setFilter, filteredRecords, resetFilter } = useDataTable<T>(computed(() => props.data))
 
 const instance = getCurrentInstance()
 const slots = instance?.slots || {}

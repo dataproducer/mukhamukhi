@@ -6,9 +6,6 @@ import MainLayout from '@/layouts/MainLayout.vue'
 
 // Overview
 import OverviewLayout from '@/layouts/OverviewLayout.vue'
-import OverviewGrid from '@/views/overview/Grid.vue'
-import OverviewRadial from '@/views/overview/Radial.vue'
-import OverviewPlot from '@/views/overview/Plot.vue'
 
 // Intelligence
 import IntelligenceLayout from '@/layouts/IntelligenceLayout.vue'
@@ -27,14 +24,12 @@ const routes = [
     component: MainLayout,
     children: [
       {
-        path: 'overview',
+        path: '/overview/:system_id?',
+        name: 'overview',
         component: OverviewLayout,
-        redirect: '/overview/radial',
-        children: [
-          { path: 'radial', name: 'OverviewRadial', component: OverviewRadial },
-          { path: 'plot', name: 'OverviewPlot', component: OverviewPlot },
-          { path: 'grid', name: 'OverviewGrid', component: OverviewGrid },
-        ],
+        meta: {
+          colorMode: 'dark',
+        },
       },
       {
         path: '/analysis',
@@ -100,33 +95,6 @@ const routes = [
     ],
   },
 ]
-
-// {
-//             path: ':customerId/:systemId/:inverterId/:blockId',
-//             name: 'block',
-//             component: () => import('@/views/analysis/BlockParentView.vue'),
-//             children: [
-//               {
-//                 path: '',
-//                 name: 'block-child',
-//                 component: () => import('@/views/analysis/BlockView.vue'),
-//               },
-//               {
-//                 path: ':cubeId',
-//                 name: 'cube',
-//                 component: () => import('@/views/analysis/CubeView.vue'),
-//               },
-//               {
-//                 path: ':cubeId/:stringId',
-//                 name: 'string',
-//                 component: () => import('@/views/analysis/StringView.vue'),
-//               },
-//               {
-//                 path: ':cubeId/:stringId/:pbuId',
-//                 name: 'pbu',
-//                 component: () => import('@/views/analysis/PbuView.vue'),
-//               },
-//             ],
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),

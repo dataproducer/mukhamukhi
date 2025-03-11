@@ -6,7 +6,7 @@ export const useDateRange = () => {
   const router = useRouter()
 
   const intervals = {
-    'Last day': 1,
+    Yesterday: 1,
     'Last 7 days': 7,
     'Last 30 days': 30,
   }
@@ -18,7 +18,7 @@ export const useDateRange = () => {
   // Derive the interval from query params
   const interval = computed(() => {
     const queryValue = parseInt(route.query.interval as string, 10)
-    return reverseIntervals[queryValue] || 'Last day'
+    return reverseIntervals[queryValue] || 'Yesterday'
   })
 
   // Set interval by updating the query parameter
@@ -37,8 +37,8 @@ export const useDateRange = () => {
     const start = new Date(today)
     start.setDate(today.getDate() - (intervalDays - 1)) // Subtract interval days
     const startDate = start.toLocaleDateString('en-US') // Format: mm/dd/yyyy
-    // return { startDate, endDate }
-    return { startDate: '01/01/2025', endDate: '02/01/2025' }
+    return { startDate, endDate }
+    // return { startDate: '01/01/2025', endDate: '02/01/2025' }
   })
 
   return {

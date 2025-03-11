@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Card } from '@/components/ValueCard/types'
+import type { Card } from '@/components/Cards/types'
 
 const cards = [] as Card[]
 </script>

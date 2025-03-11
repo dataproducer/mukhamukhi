@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useExplicitProps } from '@/composables/useExplicitProps'
-import type { Card } from '@/components/ValueCard/types'
+import type { Card } from '@/components/Cards/types'
 
 const props = defineProps<{
   systems?: number
