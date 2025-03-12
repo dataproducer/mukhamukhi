@@ -5,7 +5,8 @@ import { useSwitchView } from '@/features/switch-view'
 
 import { useStringSummary, usePbuList, useStringTrends } from '@/api'
 
-import { FullDataTable, MainCell, SocCell } from '@/features/full-data-table/'
+import { FullTableTrend } from '@/features/full-table-trend'
+import { MainCell, SocCell, TempCell } from '@/features/full-data-table/'
 
 import { TempCard, PowerCard, GlobalEnergyCard, SocCard, EventsCard } from '@/features/cards'
 
@@ -66,18 +67,7 @@ const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
       />
     </div>
 
-    <TrendChart
-      class="max-h-full flex-grow overflow-hidden"
-      v-if="view === 'trend'"
-      :data="trends"
-      :is-loading="isTrendsLoading"
-    />
-    <FullDataTable
-      :data="pbuList || []"
-      :headers="headers"
-      itemKey="pbuid"
-      v-else-if="view === 'table' && !isListLoading"
-    >
+    <FullTableTrend :data="pbuList || []" :headers="headers" itemKey="customer_name">
       <template #pbu_name="{ rowData }">
         <MainCell :label="rowData.pbu_name" :id="`pbu/${rowData.pbu_pos}`" />
       </template>
@@ -85,6 +75,19 @@ const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
       <template #avg_soc="{ rowData }">
         <SocCell :value="rowData.avg_soc" />
       </template>
-    </FullDataTable>
+
+      <template #avg_temp="{ rowData }">
+        <TempCell :value="rowData.avg_temp" />
+      </template>
+
+      <template #trend>
+        <TrendChart
+          class="max-h-full flex-grow overflow-hidden"
+          v-if="view === 'trend'"
+          :data="trends"
+          :is-loading="isTrendsLoading"
+        />
+      </template>
+    </FullTableTrend>
   </FlexLayout>
 </template>

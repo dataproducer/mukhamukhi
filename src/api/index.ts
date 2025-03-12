@@ -1,7 +1,8 @@
 import api from './api'
 import { useFleetList, type FleetList } from './fleet/useFleetList'
 import { useFleetSummary, type FleetSummary } from './fleet/useFleetSummary'
-import { useFleetTrends } from './fleet/useFleetTrend'
+import { useFleetTrends } from './fleet/useFleetTrends'
+import { useFleetDetailedTrends } from './fleet/useFleetDetailedTrends'
 import { useCustomerSummary, type CustomerSummary } from './customer/useCustomerSummary'
 import { useCustomerTrends } from './customer/useCustomerTrend'
 import { useSystemsList, type SystemsList } from './system/useSystemsList'
@@ -24,6 +25,7 @@ export {
   useFleetList,
   useFleetSummary,
   useFleetTrends,
+  useFleetDetailedTrends,
   useCustomerSummary,
   useCustomerTrends,
   useSystemsList,

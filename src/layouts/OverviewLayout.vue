@@ -57,7 +57,6 @@ const selectedSystem = computed(() => {
 const { trends: fleetTrends, isLoading: isFleetTrendsLoading } = useFleetTrends()
 const { trends: systemTrends, isLoading: isSystemTrendsLoading } = useSystemTrends(system_id)
 const isTrendLoading = computed(() => isFleetTrendsLoading.value || isSystemTrendsLoading.value)
-console.log(isTrendLoading.value)
 
 const trends = computed(() => ({
   discharge_duration: system_id.value
