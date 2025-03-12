@@ -14,3 +14,6 @@ terraform apply -auto-approve
 
 # destroy terraform
 # terraform destroy -auto-approve
+
+# Restart the deployment to pull a new Docker image from ECR
+kubectl rollout restart deployment $K8S_DEPLOYMENT -n $K8S_NAMESPACE
