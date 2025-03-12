@@ -16,9 +16,10 @@ aws eks update-kubeconfig --region $AWS_REGION --name $AWS_EKS --profile cicd-ad
 
 # install kubectl
 cat /etc/os-release
-sudo yum install -y kubectl
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+chmod +x kubectl
+sudo mv kubectl /usr/local/bin/
 kubectl version --client
 kubectl get nodes
-
 
 
