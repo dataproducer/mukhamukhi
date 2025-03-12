@@ -14,3 +14,11 @@ aws configure list --profile "cicd-admin"
 # add Kubernetes kube config context. Used by Terraform Kubernetes provider
 aws eks update-kubeconfig --region $AWS_REGION --name $AWS_EKS --profile cicd-admin
 
+# install kubectl
+cat /etc/os-release
+sudo yum install -y kubectl
+kubectl version --client
+kubectl get nodes
+
+
+
