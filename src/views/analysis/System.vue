@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { formatValue } from '@/utils/number'
 
 import DateRange from '@/features/date-range/DateRange.vue'
 
@@ -16,6 +15,8 @@ import {
   type GlobalEnergyCellData,
   StatusCell,
   type StatusCellStatus,
+  TempCell,
+  PowerCell,
 } from '@/features/full-data-table/'
 
 import {
@@ -113,15 +114,18 @@ const { trends, isLoading: isTrendsLoading } = useSystemTrends(systemId)
       <template #totalEnergy="{ rowData }">
         <GlobalEnergyCell :data="rowData as unknown as GlobalEnergyCellData" />
       </template>
+
       <template #status="{ rowData }">
         <StatusCell :status="rowData.status as unknown as StatusCellStatus" />
       </template>
 
+      <template #avg_temp="{ rowData }">
+        <TempCell :value="rowData.avg_temp" />
+      </template>
+
       <template #avg_soc="{ rowData }"> {{ rowData.avg_soc }} % </template>
 
-      <template #sum_power="{ rowData }">
-        {{ formatValue(Number(rowData.sum_power)) }}
-      </template>
+      <template #sum_power="{ rowData }"> <PowerCell :value="rowData.sum_power" /> </template>
 
       <template #trend>
         <TrendChart

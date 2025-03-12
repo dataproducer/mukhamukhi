@@ -15,6 +15,7 @@ import {
   type GlobalEnergyCellData,
   StatusCell,
   type StatusCellStatus,
+  TempCell,
 } from '@/features/full-data-table/'
 
 const route = useRoute()
@@ -31,7 +32,7 @@ const { data: list } = useGroupList(systemId, groupId)
 const headers = computed(() => [
   {
     key: 'parent_name',
-    label: list.value?.[0].parent_type || '',
+    label: list.value?.[0]?.parent_type || '',
     sortByKey: 'parent_name',
   },
   { key: 'count_string', label: 'Strings', sortByKey: 'count_string' },
@@ -121,6 +122,10 @@ const headers = computed(() => [
       </template>
 
       <template #avg_soc="{ rowData }"> {{ rowData.avg_soc }} % </template>
+
+      <template #avg_temp="{ rowData }">
+        <TempCell :value="rowData.avg_temp" />
+      </template>
 
       <template #sum_power="{ rowData }">
         {{ formatValue(Number(rowData.sum_power)) }}

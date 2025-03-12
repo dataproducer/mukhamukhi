@@ -18,7 +18,7 @@ export const useDateRange = () => {
   // Derive the interval from query params
   const interval = computed(() => {
     const queryValue = parseInt(route.query.interval as string, 10)
-    return reverseIntervals[queryValue] || 'Yesterday'
+    return reverseIntervals[queryValue] || 'Last 30 days'
   })
 
   // Set interval by updating the query parameter

@@ -50,7 +50,10 @@ const chartOptions = ref({
     },
   },
   yaxis: {
-    decimalsInFloat: 2,
+    decimalsInFloat: 0, // Remove decimals
+    labels: {
+      formatter: (val: number) => val.toLocaleString(), // Add commas for thousands
+    },
   },
   stroke: {
     curve: 'smooth',
@@ -89,15 +92,15 @@ const chartOptions = ref({
 })
 
 const metricsLabels = {
-  temp: 'Temperature',
-  power: 'Power',
+  temp: 'Temperature (°C)',
+  power: 'Power (MW)',
   soc: 'SoC',
-  discharge_duration: 'Discharge Duration',
-  energy_discharged: 'Energy Discharged',
+  discharge_duration: 'Discharge Duration (h)',
+  energy_discharged: 'Energy Discharged (MWh)',
   components: 'Components',
-  runtime: 'Runtime',
-  discharge_run_time: 'Discharge Run Time',
-  voltage: 'Voltage',
+  runtime: 'Runtime (h)',
+  discharge_run_time: 'Discharge Run Time (h)',
+  voltage: 'Voltage (V)',
   current: 'Current',
 }
 

@@ -2,14 +2,13 @@
 import { computed } from 'vue'
 import { FullTableTrend } from '@/features/full-table-trend'
 import { formatValue } from '@/utils/number'
-import DateRange from '@/features/date-range/DateRange.vue'
 
 import { useRoute } from 'vue-router'
 
 import { useGroupSummary, useGroupTrend, useStringList } from '@/api'
 import { GroupCard, TempCard, PowerCard, GlobalEnergyCard, SocCard } from '@/features/cards'
 
-import { MainCell, SocCell } from '@/features/full-data-table/'
+import { MainCell, SocCell, TempCell } from '@/features/full-data-table/'
 
 const route = useRoute()
 
@@ -90,6 +89,10 @@ const headers = [
 
       <template #avg_soc="{ rowData }">
         <SocCell :value="rowData.avg_soc" />
+      </template>
+
+      <template #avg_temp="{ rowData }">
+        <TempCell :value="rowData.avg_temp" />
       </template>
 
       <template #trend>
