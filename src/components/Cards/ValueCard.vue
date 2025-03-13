@@ -27,7 +27,10 @@ const cardPadding = computed(() =>
 </script>
 
 <template>
-  <div class="bordered bg-white text-midnight" :class="[cardPadding]">
+  <div
+    class="bordered bg-white dark:(green-overlay text-titanium) text-midnight"
+    :class="[cardPadding]"
+  >
     <div class="h-7 flex items-center justify-between">
       <slot name="title" :card="card">
         <ValueCardTitle :size="size">{{ _card?.title }}</ValueCardTitle>

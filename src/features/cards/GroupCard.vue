@@ -1,20 +1,31 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import type { Card } from '@/components/Cards/types'
 
-const props = defineProps<{
+const { child_group_name, child_count, stat_text, isLoading, size } = defineProps<{
   child_group_name?: string
   child_count?: number
+  stat_text?: string
   isLoading?: boolean
   size?: 'sm' | 'base'
 }>()
-const card = computed(
-  (): Card => ({
-    title: props.child_group_name ?? '',
-    value: props.child_count ?? 0,
-  }),
-)
 </script>
 <template>
-  <ValueCard :card="card" :isLoading="isLoading" :size="size" />
+  <Card :isLoading="isLoading" :size="size">
+    <template #title>
+      <CardTitle>
+        {{ child_group_name }}
+      </CardTitle>
+    </template>
+    <template #value>
+      <CardValue>
+        <template #default> {{ child_count }} </template>
+      </CardValue>
+    </template>
+    <template #stats v-if="stat_text">
+      <OverlayCardStat>
+        <template #bullet><CardBullet color="bg-eos-forest" /></template>
+        <template #default>{{ stat_text }}</template>
+      </OverlayCardStat>
+    </template>
+  </Card>
 </template>

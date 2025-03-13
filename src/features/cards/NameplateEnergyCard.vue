@@ -1,26 +1,46 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 
-const props = defineProps<{
+import { formatValue } from '@/utils/number'
+
+
+defineProps<{
   sum?: number
   total?: number
   isLoading: boolean
   size?: 'sm' | 'base'
 }>()
-const card = computed(() => ({
-  title: 'Nameplate Energy',
-  value: props.sum,
-  unit: 'MWh',
-  stats: [
-    {
-      label: Math.round(Number(props.total)) + ' MWh total stored energy',
-      bulletClass: 'bg-green-100 h-4',
-      icon: 'arrow',
-      iconClass: 'rotate-90',
-    },
-  ],
-}))
+
+// const card = computed(() => ({
+//   title: 'Nameplate Energy',
+//   value: props.sum !== undefined ? formatValue(props.sum, 2) : undefined,
+//   unit: 'MWh',
+//   stats: [
+//     {
+//       label: Math.round(Number(props.total)) + ' MWh total stored energy',
+//       bulletClass: 'bg-green-100 h-4',
+//       icon: 'arrow',
+//       iconClass: 'rotate-90',
+//     },
+//   ],
+// }))
+
 </script>
 <template>
-  <ValueCard :card="card" :isLoading="isLoading" :size="size" />
+  <Card :isLoading="isLoading">
+    <template #title>
+      <CardTitle> Nameplate Energy </CardTitle>
+    </template>
+    <template #value>
+      <CardValue>
+        <template #default> {{ sum ? formatValue(sum, 0) : '' }} </template>
+        <template #unit> MWh </template>
+      </CardValue>
+    </template>
+    <template #stats v-if="total">
+      <OverlayCardStat>
+        <template #bullet><CardBullet color="bg-clover" dir="out" /></template>
+        <template #default>{{ total }} MWh total stored energy</template>
+      </OverlayCardStat>
+    </template>
+  </Card>
 </template>

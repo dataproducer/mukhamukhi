@@ -51,6 +51,8 @@ export default defineConfig({
       border: 'hsl(var(--border))',
       input: 'hsl(var(--input))',
       outline: '#FF0000',
+      background: 'hsl(var(--background))',
+      foreground: 'hsl(var(--foreground))',
     },
   },
   shortcuts: {

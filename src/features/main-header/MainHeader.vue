@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import { useDarkMode } from '@/composables/useDarkMode'
 
-import { useStorage } from '@vueuse/core'
+import { useCookies } from 'vue3-cookies'
 import { getInitials } from '@/utils/text'
 
-const username = useStorage('auth_name', 'Pepe Juan Grillo')
-const initials = getInitials(username.value)
+const { cookies } = useCookies()
 
+const username = cookies.get('auth_name') || ''
+const initials = getInitials(username)
+
+const { toggleDarkMode } = useDarkMode()
 const links = {
   '/overview': 'Overview',
   '/analysis': 'Analysis',
@@ -43,7 +47,7 @@ const links = {
     </nav>
 
     <div class="flex shrink-0 items-center gap-7">
-      <!-- <button class="h-6 w-6 cursor-pointer border-none bg-transparent p-0">
+      <!-- <button class="h-6 w-6 cursor-pointer border-none bg-transparent p-0" @click="toggleDarkMode">
         <BellIcon class="h-6 w-6" />
       </button> -->
       <button

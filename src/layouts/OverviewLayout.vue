@@ -20,6 +20,8 @@ import {
   useSystemTrends,
 } from '@/api'
 
+import { GroupCard, NameplateEnergyCard, AverageDurationCard, SocCard } from '@/features/cards'
+
 import type OverviewChartMap from '@/components/charts/MapboxChart/OverviewChartMap.vue'
 
 const coords = [
@@ -47,6 +49,34 @@ const summary = computed(() => ({
   child_value: system_id.value
     ? systemSummary.value?.count_child
     : fleetSummary.value?.count_system,
+  child_stat: system_id.value ? '' : fleetSummary.value?.count_customer + ' customers',
+
+  nameplate_energy: system_id.value
+    ? systemSummary.value?.sum_nameplate
+    : fleetSummary.value?.sum_nameplate,
+  total_stored_energy: system_id.value
+    ? systemSummary.value?.total_stored_energy
+    : fleetSummary.value?.total_stored_energy,
+
+  avg_soc: system_id.value ? systemSummary.value?.avg_soc : fleetSummary.value?.avg_soc,
+  min_soc: system_id.value ? systemSummary.value?.min_soc : fleetSummary.value?.min_soc,
+  max_soc: system_id.value ? systemSummary.value?.max_soc : fleetSummary.value?.max_soc,
+
+  average_discharge_duration: system_id.value
+    ? systemSummary.value?.average_discharge_duration
+    : fleetSummary.value?.average_discharge_duration,
+  discharge_percentage_less_4: system_id.value
+    ? systemSummary.value?.discharge_percentage_less_4
+    : fleetSummary.value?.discharge_percentage_less_4,
+  discharge_percentage_between_4_6: system_id.value
+    ? systemSummary.value?.discharge_percentage_between_4_6
+    : fleetSummary.value?.discharge_percentage_between_4_6,
+  discharge_percentage_between_6_10: system_id.value
+    ? systemSummary.value?.discharge_percentage_between_6_10
+    : fleetSummary.value?.discharge_percentage_between_6_10,
+  discharge_percentage_greater_10: system_id.value
+    ? systemSummary.value?.discharge_percentage_greater_10
+    : fleetSummary.value?.discharge_percentage_greater_10,
 }))
 
 const { data: fleetList } = useFleetList()
@@ -160,6 +190,7 @@ const handleMapClick = (id: number | null) => {
   if (!id) {
     delete newQuery['system_id'] // Remove parameter if no value is provided
   } else {
+    isFull.value = false
     newQuery['system_id'] = String(id)
   }
 
@@ -171,6 +202,7 @@ const selectSystem = (id: number) => {
   const system = systemsList.value.find((system) => system.properties.id === id)
   if (system) {
     mapRef.value?.centerMap(system.geometry.coordinates[0], system.geometry.coordinates[1], 4)
+    isFull.value = false
   }
   search.value = ''
 }
@@ -224,129 +256,58 @@ const selectSystem = (id: number) => {
     </NavBar>
 
     <!-- Cards -->
-    <CardTrack
+    <!-- <CardTrack
       class="relative z-1 ml-10 mt-4 transition-all"
       direction="vertical"
       :class="[isFull && 'translate-x-[-300px]']"
-    >
-      <OverlayCard :isLoading="isSummaryLoading">
-        <template #title>
-          <OverlayCardTitle>
-            {{ summary?.child_name }}
-          </OverlayCardTitle>
-        </template>
-        <template #value>
-          <OverlayCardValue :isLoading="isSummaryLoading" color="text-white" size="sm">
-            <template #default> {{ summary.child_value }} </template>
-          </OverlayCardValue>
-        </template>
-        <template #stats>
-          <OverlayCardStat>
-            <template #bullet><OverlayCardBullet color="bg-eos-forest" /></template>
-            <template #default>342 strings</template>
-          </OverlayCardStat>
-        </template>
-      </OverlayCard>
-
-      <OverlayCard :isLoading="isSummaryLoading">
-        <template #title>
-          <OverlayCardTitle>Power</OverlayCardTitle>
-        </template>
-
-        <template #value>
-          <OverlayCardValue :isLoading="isSummaryLoading" color="text-white" size="sm">
-            <template #default> 4,490 </template>
-          </OverlayCardValue>
-        </template>
-        <template #stats>
-          <OverlayCardStat>
-            <template #bullet><OverlayCardBullet color="bg-eos-greenery" /></template>
-            <template #default>168 charging</template>
-          </OverlayCardStat>
-          <OverlayCardStat>
-            <template #bullet><OverlayCardBullet color="bg-eos-forest" /></template>
-            <template #default>365 discharging</template>
-          </OverlayCardStat>
-          <OverlayCardStat>
-            <template #bullet><OverlayCardBullet color="bg-blue-800" /></template>
-            <template #default>12 resting</template>
-          </OverlayCardStat>
-        </template>
-      </OverlayCard>
-
-      <OverlayCard :isLoading="isSummaryLoading">
-        <template #title>
-          <OverlayCardTitle>Temperature</OverlayCardTitle>
-        </template>
-        <template #value>
-          <OverlayCardValue :isLoading="isSummaryLoading" color="text-clover" size="sm">
-            <template #default> 103ºF </template>
-          </OverlayCardValue>
-        </template>
-        <template #stats>
-          <OverlayCardStat>
-            <template #bullet><OverlayCardBullet color="bg-clover" /></template>
-            <template #default>86°F min</template>
-          </OverlayCardStat>
-          <OverlayCardStat>
-            <template #bullet><OverlayCardBullet color="bg-eos-forest" /></template>
-            <template #default>120°F max</template>
-          </OverlayCardStat>
-        </template>
-      </OverlayCard>
-
-      <OverlayCard :isLoading="isSummaryLoading">
-        <template #title>
-          <OverlayCardTitle>SoC</OverlayCardTitle>
-        </template>
-        <template #value>
-          <OverlayCardValue :isLoading="isSummaryLoading" color="text-destructive" size="sm">
-            <template #default> 103ºF </template>
-          </OverlayCardValue>
-        </template>
-        <template #stats>
-          <OverlayCardStat>
-            <template #bullet><OverlayCardBullet color="bg-clover" /></template>
-            <template #default>86°F min</template>
-          </OverlayCardStat>
-          <OverlayCardStat>
-            <template #bullet><OverlayCardBullet color="bg-eos-forest" /></template>
-            <template #default>120°F max</template>
-          </OverlayCardStat>
-        </template>
-      </OverlayCard>
-
-      <OverlayCard :isLoading="isSummaryLoading">
-        <template #title>
-          <OverlayCardTitle>SoH</OverlayCardTitle>
-        </template>
-        <template #value>
-          <OverlayCardValue :isLoading="isSummaryLoading" color="text-pear" size="sm">
-            <template #default> 103ºF </template>
-          </OverlayCardValue>
-        </template>
-        <template #stats>
-          <OverlayCardStat>
-            <template #bullet><OverlayCardBullet color="bg-clover" /></template>
-            <template #default>86°F min</template>
-          </OverlayCardStat>
-          <OverlayCardStat>
-            <template #bullet><OverlayCardBullet color="bg-eos-forest" /></template>
-            <template #default>120°F max</template>
-          </OverlayCardStat>
-        </template>
-      </OverlayCard>
-    </CardTrack>
-
-    <!-- right column-->
+    > -->
     <div
-      :class="isFull && 'translate-x-[450px]'"
-      class="absolute right-10 top-[66px] flex flex-col space-y-7"
+      class="z-1 grid grid-cols-2 ml-10 mt-4 w-[420px] gap-4 transition-all"
+      :class="[isFull && 'translate-x-[-460px]']"
     >
-      <!-- charge / discharge chart -->
+      <GroupCard
+        :child_group_name="summary?.child_name"
+        :child_count="summary?.child_value"
+        :stat_text="summary?.child_stat"
+        :isLoading="isSummaryLoading"
+      />
+
+      <NameplateEnergyCard
+        :sum="summary?.nameplate_energy"
+        :total="summary?.total_stored_energy"
+        :isLoading="isSummaryLoading"
+        class="h-[146px]"
+      />
+
+      <SocCard
+        :average="summary?.avg_soc"
+        :min="summary?.min_soc"
+        :max="summary?.max_soc"
+        :isLoading="isSummaryLoading"
+      />
+
+      <SocCard
+        title="SoH"
+        unit="%"
+        :average="summary?.avg_soc"
+        :min="summary?.min_soc"
+        :max="summary?.max_soc"
+        color="text-pear"
+        :isLoading="isSummaryLoading"
+      />
+
+      <AverageDurationCard
+        :averageDuration="summary?.average_discharge_duration"
+        :lessThan4="summary?.discharge_percentage_less_4"
+        :between4And6="summary?.discharge_percentage_between_4_6"
+        :between6And10="summary?.discharge_percentage_between_6_10"
+        :greaterThan10="summary?.discharge_percentage_greater_10"
+        :isLoading="isSummaryLoading"
+        class="col-span-2"
+      />
+
       <div
-        class="bordered z-1 max-h-[296px] w-[392px] flex flex-col overflow-hidden green-overlay px-6 py-4 transition-all"
-        :class="isFull && 'translate-x-[450px]'"
+        class="bordered z-1 col-span-2 h-[296px] max-h-[296px] flex flex-col overflow-hidden green-overlay px-6 py-4 transition-all"
       >
         <div class="flex flex-none items-center justify-between text-titanium">
           <h3 class="text-xl">Global Energy</h3>
@@ -376,110 +337,104 @@ const selectSystem = (id: number) => {
           </button>
         </div>
       </div>
+    </div>
+    <!-- </CardTrack> -->
 
-      <!-- system card-->
-      <div
-        class="bordered h-[514px] w-[392px] flex-grow green-overlay px-6 py-6 text-titanium transition-all"
-        :class="(isFull || !system_id) && 'translate-x-[450px]'"
-      >
-        <div class="flex flex-none items-center justify-start gap-2">
-          <h3 class="text-xl">{{ selectedSystem?.system_name }}</h3>
-          <UiTooltip tooltip-text="SomeInfo">
-            <div class="h-3 w-3 inline-flex items-center text-black">
-              <InfoIcon class="fill-titanium" />
-            </div>
-          </UiTooltip>
-          <RouterLink
-            :to="`/analysis/customer/${selectedSystem?.customer_id}/system/${selectedSystem?.system_id}`"
-            class="ml-auto text-xs"
-            >View Report</RouterLink
-          >
-        </div>
+    <!-- right column-->
 
-        <div class="bg-gray-700 p-3">
-          <div class="flex gap-3">
-            <div
-              class="flex flex-1 flex-col items-center rounded-sm bg-gray-600 p-3 text-orange-300"
-            >
-              <div class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-500">5</div>
-              <span class="text-sm">Alerts</span>
-            </div>
-
-            <div class="flex flex-1 flex-col items-center rounded-sm bg-gray-600 p-3 text-teal-300">
-              <div class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-500">
-                10
-              </div>
-              <span class="text-sm">Discharging</span>
-            </div>
-
-            <div
-              class="flex flex-1 flex-col items-center rounded-sm bg-gray-600 p-3 text-indigo-300"
-            >
-              <div class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-500">2</div>
-              <span class="text-sm">Resting</span>
-            </div>
+    <!-- system card-->
+    <div
+      class="bordered absolute right-[-392px] top-[68px] h-[514px] w-[392px] flex-grow green-overlay px-6 py-6 text-titanium transition-all"
+      :class="!isFull && system_id && 'translate-x-[-432px]'"
+    >
+      <div class="flex flex-none items-center justify-start gap-2">
+        <h3 class="text-xl">{{ selectedSystem?.system_name }}</h3>
+        <UiTooltip tooltip-text="SomeInfo">
+          <div class="h-3 w-3 inline-flex items-center text-black">
+            <InfoIcon class="fill-titanium" />
           </div>
-          <div class="mt-3">
-            <button
-              class="w-[120px] flex items-center justify-between text-xs"
-              @click="handleMoreDetails"
+        </UiTooltip>
+        <RouterLink
+          :to="`/analysis/customer/${selectedSystem?.customer_id}/system/${selectedSystem?.system_id}`"
+          class="ml-auto text-xs"
+          >View Report</RouterLink
+        >
+      </div>
+
+      <div class="bg-gray-700 p-3">
+        <div class="flex gap-3">
+          <div class="flex flex-1 flex-col items-center rounded-sm bg-gray-600 p-3 text-orange-300">
+            <div class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-500">5</div>
+            <span class="text-sm">Alerts</span>
+          </div>
+
+          <div class="flex flex-1 flex-col items-center rounded-sm bg-gray-600 p-3 text-teal-300">
+            <div class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-500">10</div>
+            <span class="text-sm">Discharging</span>
+          </div>
+
+          <div class="flex flex-1 flex-col items-center rounded-sm bg-gray-600 p-3 text-indigo-300">
+            <div class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-500">2</div>
+            <span class="text-sm">Resting</span>
+          </div>
+        </div>
+        <div class="mt-3">
+          <button
+            class="w-[120px] flex items-center justify-between text-xs"
+            @click="handleMoreDetails"
+          >
+            <span class="text-nowrap underline"
+              >Show {{ isMoreDetails ? 'less' : 'more' }} details</span
             >
-              <span class="text-nowrap underline"
-                >Show {{ isMoreDetails ? 'less' : 'more' }} details</span
-              >
-              <span class="w-3"><ChevronIcon :class="[!isMoreDetails && 'rotate-180']" /></span>
-            </button>
+            <span class="w-3"><ChevronIcon :class="[!isMoreDetails && 'rotate-180']" /></span>
+          </button>
 
-            <div class="mt-3 border-t border-gray-600 pt-3">
-              <transition name="fade" mode="out-in">
-                <div v-if="isMoreDetails" class="">something</div>
-                <div v-else class="">
-                  <div class="text-md items center flex justify-between">
-                    <div class="">Round Trip Efficiency:</div>
-                    <div
-                      class="inline-flex items-center gap-1 rounded-lg bg-green-900 px-3 py-1 text-green-300"
-                    >
-                      <span class="w-3"><ArrowIcon /></span>
-                      <span>78%</span>
-                    </div>
-                  </div>
-
-                  <div class="text-md items center mt-3 flex justify-between">
-                    <div class="">Number of Cycles:</div>
-                    <div
-                      class="inline-flex items-center gap-1 rounded-lg bg-gray-600 px-3 py-1 text-gray-300"
-                    >
-                      <span>278</span>
-                    </div>
+          <div class="mt-3 border-t border-gray-600 pt-3">
+            <transition name="fade" mode="out-in">
+              <div v-if="isMoreDetails" class="">something</div>
+              <div v-else class="">
+                <div class="text-md items center flex justify-between">
+                  <div class="">Round Trip Efficiency:</div>
+                  <div
+                    class="inline-flex items-center gap-1 rounded-lg bg-green-900 px-3 py-1 text-green-300"
+                  >
+                    <span class="w-3"><ArrowIcon /></span>
+                    <span>78%</span>
                   </div>
                 </div>
-              </transition>
+
+                <div class="text-md items center mt-3 flex justify-between">
+                  <div class="">Number of Cycles:</div>
+                  <div
+                    class="inline-flex items-center gap-1 rounded-lg bg-gray-600 px-3 py-1 text-gray-300"
+                  >
+                    <span>278</span>
+                  </div>
+                </div>
+              </div>
+            </transition>
+          </div>
+        </div>
+      </div>
+      <transition name="fade" mode="out-in">
+        <div class="m-auto w-[200px]" v-if="!isMoreDetails">
+          <RadialChart />
+          <div class="flex items-center justify-center gap-2 text-xs">
+            <div class="inline-flex items-center gap-1">
+              <div class="h-2 w-2 rounded-full bg-eos-forest"></div>
+              <div class="text-nowrap">MWh Deployed</div>
+            </div>
+            <div class="inline-flex items-center gap-1">
+              <div class="h-2 w-2 rounded-full bg-pear"></div>
+              <div class="text-nowrap">Energy Discharged</div>
+            </div>
+            <div class="inline-flex items-center gap-1">
+              <div class="h-2 w-2 rounded-full bg-clover"></div>
+              <div class="text-nowrap">Cycles Ran</div>
             </div>
           </div>
         </div>
-        <transition name="fade" mode="out-in">
-          <div class="m-auto w-[200px]" v-if="!isMoreDetails">
-            <RadialChart />
-            <div class="flex items-center justify-center gap-2 text-xs">
-              <div class="inline-flex items-center gap-1">
-                <div class="h-2 w-2 rounded-full bg-eos-forest"></div>
-                <div class="text-nowrap">MWh Deployed</div>
-              </div>
-              <div class="inline-flex items-center gap-1">
-                <div class="h-2 w-2 rounded-full bg-pear"></div>
-                <div class="text-nowrap">Energy Discharged</div>
-              </div>
-              <div class="inline-flex items-center gap-1">
-                <div class="h-2 w-2 rounded-full bg-clover"></div>
-                <div class="text-nowrap">Cycles Ran</div>
-              </div>
-            </div>
-          </div>
-        </transition>
-      </div>
+      </transition>
     </div>
-    <!-- <div class="absolute left-[50%] top-20 bg-white p-3">
-      {{ categories }}
-    </div> -->
   </div>
 </template>

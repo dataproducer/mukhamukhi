@@ -129,58 +129,6 @@ body {
   margin: 0;
 }
 
-.contained {
-  @apply px-11;
-}
-.bordered {
-  @apply border-[.5px] border-titanium border-solid;
-}
-.skeleton {
-  @apply bg-gray-200 animate-pulse;
-}
-.green-overlay {
-  @apply bg-[rgb(10,70,53)] bg-opacity-[.35] backdrop-blur-md;
-}
-
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-.fade-enter-to,
-.fade-leave-from {
-  opacity: 1;
-}
-
-button {
-  background-color: transparent;
-}
-
-/* Scrollbar Styles */
-.dark ::-webkit-scrollbar {
-  width: 8px;
-}
-
-.dark ::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: #cdde00;
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #009a43;
-}
-.dark * {
-  /* Firefox */
-  scrollbar-width: thin;
-  scrollbar-color: #cdde00 transparent;
-}
-
 /* THEME */
 :root {
   /* EOS */
@@ -198,6 +146,7 @@ button {
   /* UI *
   /* Default background color of <body />...etc */
   --background: 0 0% 100%;
+  --dark-background: 180 5% 10%;
   --foreground: 222.2 47.4% 11.2%;
 
   /* Muted backgrounds such as <TabsList />, <Skeleton /> and <Switch /> */
@@ -239,4 +188,61 @@ button {
 
   --accent: 147 42% 82%; /*  #bfe5d0; */
   --accent-foreground: var(--black);
+}
+
+.contained {
+  @apply px-11;
+}
+.bordered {
+  @apply border-[.5px] border-titanium border-solid;
+}
+.skeleton {
+  @apply bg-gray-200 animate-pulse;
+}
+.green-overlay {
+  @apply bg-[rgb(10,70,53)] bg-opacity-[.35] backdrop-blur-md;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+.fade-enter-to,
+.fade-leave-from {
+  opacity: 1;
+}
+
+button {
+  background-color: transparent;
+}
+
+.dark {
+  --background: var(--dark-background);
+  --foreground: var(--titanium);
+}
+
+/* Scrollbar Styles */
+.dark ::-webkit-scrollbar {
+  width: 8px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #cdde00;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #009a43;
+}
+.dark * {
+  /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: #cdde00 transparent;
 }

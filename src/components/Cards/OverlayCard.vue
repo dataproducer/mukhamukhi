@@ -19,7 +19,9 @@ const props = withDefaults(
 provideLoadingState(computed(() => props.isLoading))
 </script>
 <template>
-  <div class="green-overlay border border-titanium border-solid px-5 pb-4 pt-3 text-titanium">
+  <div
+    class="border border-titanium border-solid bg-white dark:green-overlay px-5 pb-4 pt-3 text-titanium"
+  >
     <div><slot name="title"></slot></div>
     <div class="mt-1"><slot name="value"></slot></div>
     <div class="mt-2"><slot name="stats"></slot></div>

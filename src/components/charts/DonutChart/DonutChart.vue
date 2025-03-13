@@ -25,7 +25,11 @@ const chartOptions = {
 }
 </script>
 <template>
-  <div v-if="series">
-    <apexchart type="donut" :options="chartOptions" :series="series" width="60"></apexchart>
-  </div>
+  <apexchart
+    type="donut"
+    :options="chartOptions"
+    :series="series"
+    width="100%"
+    height="100%"
+  ></apexchart>
 </template>

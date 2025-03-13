@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { formatValue } from '@/utils/number'
 
 const props = defineProps<{
@@ -7,23 +6,32 @@ const props = defineProps<{
   min?: number
   max?: number
   title?: string
+  unit?: string
   isLoading: boolean
+  color?: string
   size?: 'sm' | 'base'
 }>()
-const card = computed(() => ({
-  title: props.title || 'SoC',
-  value: formatValue(props.average || 0, 2),
-  unit: '%',
-  stats: [
-    { label: formatValue(props.min || 0, 2) + '% min', bulletClass: 'bg-clover h-4' },
-    { label: formatValue(props.max || 0, 2) + '% max', bulletClass: 'bg-pear h-4' },
-  ],
-  // chart: {
-  //   component: 'percentage-chart',
-  //   series: [props.average || 0],
-  // },
-}))
 </script>
 <template>
-  <ValueCard :card="card" :isLoading="isLoading" :size="size" />
+  <Card :isLoading="isLoading">
+    <template #title>
+      <CardTitle> {{ props.title || 'SoC' }} </CardTitle>
+    </template>
+    <template #value>
+      <CardValue :color="color">
+        <template #default> {{ formatValue(props.average || 0, 2) }} </template>
+        <template #unit> {{ props.unit || 'MWh' }} </template>
+      </CardValue>
+    </template>
+    <template #stats>
+      <OverlayCardStat>
+        <template #bullet><CardBullet color="bg-clover" /></template>
+        <template #default>{{ formatValue(props.min || 0, 2) }} % min</template>
+      </OverlayCardStat>
+      <OverlayCardStat>
+        <template #bullet><CardBullet color="bg-pear" /></template>
+        <template #default>{{ formatValue(props.max || 0, 2) }} % max</template>
+      </OverlayCardStat>
+    </template>
+  </Card>
 </template>

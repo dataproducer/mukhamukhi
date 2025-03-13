@@ -39,6 +39,7 @@ const initializeMap = async (): Promise<void> => {
   map = new mapboxgl.Map({
     container: 'map',
     style: 'mapbox://styles/mapbox/dark-v10',
+    // style: 'mapbox://styles/mapbox/light-v10',
     center: [-98.52706, 38.00938],
     pitch: 30.5,
     zoom: 4,
