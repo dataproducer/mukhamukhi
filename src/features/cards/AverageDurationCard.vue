@@ -7,6 +7,7 @@ const props = defineProps<{
   between4And6?: number
   between6And10?: number
   greaterThan10?: number
+  chartWidth?: number | string
   isLoading?: boolean
   size?: 'sm' | 'base'
 }>()
@@ -49,36 +50,36 @@ const props = defineProps<{
     <template #value>
       <CardValue>
         <template #default> {{ formatValue(averageDuration!, 2) }} </template>
+        <template #unit> Hours </template>
       </CardValue>
     </template>
     <template #stats>
-      <OverlayCardStat>
+      <CardStat>
         <template #bullet><CardBullet color="bg-eos-greenery h-4" /></template>
         <template #default> {{ props.between4And6 }}% 4-6 hours</template>
-      </OverlayCardStat>
-      <OverlayCardStat>
+      </CardStat>
+      <CardStat>
         <template #bullet><CardBullet color="bg-clover h-4" /></template>
-        <template #default> {{ props.between4And6 }}% 6-10 hours</template>
-      </OverlayCardStat>
-      <OverlayCardStat>
+        <template #default> {{ props.between6And10 }}% 6-10 hours</template>
+      </CardStat>
+      <CardStat>
         <template #bullet><CardBullet color="bg-eos-forest h-4" /></template>
-        <template #default> {{ props.between4And6 }}% 10+ hours</template>
-      </OverlayCardStat>
+        <template #default> {{ props.greaterThan10 }}% 10+ hours</template>
+      </CardStat>
     </template>
 
     <template #chart>
-      <div class="absolute right-0 top-2 h-[152px] max-w-[200px] w-[calc(100%-220px)] flex">
-        <div class="h-full w-full flex-grow text-right">
-          <DonutChart
-            :series="[
-              props.lessThan4 || 0,
-              props.between4And6 || 0,
-              props.between6And10 || 0,
-              props.greaterThan10 || 0,
-            ]"
-            :labels="['< 4 hours', '4-6 hours', '6-10 hours', '10+ hours']"
-          />
-        </div>
+      <div class="h-full max-w-[200px] w-full">
+        <DonutChart
+          :series="[
+            props.lessThan4 || 0,
+            props.between4And6 || 0,
+            props.between6And10 || 0,
+            props.greaterThan10 || 0,
+          ]"
+          :labels="['< 4 hours', '4-6 hours', '6-10 hours', '10+ hours']"
+          :width="chartWidth || '50%'"
+        />
       </div>
     </template>
   </Card>

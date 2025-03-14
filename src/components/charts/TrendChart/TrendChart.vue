@@ -101,7 +101,7 @@ const metricsLabels = {
   runtime: 'Runtime (h)',
   discharge_run_time: 'Discharge Run Time (h)',
   voltage: 'Voltage (V)',
-  current: 'Current',
+  current: 'Current (A)',
 }
 
 const selectedMetric = computed(() => (route.query.trend || 'temp') as TrendTypes)

@@ -1,7 +1,5 @@
 <script setup lang="ts">
-
 import { formatValue } from '@/utils/number'
-
 
 defineProps<{
   sum?: number
@@ -23,7 +21,6 @@ defineProps<{
 //     },
 //   ],
 // }))
-
 </script>
 <template>
   <Card :isLoading="isLoading">
@@ -37,10 +34,14 @@ defineProps<{
       </CardValue>
     </template>
     <template #stats v-if="total">
-      <OverlayCardStat>
+      <CardStat>
         <template #bullet><CardBullet color="bg-clover" dir="out" /></template>
-        <template #default>{{ total }} MWh total stored energy</template>
-      </OverlayCardStat>
+        <template #default
+          ><span class="whitespace-normal"
+            >{{ formatValue(total, 0) }} MWh total stored energy</span
+          ></template
+        >
+      </CardStat>
     </template>
   </Card>
 </template>

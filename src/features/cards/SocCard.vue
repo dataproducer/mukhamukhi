@@ -20,18 +20,18 @@ const props = defineProps<{
     <template #value>
       <CardValue :color="color">
         <template #default> {{ formatValue(props.average || 0, 2) }} </template>
-        <template #unit> {{ props.unit || 'MWh' }} </template>
+        <template #unit> {{ props.unit || '%' }} </template>
       </CardValue>
     </template>
     <template #stats>
-      <OverlayCardStat>
+      <CardStat>
         <template #bullet><CardBullet color="bg-clover" /></template>
         <template #default>{{ formatValue(props.min || 0, 2) }} % min</template>
-      </OverlayCardStat>
-      <OverlayCardStat>
+      </CardStat>
+      <CardStat>
         <template #bullet><CardBullet color="bg-pear" /></template>
         <template #default>{{ formatValue(props.max || 0, 2) }} % max</template>
-      </OverlayCardStat>
+      </CardStat>
     </template>
   </Card>
 </template>

@@ -14,16 +14,16 @@ const props = defineProps<{
 const card = computed(() => {
   const card: Card = {
     title: 'Temp',
-    value: props.temp !== null ? props.temp + 'º' : '',
+    value: props.temp !== null ? props.temp + 'ºC' : '',
   }
   card.stats = card.stats || []
   card.stats.push({
-    label: makeLabel(props.min, 'º min', props.isLoading),
+    label: makeLabel(props.min, 'ºC min', props.isLoading),
     bulletClass: 'bg-clover h-4',
   })
 
   card.stats.push({
-    label: makeLabel(props.max, 'º max', props.isLoading),
+    label: makeLabel(props.max, 'ºC max', props.isLoading),
     bulletClass: 'bg-pear h-4',
   })
 

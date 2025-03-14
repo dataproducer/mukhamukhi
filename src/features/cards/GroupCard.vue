@@ -22,10 +22,10 @@ const { child_group_name, child_count, stat_text, isLoading, size } = defineProp
       </CardValue>
     </template>
     <template #stats v-if="stat_text">
-      <OverlayCardStat>
+      <CardStat>
         <template #bullet><CardBullet color="bg-eos-forest" /></template>
         <template #default>{{ stat_text }}</template>
-      </OverlayCardStat>
+      </CardStat>
     </template>
   </Card>
 </template>

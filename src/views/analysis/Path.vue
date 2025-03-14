@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { FullTableTrend } from '@/features/full-table-trend'
-import { formatValue } from '@/utils/number'
 import DateRange from '@/features/date-range/DateRange.vue'
 
 import { useRoute } from 'vue-router'
@@ -16,6 +15,7 @@ import {
   StatusCell,
   type StatusCellStatus,
   TempCell,
+  PowerCell,
 } from '@/features/full-data-table/'
 
 const route = useRoute()
@@ -128,7 +128,7 @@ const headers = computed(() => [
       </template>
 
       <template #sum_power="{ rowData }">
-        {{ formatValue(Number(rowData.sum_power)) }}
+        <PowerCell :value="rowData.sum_power" />
       </template>
 
       <template #trend>

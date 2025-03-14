@@ -89,9 +89,12 @@ const { trends: systemTrends, isLoading: isSystemTrendsLoading } = useSystemTren
 const isTrendLoading = computed(() => isFleetTrendsLoading.value || isSystemTrendsLoading.value)
 
 const trends = computed(() => ({
+  // discharge_duration: system_id.value
+  //   ? systemTrends.discharge_duration?.value?.series.find((data) => data.name === 'avg')?.data
+  //   : fleetTrends.discharge_duration?.value?.series.find((data) => data.name === 'total')?.data,
   discharge_duration: system_id.value
-    ? systemTrends.discharge_duration?.value?.series.find((data) => data.name === 'avg')?.data
-    : fleetTrends.discharge_duration?.value?.series.find((data) => data.name === 'total')?.data,
+    ? systemTrends.energy_discharged?.value?.series.find((data) => data.name === 'total')?.data
+    : fleetTrends.energy_discharged?.value?.series.find((data) => data.name === 'total')?.data,
   energy_discharged: system_id.value
     ? systemTrends.energy_discharged?.value?.series.find((data) => data.name === 'total')?.data
     : fleetTrends.energy_discharged?.value?.series.find((data) => data.name === 'total')?.data,
@@ -303,6 +306,7 @@ const selectSystem = (id: number) => {
         :between6And10="summary?.discharge_percentage_between_6_10"
         :greaterThan10="summary?.discharge_percentage_greater_10"
         :isLoading="isSummaryLoading"
+        chart-width="200px"
         class="col-span-2"
       />
 

@@ -26,11 +26,11 @@ const props = withDefaults(
 const textSize = computed(() => (props.size === 'base' ? 'text-sm' : 'text-xs'))
 </script>
 <template>
-  <div class="flex items-center gap-2">
+  <div class="inline-flex flex-nowrap items-center gap-2">
     <slot name="bullet"></slot>
-    <span class="skeleton w-30 text-sm" v-if="isLoading">&nbsp;</span>
-    <span :class="[textSize]" v-else>
+    <div class="skeleton w-30 text-sm" v-if="isLoading">&nbsp;</div>
+    <div :class="[textSize]" class="whitespace-nowrap" v-else>
       <slot>{{ config?.label }}</slot>
-    </span>
+    </div>
   </div>
 </template>

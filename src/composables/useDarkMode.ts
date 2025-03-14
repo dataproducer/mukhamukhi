@@ -1,9 +1,10 @@
 import { ref, watchEffect } from 'vue'
 
-const isDark = ref(
-  localStorage.getItem('theme') === 'dark' ||
-    window.matchMedia('(prefers-color-scheme: dark)').matches,
-)
+// const isDark = ref(
+//   localStorage.getItem('theme') === 'dark' ||
+//     window.matchMedia('(prefers-color-scheme: dark)').matches,
+// )
+const isDark = ref(localStorage.getItem('theme') === 'dark')
 
 const setDarkMode = (enabled: boolean) => {
   isDark.value = enabled

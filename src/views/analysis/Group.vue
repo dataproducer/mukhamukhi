@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { FullTableTrend } from '@/features/full-table-trend'
-import { formatValue } from '@/utils/number'
 
 import { useRoute } from 'vue-router'
 
 import { useGroupSummary, useGroupTrend, useStringList } from '@/api'
-import { GroupCard, TempCard, PowerCard, GlobalEnergyCard, SocCard } from '@/features/cards'
+import { TempCard, PowerCard, GlobalEnergyCard, SocCard } from '@/features/cards'
 
-import { MainCell, SocCell, TempCell } from '@/features/full-data-table/'
+import { MainCell, SocCell, TempCell, VoltageCell } from '@/features/full-data-table/'
 
 const route = useRoute()
 
@@ -31,12 +30,12 @@ const headers = [
 <template>
   <FlexLayout class="flex-grow gap-9">
     <div class="w-full flex gap-4 overflow-hidden">
-      <GroupCard
+      <!-- <GroupCard
         child_group_name="Strings"
         :child_count="summary?.count_child"
         :isLoading="isSummaryLoading"
         class="w-[20%] flex-1"
-      />
+      /> -->
       <GlobalEnergyCard
         :charging="summary?.avg_charge_energy"
         :discharging="summary?.avg_discharge_energy"
@@ -83,16 +82,16 @@ const headers = [
         <MainCell :label="rowData.string_name" :id="`string/${rowData.string_id}`" />
       </template>
 
-      <template #sum_voltage="{ rowData }">
-        <span class="text-sm text-gray-900">{{ formatValue(Number(rowData.sum_voltage)) }}</span>
-      </template>
-
       <template #avg_soc="{ rowData }">
         <SocCell :value="rowData.avg_soc" />
       </template>
 
       <template #avg_temp="{ rowData }">
         <TempCell :value="rowData.avg_temp" />
+      </template>
+
+      <template #sum_voltage="{ rowData }">
+        <VoltageCell :value="rowData.sum_voltage" />
       </template>
 
       <template #trend>

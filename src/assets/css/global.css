@@ -199,6 +199,9 @@ body {
 .skeleton {
   @apply bg-gray-200 animate-pulse;
 }
+.dark .skeleton {
+  @apply bg-gray-500;
+}
 .green-overlay {
   @apply bg-[rgb(10,70,53)] bg-opacity-[.35] backdrop-blur-md;
 }
