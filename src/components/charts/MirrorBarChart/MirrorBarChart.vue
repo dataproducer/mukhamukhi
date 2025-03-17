@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useDarkMode } from '@/composables/useDarkMode'
+const { isDark } = useDarkMode()
+
+const labelColor = computed(() => (isDark.value ? '#FFFFFF' : '#000000'))
 
 import uno from '@/../uno.config'
 const colors = (uno as { theme?: { colors: Record<string, string> } }).theme?.colors
@@ -64,7 +68,7 @@ const chartOptions = computed(() => ({
   xaxis: {
     labels: {
       show: true,
-      style: { colors: labelColor, fontSize: '12px' }, // Change axis labels color
+      style: { colors: labelColor.value, fontSize: '12px' }, // Change axis labels color
       formatter: (val: number) => `${Math.abs(Math.round(val))}%`,
     },
     axisBorder: { show: true },
@@ -74,7 +78,7 @@ const chartOptions = computed(() => ({
     stepSize: 1,
     labels: {
       show: true,
-      style: { colors: labelColor, fontSize: '12px' }, // Change axis labels color
+      style: { colors: labelColor.value, fontSize: '12px' }, // Change axis labels color
     },
   },
 }))

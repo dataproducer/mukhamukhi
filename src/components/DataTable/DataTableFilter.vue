@@ -39,7 +39,9 @@ const resetSearch = () => {
         class="h-auto w-[380px] bg-transparent px-2 py-2 pl-12"
       />
       <div class="absolute left-4 top-[50%] translate-y-[-50%] transform">
-        <Icon name="search" class="text-foreground h-4" />
+
+        <Icon name="search" class="h-4 text-foreground" />
+
       </div>
     </div>
     <Button @click="handleSearch" size="sm" class="hidden">Apply</Button>

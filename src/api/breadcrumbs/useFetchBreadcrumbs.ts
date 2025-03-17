@@ -34,7 +34,7 @@ type ApiBreadcrumb = {
 export type BreadcrumbLevel = '' | 'customer' | 'system' | 'groups' | 'group' | 'string' | 'pbu'
 type ApiResponse = ApiBreadcrumb[]
 
-const levels = ['customer', 'system', 'groups', 'group', 'string', 'pbu'] as const
+const levels = ['', 'customer', 'system', 'groups', 'group', 'string', 'pbu'] as const
 
 const fetchBreadcrumbs = async (params: {
   in_level: BreadcrumbLevel

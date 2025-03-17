@@ -6,7 +6,7 @@ import { useSwitchView } from '@/features/switch-view'
 import { useStringSummary, usePbuList, useStringTrends } from '@/api'
 
 import { FullTableTrend } from '@/features/full-table-trend'
-import { MainCell, SocCell, TempCell } from '@/features/full-data-table/'
+import { MainCell, SocCell, TempCell, VoltageCell } from '@/features/full-data-table/'
 
 import {
   TempCard,
