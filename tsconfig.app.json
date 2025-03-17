@@ -6,7 +6,8 @@
     "src/**/*.vue",
     "usePbuList.ts",
     "usePbuSummary.ts",
-    "usePbuTrend.ts"
+    "usePbuTrend.ts",
+    "uno.config.ts"
   ],
   "exclude": ["src/**/__tests__/*"],
   "compilerOptions": {

@@ -20,7 +20,8 @@ const level: Ref<BreadcrumbLevel> = computed(() => {
   if (leafId.value) return 'group'
   if (groupId.value) return 'group'
   if (systemId.value) return 'system'
-  else return 'customer'
+  if (customerId.value) return 'customer'
+  else return ''
 })
 
 const id = computed(() => {
@@ -34,29 +35,6 @@ const id = computed(() => {
 })
 
 const { breadcrumbs } = useFetchBreadcrumbs(level, id)
-
-// const totalBreadcrumbs = computed(() => {
-//   console.log(Object.keys(route.params).length)
-//   const totalBreadcrumbsLength = Object.keys(route.params).reduce(
-//     (acc, key) => acc + (Array.isArray(route.params[key]) ? route.params[key].length : 1),
-//     0,
-//   )
-//   console.log(totalBreadcrumbsLength)
-//   const ret = []
-//   for (let index = 0; index < totalBreadcrumbsLength; index++) {
-//     const breadcrumb = breadcrumbs.value[index]
-//       ? { ...breadcrumbs.value[index], class: [] }
-//       : {
-//           label: '',
-//           url: '',
-//           class: ['skeleton h-5 w-20'],
-//         }
-//     breadcrumb.class.push(index === totalBreadcrumbsLength - 1 ? 'font-bold' : 'cursor-pointer')
-
-//     ret.push(breadcrumb)
-//   }
-//   return ret
-// })
 
 const totalBreadcrumbs = computed(() => breadcrumbs.value.map((b) => ({ ...b, class: [] })))
 
@@ -79,7 +57,7 @@ const queryString = computed(() =>
         <ChevronIcon class="w-3 rotate-90 text-border" />
 
         <div
-          class="inline-flex gap-2 text-sm text-midnight font-bold"
+          class="text-foreground inline-flex gap-2 text-sm font-bold"
           :class="breadcrumb.class"
           v-if="index === totalBreadcrumbs.length - 1"
         >
@@ -88,7 +66,7 @@ const queryString = computed(() =>
 
         <router-link
           :to="breadcrumb.url + queryString"
-          class="text-sm text-midnight"
+          class="text-foreground text-sm"
           :class="breadcrumb.class"
           v-else
           >{{ breadcrumb.label }}</router-link

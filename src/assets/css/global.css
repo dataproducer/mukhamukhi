@@ -146,8 +146,8 @@ body {
   /* UI *
   /* Default background color of <body />...etc */
   --background: 0 0% 100%;
-  --dark-background: 180 5% 10%;
-  --foreground: 222.2 47.4% 11.2%;
+  --dark-background: 30 3% 20%;
+  --foreground: var(--midnight);
 
   /* Muted backgrounds such as <TabsList />, <Skeleton /> and <Switch /> */
   --muted: 210 40% 96.1%;
@@ -202,7 +202,10 @@ body {
 .dark .skeleton {
   @apply bg-gray-500;
 }
-.green-overlay {
+.blur-overlay {
+  @apply bg-white  bg-opacity-[.35] backdrop-blur-md;
+}
+.dark .blur-overlay {
   @apply bg-[rgb(10,70,53)] bg-opacity-[.35] backdrop-blur-md;
 }
 

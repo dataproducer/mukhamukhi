@@ -116,14 +116,14 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
           v-for="header in resolvedHeaders"
           :key="header.key"
           @click="header.sortByKey !== null && sortTable(header.sortByKey ?? header.key)"
-          class="bg-gray-50 p-4"
+          class="bg-gray-50 p-4 dark:(bg-[rgb(10,70,53)] bg-opacity-[.35] backdrop-blur-md)"
           :class="{
             'cursor-pointer': header.sortByKey !== null,
             'hidden sm:table-cell': props.hideOnMobile?.includes(header.key),
           }"
         >
           <div class="flex items-center font-medium">
-            <div class="relative whitespace-nowrap text-xs text-gray-500 uppercase">
+            <div class="text-foreground relative whitespace-nowrap text-xs uppercase">
               <template v-if="header.label">
                 {{ header.label }}
               </template>
@@ -137,7 +137,7 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
               >
                 <Icon
                   name="chevron"
-                  class="w-2 transform text-midnight"
+                  class="text-foreground w-2 transform"
                   :class="{ 'rotate-180': sortBy.order === 'desc' }"
                 />
               </div>
@@ -165,7 +165,7 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
           <td
             v-for="header in resolvedHeaders"
             :key="header.key"
-            class="p-4 text-sm text-gray-900"
+            class="text-foreground p-4 text-sm"
             :class="{ 'hidden sm:table-cell': props.hideOnMobile?.includes(header.key) }"
           >
             <slot

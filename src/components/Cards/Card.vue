@@ -16,13 +16,14 @@ provideLoadingState(computed(() => props.isLoading))
 </script>
 <template>
   <div
-    class="relative border border-border border-solid bg-white dark:(green-overlay border-titanium text-titanium) px-5 pb-4 pt-3 text-midnight"
+    class="blur-overlay text-foreground relative border border-border border-titanium border-solid bg-white px-5 pb-4 pt-3"
   >
     <div class="h-6"><slot name="title"></slot></div>
 
     <div class="flex gap-4">
       <div>
         <div class="mt-1 h-10"><slot name="value"></slot></div>
+        <slot name="toggle"></slot>
         <div class="mt-2"><slot name="stats"></slot></div>
       </div>
       <div class="flex-grow">

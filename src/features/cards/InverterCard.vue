@@ -22,5 +22,5 @@ const card = computed(() => {
 })
 </script>
 <template>
-  <ValueCard :card="card" :isLoading="isLoading" :size="size" />
+  <Card :card="card" :isLoading="isLoading" :size="size" />
 </template>

@@ -1,6 +1,17 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import mapboxgl from 'mapbox-gl'
 import { onMounted, watch } from 'vue'
+
+import CubeMarker from './CubeMarker.vue'
+import { createApp, h } from 'vue'
+
+import { useDarkMode } from '@/composables/useDarkMode'
+const { isDark } = useDarkMode()
+
+const mapStyle = computed(() =>
+  isDark.value ? 'mapbox://styles/mapbox/dark-v10' : 'mapbox://styles/mapbox/light-v10',
+)
 
 const props = defineProps<{
   mapInfo: {
@@ -39,15 +50,19 @@ const loadMarkers = () => {
 
   for (const feature of props.mapInfo?.features) {
     if (!feature.geometry.coordinates) continue
-    const el = document.createElement('div')
-    el.className = 'marker ' + feature.properties.status
+    const markerElement = document.createElement('div')
+    const markerApp = createApp({
+      render: () => h(CubeMarker, { status: feature.properties.status }),
+    })
 
-    el.addEventListener('click', (e) => {
+    markerApp.mount(markerElement)
+
+    markerElement.addEventListener('click', (e) => {
       e.stopPropagation()
       emit('click', feature.properties.id)
     })
 
-    const marker = new mapboxgl.Marker(el)
+    const marker = new mapboxgl.Marker(markerElement)
       .setLngLat(feature.geometry.coordinates as [number, number])
       .addTo(map)
     markers.push(marker)
@@ -57,7 +72,7 @@ onMounted(() => {
   map = new mapboxgl.Map({
     container: 'map',
     //style: 'mapbox://styles/mapbox/dark-v10',
-    style: 'mapbox://styles/mapbox/light-v10',
+    style: mapStyle.value,
     center: [-98.52706, 38.00938],
     pitch: 30.5,
     zoom: 4,
@@ -80,6 +95,11 @@ watch(
     immediate: true,
   },
 )
+watch(isDark, () => {
+  if (map) {
+    map.setStyle(mapStyle.value)
+  }
+})
 
 const centerMap = (lng: number, lat: number, zoom = 10) => {
   if (map) {

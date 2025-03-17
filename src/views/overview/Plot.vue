@@ -264,7 +264,7 @@ const resetFilter = () => {
 <template>
   <div class="max-h-full w-full flex gap-7">
     <div class="w-[330px] flex flex-col gap-7">
-      <ValueCard v-for="(card, ndx) in cards" :key="ndx" :card="card" period="week" />
+      <Card v-for="(card, ndx) in cards" :key="ndx" :card="card" period="week" />
     </div>
     <div class="max-h-full flex flex-grow flex-col">
       <div class="bordered flex-none p-4">

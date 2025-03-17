@@ -31,5 +31,18 @@ const card = computed(() => {
 })
 </script>
 <template>
-  <ValueCard :card="card" :isLoading="isLoading" :size="size" />
+  <Card :isLoading="isLoading" :size="size">
+    <template #title>
+      <CardTitle>{{ card.title }}</CardTitle>
+    </template>
+    <template #value>
+      <CardValue>{{ card.value }}</CardValue>
+    </template>
+    <template #stats>
+      <CardStat v-for="stat in card.stats" :key="stat.label">
+        <template #bullet><CardBullet :color="stat.bulletClass" /></template>
+        <template #default>{{ stat.label }}</template>
+      </CardStat>
+    </template>
+  </Card>
 </template>

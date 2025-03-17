@@ -2,6 +2,10 @@
 import { ref } from 'vue'
 import { greenery, forest, pear, clover } from '@/config/colors'
 
+import uno from '@/../uno.config'
+const colors = (uno as { theme?: { colors: Record<string, string> } }).theme?.colors
+const trackColor = colors?.foreground || '#000000'
+
 const series = ref([44, 55, 83])
 
 const chartOptions = ref({
@@ -15,7 +19,7 @@ const chartOptions = ref({
         size: '30%',
       },
       track: {
-        background: '#f2f2f2',
+        background: trackColor,
         strokeWidth: '100%',
       },
       dataLabels: {

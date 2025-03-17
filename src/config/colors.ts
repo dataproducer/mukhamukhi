@@ -10,6 +10,10 @@ export const midnight = '#545454'
 export const zinc = '#A7A7A7'
 export const titanium = '#C9C9C9'
 export const mist = '#F3F3F3'
+export const foreground = '#1A1A1A'
+export const background = '#F9F9F9'
+export const darkForeground = '#FFFFFF'
+export const darkBackground = '#1A1A1A'
 
 export default {
   greenery,

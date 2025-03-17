@@ -84,9 +84,8 @@ const selectedSystem = computed(() => {
   return fleetList.value?.find((system) => system.system_id === system_id.value)
 })
 
-const { trends: fleetTrends, isLoading: isFleetTrendsLoading } = useFleetTrends()
-const { trends: systemTrends, isLoading: isSystemTrendsLoading } = useSystemTrends(system_id)
-const isTrendLoading = computed(() => isFleetTrendsLoading.value || isSystemTrendsLoading.value)
+const { trends: fleetTrends } = useFleetTrends()
+const { trends: systemTrends } = useSystemTrends(system_id)
 
 const trends = computed(() => ({
   // discharge_duration: system_id.value
@@ -228,22 +227,22 @@ const selectSystem = (id: number) => {
           label="Search"
           v-model="search"
           placeholder="Search"
-          class="h-auto w-[380px] border-eos-forest bg-transparent px-2 py-1 pl-12 text-white"
+          class="h-auto w-[380px] bg-transparent px-2 py-2 pl-12"
           autocomplete="off"
         />
         <div class="absolute left-4 top-[50%] translate-y-[-50%] transform">
-          <Icon name="search" class="h-4 text-titanium" />
+          <Icon name="search" class="text-foreground h-4" />
         </div>
 
         <ul
           v-if="searchResults?.length"
-          class="absolute left-0 top-full z-10 mt-2 w-full border rounded-md bg-white green-overlay p-1 shadow-lg"
+          class="blur-overlay absolute left-0 top-full z-10 mt-2 w-full border rounded-md bg-white p-1 shadow-lg"
         >
           <li
             v-for="item in searchResults"
             :key="item.system_id"
             @click="selectSystem(item.system_id)"
-            class="cursor-pointer px-2 py-1 text-titanium hover:bg-black"
+            class="text-foreground hover:text-background hover:bg-foreground cursor-pointer px-2 py-1"
           >
             {{ item.system_name }}
           </li>
@@ -311,9 +310,9 @@ const selectSystem = (id: number) => {
       />
 
       <div
-        class="bordered z-1 col-span-2 h-[296px] max-h-[296px] flex flex-col overflow-hidden green-overlay px-6 py-4 transition-all"
+        class="bordered blur-overlay z-1 col-span-2 h-[296px] max-h-[296px] flex flex-col overflow-hidden px-6 py-4 transition-all"
       >
-        <div class="flex flex-none items-center justify-between text-titanium">
+        <div class="text-foreground flex flex-none items-center justify-between">
           <h3 class="text-xl">Global Energy</h3>
           <RouterLink to="/" class="text-xs">View Report</RouterLink>
         </div>
@@ -322,20 +321,19 @@ const selectSystem = (id: number) => {
             <MirrorBarChart :series="series" :categories="categories" />
           </div>
         </div>
-        <div class="mt-4 flex items-center justify-center gap-2 text-xs text-white">
+        <div class="white mt-4 flex items-center justify-center gap-2 text-xs">
           <button class="inline-flex items-center gap-1" @click="toggleChart('discharging')">
-            <span
-              class="aspect-square h-4 flex items-center justify-center rounded-full bg-clover text-white"
-              ><ArrowIcon class="h-3 rotate-90"
-            /></span>
+            <span class="aspect-square h-4 flex items-center justify-center rounded-full bg-clover">
+              <ArrowIcon class="h-3 rotate-90 text-white" />
+            </span>
             discharging
           </button>
 
           <button class="inline-flex items-center gap-1" @click="toggleChart('charging')">
             <div
-              class="aspect-square h-4 inline-flex items-center justify-center rounded-full bg-pear text-white"
+              class="aspect-square h-4 inline-flex items-center justify-center rounded-full bg-pear"
             >
-              <ArrowIcon class="h-3 -rotate-90" />
+              <ArrowIcon class="h-3 text-white -rotate-90" />
             </div>
             <div class="leading-none">charging</div>
           </button>
@@ -348,7 +346,7 @@ const selectSystem = (id: number) => {
 
     <!-- system card-->
     <div
-      class="bordered absolute right-[-392px] top-[68px] h-[514px] w-[392px] flex-grow green-overlay px-6 py-6 text-titanium transition-all"
+      class="bordered blur-overlay absolute right-[-392px] top-[68px] h-[514px] w-[392px] flex-grow px-6 py-6 transition-all"
       :class="!isFull && system_id && 'translate-x-[-432px]'"
     >
       <div class="flex flex-none items-center justify-start gap-2">
@@ -365,21 +363,39 @@ const selectSystem = (id: number) => {
         >
       </div>
 
-      <div class="bg-gray-700 p-3">
+      <div class="bg-gray-100 p-3 dark:bg-gray-700">
         <div class="flex gap-3">
-          <div class="flex flex-1 flex-col items-center rounded-sm bg-gray-600 p-3 text-orange-300">
-            <div class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-500">5</div>
+          <div
+            class="text-foreground flex flex-1 flex-col items-center rounded-sm bg-gray-300 p-3 dark:bg-gray-600 dark:text-orange-300"
+          >
+            <div
+              class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-500"
+            >
+              5
+            </div>
             <span class="text-sm">Alerts</span>
           </div>
 
-          <div class="flex flex-1 flex-col items-center rounded-sm bg-gray-600 p-3 text-teal-300">
-            <div class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-500">10</div>
+          <div
+            class="flex flex-1 flex-col items-center rounded-sm bg-gray-300 p-3 p-3 dark:bg-gray-600 dark:text-teal-300"
+          >
+            <div
+              class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-500"
+            >
+              10
+            </div>
             <span class="text-sm">Discharging</span>
           </div>
 
-          <div class="flex flex-1 flex-col items-center rounded-sm bg-gray-600 p-3 text-indigo-300">
-            <div class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-500">2</div>
-            <span class="text-sm">Resting</span>
+          <div
+            class="flex flex-1 flex-col items-center rounded-sm bg-gray-300 p-3 p-3 dark:bg-gray-600 dark:text-indigo-300"
+          >
+            <div
+              class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-500"
+            >
+              2
+            </div>
+            <span class="text-sm">Charging</span>
           </div>
         </div>
         <div class="mt-3">
@@ -400,7 +416,7 @@ const selectSystem = (id: number) => {
                 <div class="text-md items center flex justify-between">
                   <div class="">Round Trip Efficiency:</div>
                   <div
-                    class="inline-flex items-center gap-1 rounded-lg bg-green-900 px-3 py-1 text-green-300"
+                    class="inline-flex items-center gap-1 rounded-lg bg-green-300 px-3 py-1 text-green-700 dark:bg-green-900 dark:text-green-300"
                   >
                     <span class="w-3"><ArrowIcon /></span>
                     <span>78%</span>
@@ -410,7 +426,7 @@ const selectSystem = (id: number) => {
                 <div class="text-md items center mt-3 flex justify-between">
                   <div class="">Number of Cycles:</div>
                   <div
-                    class="inline-flex items-center gap-1 rounded-lg bg-gray-600 px-3 py-1 text-gray-300"
+                    class="inline-flex items-center gap-1 rounded-lg bg-clover px-3 py-1 text-white dark:bg-gray-600 dark:text-gray-300"
                   >
                     <span>278</span>
                   </div>

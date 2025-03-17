@@ -35,11 +35,11 @@ const card = computed(() => {
       bulletClass: 'bg-clover h-4',
     })
 
-  if (props.resting !== undefined)
-    card.stats.push({
-      label: formatValue(props.resting || 0, 0) + ' MW resting',
-      bulletClass: 'bg-blue-300 h-4',
-    })
+  // if (props.resting !== undefined)
+  //   card.stats.push({
+  //     label: formatValue(props.resting || 0, 0) + ' MW resting',
+  //     bulletClass: 'bg-blue-300 h-4',
+  //   })
 
   if (props.active !== undefined)
     card.stats.push({
@@ -57,5 +57,18 @@ const card = computed(() => {
 })
 </script>
 <template>
-  <ValueCard :card="card" :isLoading="isLoading" :size="size" />
+  <Card :isLoading="isLoading" :size="size">
+    <template #title>
+      <CardTitle>{{ card.title }}</CardTitle>
+    </template>
+    <template #value>
+      <CardValue>{{ card.value }}</CardValue>
+    </template>
+    <template #stats>
+      <CardStat v-for="stat in card.stats" :key="stat.label">
+        <template #bullet><CardBullet :color="stat.bulletClass" /></template>
+        <template #default>{{ stat.label }}</template>
+      </CardStat>
+    </template>
+  </Card>
 </template>

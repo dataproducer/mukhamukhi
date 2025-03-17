@@ -108,7 +108,10 @@ const { trends, isLoading: isTrendsLoading } = useSystemTrends(systemId)
 
     <FullTableTrend :data="list || []" :headers="headers" itemKey="customer_name">
       <template #parent_name="{ rowData }">
-        <MainCell :label="rowData.parent_name" :id="`path/${rowData.group_id}`" />
+        <MainCell
+          :label="rowData.parent_name"
+          :id="`path/${rowData.is_leaf ? 'leaf/' : ''}${rowData.group_id}`"
+        />
       </template>
 
       <template #totalEnergy="{ rowData }">

@@ -27,9 +27,6 @@ const routes = [
         path: '/overview/:system_id?',
         name: 'overview',
         component: OverviewLayout,
-        meta: {
-          colorMode: 'dark',
-        },
       },
       {
         path: '/analysis',

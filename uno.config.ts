@@ -55,7 +55,4 @@ export default defineConfig({
       foreground: 'hsl(var(--foreground))',
     },
   },
-  shortcuts: {
-    'green-overlay': 'bg-[rgb(10,70,53)] bg-opacity-[.35] backdrop-blur-sm',
-  },
 })

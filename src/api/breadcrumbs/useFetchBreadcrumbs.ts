@@ -31,7 +31,7 @@ type ApiBreadcrumb = {
   }
 }
 
-export type BreadcrumbLevel = 'customer' | 'system' | 'groups' | 'group' | 'string' | 'pbu'
+export type BreadcrumbLevel = '' | 'customer' | 'system' | 'groups' | 'group' | 'string' | 'pbu'
 type ApiResponse = ApiBreadcrumb[]
 
 const levels = ['customer', 'system', 'groups', 'group', 'string', 'pbu'] as const
@@ -119,6 +119,7 @@ export const useFetchBreadcrumbs = (
   const isLoading = computed(() => isBreadcrumbsLoading.value)
   const error = computed(() => breadcrumbsError.value)
   return {
+    level,
     breadcrumbs,
     isLoading,
     error,

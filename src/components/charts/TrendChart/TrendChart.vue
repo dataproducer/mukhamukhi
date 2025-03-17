@@ -133,7 +133,7 @@ const setCurrentTrend = (trend: TrendTypes) => {
 }
 </script>
 <template>
-  <div class="bordered flex flex-none flex-col p-4">
+  <div class="bordered none h-full flex flex-col p-4">
     <div class="flex gap-5">
       <Button
         v-for="metric in metrics"

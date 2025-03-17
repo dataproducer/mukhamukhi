@@ -47,9 +47,12 @@ const links = {
     </nav>
 
     <div class="flex shrink-0 items-center gap-7">
-      <!-- <button class="h-6 w-6 cursor-pointer border-none bg-transparent p-0" @click="toggleDarkMode">
-        <BellIcon class="h-6 w-6" />
-      </button> -->
+      <button
+        class="text-foreground border-foreground h-10 w-10 flex items-center justify-center border rounded-full"
+        @click="toggleDarkMode"
+      >
+        <SunMoon class="h-7 w-7" />
+      </button>
       <button
         class="h-10 min-w-10 flex cursor-pointer items-center justify-center rounded-full border-none bg-zinc p-2 text-2xl text-eos-forest font-bold"
       >

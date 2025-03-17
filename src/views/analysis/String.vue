@@ -8,7 +8,14 @@ import { useStringSummary, usePbuList, useStringTrends } from '@/api'
 import { FullTableTrend } from '@/features/full-table-trend'
 import { MainCell, SocCell, TempCell } from '@/features/full-data-table/'
 
-import { TempCard, PowerCard, GlobalEnergyCard, SocCard, EventsCard } from '@/features/cards'
+import {
+  TempCard,
+  PowerCard,
+  GlobalEnergyCard,
+  SocCard,
+  EventsCard,
+  VoltageCell,
+} from '@/features/cards'
 
 const route = useRoute()
 const stringId = computed(() => Number(route.params.stringId))
@@ -16,7 +23,7 @@ const stringId = computed(() => Number(route.params.stringId))
 const { view } = useSwitchView()
 
 const { data: summary, isLoading: isSummaryLoading } = useStringSummary(stringId)
-const { data: pbuList, isLoading: isListLoading } = usePbuList(stringId)
+const { data: pbuList } = usePbuList(stringId)
 
 const headers = [
   { key: 'pbu_name', label: 'PBU Name', sortByKey: 'pbu_name', colgroup: 'w-[15%]' },
@@ -78,6 +85,10 @@ const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
 
       <template #avg_temp="{ rowData }">
         <TempCell :value="rowData.avg_temp" />
+      </template>
+
+      <template #sum_voltage="{ rowData }">
+        <VoltageCell :value="rowData.sum_voltage" />
       </template>
 
       <template #trend>
