@@ -8,14 +8,7 @@ import { useStringSummary, usePbuList, useStringTrends } from '@/api'
 import { FullTableTrend } from '@/features/full-table-trend'
 import { MainCell, SocCell, TempCell, VoltageCell } from '@/features/full-data-table/'
 
-import {
-  TempCard,
-  PowerCard,
-  GlobalEnergyCard,
-  SocCard,
-  EventsCard,
-  VoltageCell,
-} from '@/features/cards'
+import { TempCard, PowerCard, GlobalEnergyCard, SocCard, EventsCard } from '@/features/cards'
 
 const route = useRoute()
 const stringId = computed(() => Number(route.params.stringId))

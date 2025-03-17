@@ -5,10 +5,6 @@ const { isDark } = useDarkMode()
 
 const labelColor = computed(() => (isDark.value ? '#FFFFFF' : '#000000'))
 
-import uno from '@/../uno.config'
-const colors = (uno as { theme?: { colors: Record<string, string> } }).theme?.colors
-const labelColor = colors?.foreground || '#000000'
-
 const props = defineProps<{
   series: { name: string; data: number[] }[]
   categories: string[]
