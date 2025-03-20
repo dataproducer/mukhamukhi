@@ -5,6 +5,7 @@ services:
       dockerfile: Dockerfile.development
     environment:
       - AUTH_HEADER_NAME=${AUTH_HEADER_NAME:-Authorization} # Default to "Authorization" if not specified
+      - LOG_LEVEL=debug
     expose:
       - "8080"
 

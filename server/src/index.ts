@@ -3,12 +3,14 @@ import path from 'path';
 import cookieParser from 'cookie-parser';
 import jwt from 'jsonwebtoken';
 import { healthCheck } from './healthCheck';
+import { logger } from './logger';
+import { config } from './config';
 
 const app = express();
-const PORT = process.env.PORT || 8080;
+const PORT = config.port;
 
-// Support environment variable for auth header name (default to 'authorization')
-const AUTH_HEADER_NAME = process.env.AUTH_HEADER_NAME || 'authorization';
+// Support environment variable for auth header name
+const AUTH_HEADER_NAME = config.authHeader;
 
 app.use(cookieParser());
 
@@ -19,7 +21,7 @@ app.get('/health', healthCheck(distPath));
 
 app.use((req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers[AUTH_HEADER_NAME.toLowerCase()];
-  console.log('Receiving request for this path:', req.path);
+  logger.http('Receiving request for this path', { path: req.path });
   // Clear existing auth cookie if no header present
   if (!authHeader) {
     res.clearCookie('auth_name');
@@ -45,10 +47,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
         });
       } else {
         res.clearCookie('auth_name');
-        console.error('Invalid token decoded:', decoded)
+        logger.error('Invalid token decoded', { decoded });
       }
     } catch (error) {
-      console.error('Error processing token:', error);
+      logger.error('Error processing token', { error });
       res.clearCookie('auth_name');
     }
   }
@@ -58,12 +60,20 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use(express.static(distPath));
 
 app.get('*', (req: Request, res: Response) => {
-  console.log('Serving index.html as default for unmatched routes');
+  logger.http('Serving index.html as default for unmatched routes');
   res.sendFile(path.join(distPath, 'index.html'));
 });
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-  console.log(`Using authentication header: ${AUTH_HEADER_NAME}`);
-  console.log('Serving static content from:', distPath);
+  // Temporarily adjust log level to ensure all startup messages are always displayed
+  const originalLevel = logger.level;
+  logger.level = 'info';
+
+  logger.info(`Logging level configured: ${config.logLevel}`);
+  logger.info(`Server running on port ${PORT}`);
+  logger.info(`Using authentication header: ${AUTH_HEADER_NAME}`);
+  logger.info(`Serving static content from: ${distPath}`);
+
+  // Restore original log level
+  logger.level = originalLevel;
 });
