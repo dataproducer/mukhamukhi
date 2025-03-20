@@ -53,6 +53,7 @@
     "@vue/eslint-config-typescript": "^14.1.4",
     "@vue/test-utils": "^2.4.6",
     "@vue/tsconfig": "^0.5.1",
+    "esbuild": "^0.25.1",
     "eslint": "^9.15.0",
     "eslint-plugin-playwright": "^2.0.0",
     "eslint-plugin-tailwindcss": "^3.17.5",

@@ -13,7 +13,7 @@ server {
 
     # API requests
     location /api/ {
-        proxy_pass http://ssh-tunnel:3000/;
+        proxy_pass http://host.docker.internal:${API_PORT}/;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         
