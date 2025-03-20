@@ -15,7 +15,7 @@ export function healthCheck(distPath: string) {
         timestamp: new Date().toISOString()
       });
     } catch (error) {
-      logger.error('Health check failed: Cannot access static files', { error });
+      logger.error(`Health check failed: Cannot access static files - ${error instanceof Error ? error.message : String(error)}`);
       res.status(503).json({
         status: 'unhealthy',
         error: 'Cannot access static files'
