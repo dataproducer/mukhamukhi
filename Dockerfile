@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 COPY . .
-RUN npm run build-only
+RUN npm run build
 
 # Stage 2: Build server
 FROM 148761654372.dkr.ecr.us-east-1.amazonaws.com/node:22.12.0-alpine AS server-build

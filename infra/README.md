@@ -1,28 +1,56 @@
 # Infrastructure Setup
 
-The `infra` directory contains all the necessary configuration files and setup instructions for running a local containerized version of the frontend application. This local environment is designed to emulate the cloud infrastructure characteristics, providing a consistent development and testing experience that closely mirrors the production environment. However, the contents of this directory are **not intended for deployment or execution in a cloud environment**.
+The `infra` directory contains configuration files for running a local containerized version of the frontend application.
 
 ## Local Testing Setup
 
-### Setup
+### Prerequisites
 1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-2. Copy the environment template in the infra directory:
-```bash
-cp infra/.env.sample infra/.env
-```
-3. Configure the new `infra/.env` file with your settings
+2. Set up API access through AWS Session Manager:
+   ```bash
+   # 1. Install AWS CLI
+   # https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
+   
+   # 2. Install Session Manager plugin
+   # https://s3.amazonaws.com/session-manager-downloads/plugin/latest/windows/SessionManagerPluginSetup.exe
+   
+   # 3. Configure your AWS profile
+   aws configure --profile dev-cerb-{your-username}
+   
+   # 4. Start port forwarding (keep this terminal open)
+   aws ssm start-session \
+     --target i-080d9cfb4db1fa409 \
+     --document-name AWS-StartPortForwardingSession \
+     --parameters "portNumber=3000,localPortNumber=3000" \
+     --profile dev-cerb-{your-username}
+   ```
 
 ### Running Locally
 From the project root directory:
+
 ```bash
-# Start the application
+# Regular usage
 docker compose -f infra/docker-compose.yml up -d
 
-# Stop the application
+# When code has changed
+docker compose -f infra/docker-compose.yml up -d --build
+
+# To stop the application
 docker compose -f infra/docker-compose.yml down
 ```
 
 Access the application at http://localhost
+
+### Optional Configuration
+You can customize behavior by creating an `.env` file:
+```bash
+cp infra/.env.example infra/.env
+```
+
+Available options:
+- `API_BEARER_TOKEN`: Default token for API requests when no Authorization header is provided
+- `AUTH_HEADER_NAME`: Custom authorization header name (default: "Authorization")
+- `API_PORT`: Port for API tunnel connection (default: 3000)
 
 ## Architecture Overview
 
@@ -65,12 +93,12 @@ graph LR
     Nginx -- "1.Request + JWT" --> Express["APP Conainer: Express Server + Vue Static File"]
     Express -- "2.Static files + auth_name cookie" --> Nginx
     
-    Nginx -- "3./api/* + JWT" --> SSH["SSH Tunnel to API"]
+    Nginx -- "3./api/* + JWT" --> Host["Host machine with AWS SSM tunnel"]
     
     style Client fill:#f9f,stroke:#333
     style Nginx fill:#9cf,stroke:#333
     style Express fill:#9f9,stroke:#333
-    style SSH fill:#ff9,stroke:#333
+    style Host fill:#ff9,stroke:#333
 ```
 
 #### Components and Authentication Flow
@@ -78,7 +106,7 @@ graph LR
 - **Nginx Reverse Proxy**: Acts as the entry point, routing requests based on path:
   - Routes `/api/*` requests to the SSH tunnel container that connects to the remote API
   - Routes all other requests to the Express server
-  - Injects authorization headers from environment variables
+  - Injects authorization headers from environment variables if is available in the environment variables
   - Using Nginx as a local entry point solves local CORS issues by placing both the application and API requests under the same domain.
 
 - **Express Server**: 
