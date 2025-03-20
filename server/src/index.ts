@@ -21,7 +21,7 @@ app.get('/health', healthCheck(distPath));
 
 app.use((req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers[AUTH_HEADER_NAME.toLowerCase()];
-  logger.http('Receiving request for this path', { path: req.path });
+  logger.http(`Receiving request for path "${req.path}"`);
   // Clear existing auth cookie if no header present
   if (!authHeader) {
     res.clearCookie('auth_name');
@@ -47,10 +47,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
         });
       } else {
         res.clearCookie('auth_name');
-        logger.error('Invalid token decoded', { decoded });
+        logger.error(`Invalid token decoded: ${JSON.stringify(decoded)}`);
       }
     } catch (error) {
-      logger.error('Error processing token', { error });
+      logger.error(`Error processing token: ${error instanceof Error ? error.message : String(error)}`);
       res.clearCookie('auth_name');
     }
   }
@@ -60,7 +60,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use(express.static(distPath));
 
 app.get('*', (req: Request, res: Response) => {
-  logger.http('Serving index.html as default for unmatched routes');
+  logger.http(`Serving index.html as default for unmatched route: "${req.path}"`);
   res.sendFile(path.join(distPath, 'index.html'));
 });
 
