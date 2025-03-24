@@ -9,7 +9,7 @@ phases:
   pre_build:
     on-failure: ABORT
     commands:      
-      - cd cicd/codebuild
+      - cd cicd/dev/codebuild
       - ls -l .
       - chmod +x ./install-terraform.sh 
       - chmod +x ./aws-profile-kube-config.sh
