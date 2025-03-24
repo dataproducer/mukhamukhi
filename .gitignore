@@ -34,3 +34,7 @@ playwright-report/
 dev/
 *.pem
 *.env
+
+!cicd/dev/
+.terraform/
+.terraform.lock.hcl
