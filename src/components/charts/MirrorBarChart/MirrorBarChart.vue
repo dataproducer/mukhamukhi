@@ -2,9 +2,9 @@
 import { computed } from 'vue'
 import { useDarkMode } from '@/composables/useDarkMode'
 const { isDark } = useDarkMode()
+import { formatValue } from '@/utils/number'
 
 const labelColor = computed(() => (isDark.value ? '#FFFFFF' : '#000000'))
-
 const props = defineProps<{
   series: { name: string; data: number[] }[]
   categories: string[]
@@ -50,6 +50,7 @@ const chartOptions = computed(() => ({
 
   tooltip: {
     shared: false,
+    theme: isDark.value ? 'dark' : 'light',
     x: {
       formatter: function (val: number) {
         return val
@@ -65,7 +66,7 @@ const chartOptions = computed(() => ({
     labels: {
       show: true,
       style: { colors: labelColor.value, fontSize: '12px' }, // Change axis labels color
-      formatter: (val: number) => `${Math.abs(Math.round(val))}%`,
+      formatter: (val: number) => `${formatValue(Math.abs(Math.round(val)))}`,
     },
     axisBorder: { show: true },
     categories: props.categories,

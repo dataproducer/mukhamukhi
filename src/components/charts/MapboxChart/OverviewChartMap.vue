@@ -12,6 +12,7 @@ const { isDark } = useDarkMode()
 const mapStyle = computed(() =>
   isDark.value ? 'mapbox://styles/mapbox/dark-v10' : 'mapbox://styles/mapbox/light-v10',
 )
+export type SystemStatusColor = 'green' | 'red' | 'yellow' | 'blue'
 
 const props = defineProps<{
   mapInfo: {
@@ -29,7 +30,7 @@ const props = defineProps<{
         capacity: number
         cycles: number
         total_energy: number
-        status: 'green' | 'red' | 'yellow' | 'blue'
+        status: SystemStatusColor
       }
     }[]
   }

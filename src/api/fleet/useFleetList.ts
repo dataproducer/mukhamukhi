@@ -13,6 +13,8 @@ export type FleetList = {
   status: 'online' | 'offline'
   system_name: string
   system_id: number
+  sys_latitude: number
+  sys_longitude: number
 }
 
 type ApiResponse = FleetList[]

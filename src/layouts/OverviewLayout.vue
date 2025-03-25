@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { DateRange, useDateRange } from '@/features/date-range'
 import { useRoute, useRouter } from 'vue-router'
 import { formatBucketDateTime } from '@/utils/date'
+import { type SystemStatusColor } from '@/components/charts/MapboxChart/OverviewChartMap.vue'
 // import { pluralize } from '@/utils/text'
 
 const route = useRoute()
@@ -23,22 +24,6 @@ import {
 import { GroupCard, NameplateEnergyCard, AverageDurationCard, SocCard } from '@/features/cards'
 
 import type OverviewChartMap from '@/components/charts/MapboxChart/OverviewChartMap.vue'
-
-const coords = [
-  [71.2018994423284, 23.9004163750384],
-  [-118.205175349363, 34.0486106696464],
-  [-89.2639088226518, 44.6730207221164],
-  [23.8460429478971, 40.3101673959685],
-  [-80.6620703455913, 33.9198770361827],
-  [-122.098559320896, 37.687242527971],
-  [-116.967131419224, 32.8111592115283],
-  [-78.8544475808233, 46.2840417987208],
-  [-115.558404721595, 33.1189311773308],
-  [-117.121737848442, 32.8843513874296],
-  [-78.7092262397954, 35.2420196749128],
-  [-74.9380113018927, 40.0054021014694],
-  [-95.9684875641538, 29.6031924837466],
-]
 
 const { data: fleetSummary, isLoading: isFleetSummaryLoading } = useFleetSummary()
 const { data: systemSummary, isLoading: isSystemSummaryLoading } = useSystemSummary(system_id)
@@ -103,15 +88,14 @@ const chargeTrend = computed(() => trends.value.discharge_duration || [])
 const dischargeTrend = computed(() => trends.value.energy_discharged || [])
 
 const systemsList = computed(() => {
-  const validStatuses = ['green', 'red', 'yellow', 'blue'] as const
   return (
-    fleetList.value?.map((system, ndx) => {
+    fleetList.value?.map((system) => {
       return {
         id: system.system_id,
         type: 'Feature',
         geometry: {
           type: 'Point',
-          coordinates: coords[ndx] as [number, number],
+          coordinates: [system.sys_longitude, system.sys_latitude] as [number, number],
         },
         properties: {
           id: system.system_id,
@@ -120,7 +104,7 @@ const systemsList = computed(() => {
           capacity: 3.5,
           cycles: 243,
           total_energy: 61.6,
-          status: validStatuses[ndx % 4],
+          status: (system.status === 'online' ? 'green' : 'red') as SystemStatusColor,
         },
       }
     }) || []
@@ -144,10 +128,10 @@ const searchResults = computed(() => {
     : []
 })
 
-const isMoreDetails = ref(false)
-const handleMoreDetails = () => {
-  isMoreDetails.value = !isMoreDetails.value
-}
+// const isMoreDetails = ref(false)
+// const handleMoreDetails = () => {
+//   isMoreDetails.value = !isMoreDetails.value
+// }
 
 const toggleChart = (which: 'charging' | 'discharging') => {
   if (which === 'discharging') {
@@ -231,7 +215,7 @@ const selectSystem = (id: number) => {
           autocomplete="off"
         />
         <div class="absolute left-4 top-[50%] translate-y-[-50%] transform">
-          <Icon name="search" class="text-foreground h-4" />
+          <Icon name="search" class="h-4 text-foreground" />
         </div>
 
         <ul
@@ -242,7 +226,7 @@ const selectSystem = (id: number) => {
             v-for="item in searchResults"
             :key="item.system_id"
             @click="selectSystem(item.system_id)"
-            class="text-foreground hover:text-background hover:bg-foreground cursor-pointer px-2 py-1"
+            class="cursor-pointer px-2 py-1 text-foreground hover:bg-foreground hover:text-background"
           >
             {{ item.system_name }}
           </li>
@@ -312,9 +296,17 @@ const selectSystem = (id: number) => {
       <div
         class="bordered blur-overlay z-1 col-span-2 h-[296px] max-h-[296px] flex flex-col overflow-hidden px-6 py-4 transition-all"
       >
-        <div class="text-foreground flex flex-none items-center justify-between">
+        <div class="flex flex-none items-center justify-between text-foreground">
           <h3 class="text-xl">Global Energy</h3>
-          <RouterLink to="/" class="text-xs">View Report</RouterLink>
+          <RouterLink
+            :to="
+              selectedSystem
+                ? `/analysis/customer/${selectedSystem?.customer_id}/system/${selectedSystem?.system_id}`
+                : '/analysis'
+            "
+            class="ml-auto text-xs"
+            >View Report</RouterLink
+          >
         </div>
         <div class="flex-grow overflow-auto">
           <div class="h-full">
@@ -345,8 +337,9 @@ const selectSystem = (id: number) => {
     <!-- right column-->
 
     <!-- system card-->
+    <!-- h-[514px]-->
     <div
-      class="bordered blur-overlay absolute right-[-392px] top-[68px] h-[514px] w-[392px] flex-grow px-6 py-6 transition-all"
+      class="bordered blur-overlay absolute right-[-392px] top-[68px] w-[392px] flex-grow px-6 py-6 transition-all"
       :class="!isFull && system_id && 'translate-x-[-432px]'"
     >
       <div class="flex flex-none items-center justify-start gap-2">
@@ -365,8 +358,8 @@ const selectSystem = (id: number) => {
 
       <div class="bg-gray-100 p-3 dark:bg-gray-700">
         <div class="flex gap-3">
-          <div
-            class="text-foreground flex flex-1 flex-col items-center rounded-sm bg-gray-300 p-3 dark:bg-gray-600 dark:text-orange-300"
+          <!-- <div
+            class="flex flex-1 flex-col items-center rounded-sm bg-gray-300 p-3 text-foreground dark:bg-gray-600 dark:text-orange-300"
           >
             <div
               class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-500"
@@ -374,7 +367,7 @@ const selectSystem = (id: number) => {
               5
             </div>
             <span class="text-sm">Alerts</span>
-          </div>
+          </div> -->
 
           <div
             class="flex flex-1 flex-col items-center rounded-sm bg-gray-300 p-3 p-3 dark:bg-gray-600 dark:text-teal-300"
@@ -398,7 +391,7 @@ const selectSystem = (id: number) => {
             <span class="text-sm">Charging</span>
           </div>
         </div>
-        <div class="mt-3">
+        <!-- <div class="mt-3">
           <button
             class="w-[120px] flex items-center justify-between text-xs"
             @click="handleMoreDetails"
@@ -434,9 +427,9 @@ const selectSystem = (id: number) => {
               </div>
             </transition>
           </div>
-        </div>
+        </div> -->
       </div>
-      <transition name="fade" mode="out-in">
+      <!-- <transition name="fade" mode="out-in">
         <div class="m-auto w-[200px]" v-if="!isMoreDetails">
           <RadialChart />
           <div class="flex items-center justify-center gap-2 text-xs">
@@ -454,7 +447,7 @@ const selectSystem = (id: number) => {
             </div>
           </div>
         </div>
-      </transition>
+      </transition> -->
     </div>
   </div>
 </template>
