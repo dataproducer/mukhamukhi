@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/vue-query'
 import { useDateRange } from '@/features/date-range/useDateRange'
-import { type Ref, watch } from 'vue'
+import { type Ref } from 'vue'
 import api from '../api'
 
 export type StringListItem = {
@@ -25,31 +25,19 @@ const fetchStringList = async (params: {
 export const useStringList = (groupId: Ref<number>) => {
   const dateRange = useDateRange()
 
-  const { data, isLoading, error, refetch } = useQuery<StringListItem[], unknown, StringListItem[]>(
-    {
-      queryKey: ['get_string_list', dateRange.dateRange, groupId],
-      queryFn: () =>
-        fetchStringList({
-          in_group_id: groupId.value,
-          in_start_date: dateRange.dateRange.value.startDate,
-          in_end_date: dateRange.dateRange.value.endDate,
-        }),
+  const { data, isLoading, error } = useQuery<StringListItem[], unknown, StringListItem[]>({
+    queryKey: ['get_string_list', dateRange.dateRange, groupId],
+    queryFn: () =>
+      fetchStringList({
+        in_group_id: groupId.value,
+        in_start_date: dateRange.dateRange.value.startDate,
+        in_end_date: dateRange.dateRange.value.endDate,
+      }),
 
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      refetchOnMount: false,
-      refetchOnWindowFocus: false,
-      enabled: false,
-    },
-  )
-  watch(
-    groupId,
-    (newCubeId) => {
-      if (newCubeId) {
-        refetch()
-      }
-    },
-    { immediate: true },
-  )
+    staleTime: 1000 * 60 * 5, // 5 minutes
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+  })
 
   return {
     data,

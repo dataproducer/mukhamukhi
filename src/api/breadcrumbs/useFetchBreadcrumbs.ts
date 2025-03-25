@@ -59,12 +59,13 @@ export const useFetchBreadcrumbs = (
     error: breadcrumbsError,
   } = useQuery<ApiBreadcrumb[], unknown, ApiBreadcrumb>({
     queryKey: ['get_breadcrumbs', level, id],
-    queryFn: () =>
-      fetchBreadcrumbs({
+    queryFn: () => {
+      return fetchBreadcrumbs({
         in_level: level.value,
         in_id: (level.value === 'pbu' ? Number(route.params.stringId) : id?.value) || 0,
         in_pos: Number(route.params.pbuId) || undefined,
-      }),
+      })
+    },
     select: (data) => {
       return data[0]
     },
@@ -78,7 +79,7 @@ export const useFetchBreadcrumbs = (
     const ret = [base]
 
     if (!breadcrumbsData.value) {
-      const stored = (lastBreadcrumbs.value || []).slice(0, levels.indexOf(level.value) + 2)
+      const stored = (lastBreadcrumbs.value || []).slice(0, levels.indexOf(level.value) + 1)
       return stored.length ? stored : ret
     }
 

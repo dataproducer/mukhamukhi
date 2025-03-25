@@ -54,8 +54,11 @@ const card = computed(() => cards.value[cardIndex.value])
         <!-- <div class="text-sm text-midnight">MWh</div> -->
       </div>
     </template>
-    <template #value
-      ><CardValue>{{ card.value }}</CardValue>
+    <template #value>
+      <CardValue>
+        {{ card.value }}
+        <template #unit> MWh </template>
+      </CardValue>
     </template>
     <template #toggle>
       <div class="mt-3">
