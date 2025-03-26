@@ -9,11 +9,11 @@ cd ../terraform
 # initialize terraform
 terraform init
 
-# # apply terraform
-terraform apply -auto-approve
+# # terraform plan
+terraform plan -auto-approve -var="image=724772061878.dkr.ecr.us-east-1.amazonaws.com/eos-client:$EOS_CLIENT_IMAGE_TAG"
 
-# destroy terraform
-# terraform destroy -auto-approve
+# # apply terraform
+# terraform apply -auto-approve -var="image=724772061878.dkr.ecr.us-east-1.amazonaws.com/eos-client:$EOS_CLIENT_IMAGE_TAG"
 
 # Restart the deployment to pull a new Docker image from ECR
-kubectl rollout restart deployment $K8S_DEPLOYMENT -n $K8S_NAMESPACE
+# kubectl rollout restart deployment $K8S_DEPLOYMENT -n $K8S_NAMESPACE

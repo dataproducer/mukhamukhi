@@ -1,0 +1,28 @@
+version: 0.2
+env:
+  shell: bash
+  secrets-manager:
+    AWS_ACCESS_KEY_ID_DEV: CodeBuild-CICD-Admin:/CodeBuild/AWS_ACCESS_KEY_DEV
+    AWS_SECRET_ACCESS_KEY_DEV: CodeBuild-CICD-Admin:/CodeBuild/AWS_SECRET_ACCESS_KEY_DEV    
+    AWS_ACCESS_KEY_ID_PROD: CodeBuild-CICD-Admin:/CodeBuild/AWS_ACCESS_KEY_PROD
+    AWS_SECRET_ACCESS_KEY_PROD: CodeBuild-CICD-Admin:/CodeBuild/AWS_SECRET_ACCESS_KEY_PROD 
+    
+phases:
+  pre_build:
+    on-failure: ABORT
+    commands:      
+      - cd cicd/prod/codebuild
+      - ls -l .
+      - chmod +x ./promote_image_uat_to_prod.sh
+      - chmod +x ./setup_kube_config.sh
+      - chmod +x ./install-terraform.sh      
+      - chmod +x ./terraform-apply.sh
+  build:
+    on-failure: ABORT
+    commands:
+      - ./promote_image_uat_to_prod.sh
+      - ./setup_kube_config.sh
+      - ./install-terraform.sh      
+      - ./terraform-apply.sh
+
+
