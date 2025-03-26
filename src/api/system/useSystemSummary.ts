@@ -32,6 +32,9 @@ export type SystemSummary = {
   count_warning_event: number
 
   global_run_time_hours: number
+
+  count_string_charging: number
+  count_string_discharging: number
 }
 
 type ApiResponse = SystemSummary[]

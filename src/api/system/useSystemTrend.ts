@@ -9,6 +9,7 @@ import type {
   // PowerTrendResponse,
   DurationTrendResponse,
   DischargeTrendResponse,
+  ChargeTrendResponse,
   TrendResponse,
   SelectTrend,
   TrendItem,
@@ -65,13 +66,21 @@ export const useSystemTrends = (systemId: Ref<number>) => {
     })),
   )
 
+  const chargeQuery = createQuery<ChargeTrendResponse>('get_system_charge_trend', (data) =>
+    data.map((item) => ({
+      date: item.bucket,
+      total: item.total_energy_charged,
+    })),
+  )
+
   const isLoading = computed(
     () =>
       socQuery.isLoading.value ||
       temperatureQuery.isLoading.value ||
       // componentsQuery.isLoading.value ||
       durationQuery.isLoading.value ||
-      dischargeQuery.isLoading.value,
+      dischargeQuery.isLoading.value ||
+      chargeQuery.isLoading.value,
   )
 
   const error = computed(
@@ -80,7 +89,8 @@ export const useSystemTrends = (systemId: Ref<number>) => {
       temperatureQuery.error.value ||
       // componentsQuery.error.value ||
       durationQuery.error.value ||
-      dischargeQuery.error.value,
+      dischargeQuery.error.value ||
+      chargeQuery.error.value,
   )
 
   return {
@@ -90,6 +100,7 @@ export const useSystemTrends = (systemId: Ref<number>) => {
       // components: computed(() => mapForChart('power', componentsQuery.data.value || [])),
       discharge_duration: computed(() => mapForChart('duration', durationQuery.data.value || [])),
       energy_discharged: computed(() => mapForChart('discharge', dischargeQuery.data.value || [])),
+      energy_charged: computed(() => mapForChart('charge', chargeQuery.data.value || [])),
     } as Trends,
     isLoading,
     error,

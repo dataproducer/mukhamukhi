@@ -30,6 +30,7 @@ export type VoltageTrendResponse = BaseTrendResponse & {
 export type RuntimeTrendResponse = BaseTrendResponse & { total_discharge_run_time: number }
 export type DurationTrendResponse = BaseTrendResponse & { avg_discharge_duration: number }
 export type DischargeTrendResponse = BaseTrendResponse & { total_energy_discharged: number }
+export type ChargeTrendResponse = BaseTrendResponse & { total_energy_charged: number }
 
 export type TrendResponse =
   | SocTrendResponse
@@ -37,6 +38,7 @@ export type TrendResponse =
   | RuntimeTrendResponse
   | DurationTrendResponse
   | DischargeTrendResponse
+  | ChargeTrendResponse
   | CurrentTrendResponse
   | VoltageTrendResponse
 
@@ -67,6 +69,7 @@ export type TrendTypes =
   | 'runtime'
   | 'discharge_duration'
   | 'energy_discharged'
+  | 'energy_charged'
   | 'components'
   | 'discharge_run_time'
   | 'voltage'

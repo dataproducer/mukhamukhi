@@ -97,6 +97,7 @@ const metricsLabels = {
   soc: 'SoC',
   discharge_duration: 'Discharge Duration (h)',
   energy_discharged: 'Energy Discharged (MWh)',
+  energy_charged: 'Energy Charged (MWh)',
   components: 'Components',
   runtime: 'Runtime (h)',
   discharge_run_time: 'Discharge Run Time (h)',

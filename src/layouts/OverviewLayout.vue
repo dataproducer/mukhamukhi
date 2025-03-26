@@ -73,19 +73,16 @@ const { trends: fleetTrends } = useFleetTrends()
 const { trends: systemTrends } = useSystemTrends(system_id)
 
 const trends = computed(() => ({
-  // discharge_duration: system_id.value
-  //   ? systemTrends.discharge_duration?.value?.series.find((data) => data.name === 'avg')?.data
-  //   : fleetTrends.discharge_duration?.value?.series.find((data) => data.name === 'total')?.data,
-  discharge_duration: system_id.value
-    ? systemTrends.energy_discharged?.value?.series.find((data) => data.name === 'total')?.data
-    : fleetTrends.energy_discharged?.value?.series.find((data) => data.name === 'total')?.data,
-  energy_discharged: system_id.value
+  energyCharged: system_id.value
+    ? systemTrends.energy_charged?.value?.series.find((data) => data.name === 'total')?.data
+    : fleetTrends.energy_charged?.value?.series.find((data) => data.name === 'total')?.data,
+  energyDischarged: system_id.value
     ? systemTrends.energy_discharged?.value?.series.find((data) => data.name === 'total')?.data
     : fleetTrends.energy_discharged?.value?.series.find((data) => data.name === 'total')?.data,
 }))
 
-const chargeTrend = computed(() => trends.value.discharge_duration || [])
-const dischargeTrend = computed(() => trends.value.energy_discharged || [])
+const chargeTrend = computed(() => trends.value.energyCharged || [])
+const dischargeTrend = computed(() => trends.value.energyDischarged || [])
 
 const systemsList = computed(() => {
   return (
@@ -149,13 +146,13 @@ const series = computed(() => {
     chartDischaging.value
       ? {
           name: 'Discharging',
-          data: chargeTrend.value.map((val) => val.y * -1),
+          data: dischargeTrend.value.map((val) => val.y * -1),
         }
       : { name: 'Discharging', data: [] },
     chartCharging.value
       ? {
           name: 'Charging',
-          data: dischargeTrend.value.map((val) => val.y),
+          data: chargeTrend.value.map((val) => val.y),
         }
       : { name: 'Charging', data: [] },
   ]
@@ -344,7 +341,7 @@ const selectSystem = (id: number) => {
     >
       <div class="flex flex-none items-center justify-start gap-2">
         <h3 class="text-xl">{{ selectedSystem?.system_name }}</h3>
-        <UiTooltip tooltip-text="SomeInfo">
+        <UiTooltip tooltip-text="Placeholder for system information">
           <div class="h-3 w-3 inline-flex items-center text-black">
             <InfoIcon class="fill-titanium" />
           </div>
@@ -375,7 +372,7 @@ const selectSystem = (id: number) => {
             <div
               class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-500"
             >
-              10
+              {{ systemSummary?.count_string_discharging }}
             </div>
             <span class="text-sm">Discharging</span>
           </div>
@@ -386,7 +383,7 @@ const selectSystem = (id: number) => {
             <div
               class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-500"
             >
-              2
+              {{ systemSummary?.count_string_charging }}
             </div>
             <span class="text-sm">Charging</span>
           </div>

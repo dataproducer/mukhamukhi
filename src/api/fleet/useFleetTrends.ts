@@ -9,6 +9,7 @@ import type {
   RuntimeTrendResponse,
   DurationTrendResponse,
   DischargeTrendResponse,
+  ChargeTrendResponse,
   TrendResponse,
   SelectTrend,
   TrendItem,
@@ -72,13 +73,21 @@ export const useFleetTrends = () => {
     })),
   )
 
+  const chargeQuery = createQuery<ChargeTrendResponse>('get_fleet_charge_trend', (data) =>
+    data.map((item) => ({
+      date: item.bucket,
+      total: item.total_energy_charged,
+    })),
+  )
+
   const isLoading = computed(
     () =>
       socQuery.isLoading.value ||
       temperatureQuery.isLoading.value ||
       runtimeQuery.isLoading.value ||
       durationQuery.isLoading.value ||
-      dischargeQuery.isLoading.value,
+      dischargeQuery.isLoading.value ||
+      chargeQuery.isLoading.value,
   )
 
   const error = computed(
@@ -87,7 +96,8 @@ export const useFleetTrends = () => {
       temperatureQuery.error.value ||
       runtimeQuery.error.value ||
       durationQuery.error.value ||
-      dischargeQuery.error.value,
+      dischargeQuery.error.value ||
+      chargeQuery.error.value,
   )
 
   return {
@@ -97,6 +107,7 @@ export const useFleetTrends = () => {
       discharge_run_time: computed(() => mapForChart('runtime', runtimeQuery.data.value || [])),
       discharge_duration: computed(() => mapForChart('duration', durationQuery.data.value || [])),
       energy_discharged: computed(() => mapForChart('discharge', dischargeQuery.data.value || [])),
+      energy_charged: computed(() => mapForChart('charge', chargeQuery.data.value || [])),
     } as Trends,
     isLoading,
     error,
