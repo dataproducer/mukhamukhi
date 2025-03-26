@@ -1,7 +1,3 @@
-# login into dev ECR and pull image using provided tag
-aws ecr get-login-password --region $AWS_REGION --profile eos_prod | docker login --username AWS --password-stdin 148761654372.dkr.ecr.us-east-1.amazonaws.com
-docker push 724772061878.dkr.ecr.us-east-1.amazonaws.com/eos-client:$EOS_CLIENT_IMAGE_TAG
-
 # add Kubernetes kube config context. Used by Terraform Kubernetes provider
 aws eks update-kubeconfig --region $AWS_REGION --name $AWS_EKS --profile eos_prod
 
