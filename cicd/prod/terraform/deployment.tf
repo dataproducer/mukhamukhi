@@ -5,10 +5,6 @@ resource "kubernetes_deployment" "bms" {
     labels = {
       app = "bms"
     }
-
-    annotations = {
-      "change-cause" = "Redeploy ${timestamp()}"
-    }
   }
 
   spec {
@@ -25,10 +21,6 @@ resource "kubernetes_deployment" "bms" {
         labels = {
           app = "bms"
         }
-
-        annotations = {
-          "change-cause" = "Redeploy ${timestamp()}"
-    }
       }
 
       spec {
