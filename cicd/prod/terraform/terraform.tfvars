@@ -1,5 +1,5 @@
 namespace = "app"
-replicas = 1
+replicas = 2
 image = "724772061878.dkr.ecr.us-east-1.amazonaws.com/eos-client:latest"
 cpu_request = "100m"
 memory_request = "128Mi"
