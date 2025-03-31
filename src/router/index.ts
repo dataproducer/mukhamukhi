@@ -2,17 +2,17 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import NotFoundView from '@/views/NotFoundView.vue'
 
-import MainLayout from '@/layouts/MainLayout.vue'
+import MainLayout from '@/views/MainLayout.vue'
 
 // Overview
-import OverviewLayout from '@/layouts/OverviewLayout.vue'
+import OverviewLayout from '@/views/overview/OverviewLayout.vue'
 
 // Intelligence
-import IntelligenceLayout from '@/layouts/IntelligenceLayout.vue'
+import IntelligenceLayout from '@/views/intelligence/IntelligenceLayout.vue'
 
 // Analysis
 // import AnalysisHome from '@/views/analysis/HomeView.vue'
-import AnalysisLayout from '@/layouts/AnalysisLayout.vue'
+import AnalysisLayout from '@/views/analysis/AnalysisLayout.vue'
 
 const routes = [
   {

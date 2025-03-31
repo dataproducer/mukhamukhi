@@ -88,7 +88,7 @@ export const usePbuTrends = (pbuPosition: Ref<number>, stringId: Ref<number>) =>
     trends: {
       soc: computed(() => mapForChart('SoC', socQuery.data.value || [])),
       temp: computed(() => mapForChart('temp', temperatureQuery.data.value || [])),
-      voltage: computed(() => mapForChart('power', powerQuery.data.value || [])),
+      power: computed(() => mapForChart('power', powerQuery.data.value || [])),
       current: computed(() => mapForChart('duration', durationQuery.data.value || [])),
     } as Trends,
     isLoading,

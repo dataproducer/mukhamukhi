@@ -57,9 +57,9 @@ export const useStringTrends = (stringId: Ref<number>) => {
     (data) =>
       data.map((item) => ({
         date: item.bucket,
-        avg: item.avg_voltage,
-        min: item.min_voltage,
-        max: item.max_voltage,
+        current: item.avg_current,
+        power: item.sum_power,
+        voltage: item.sum_voltage,
       })),
   )
   const durationQuery = createQuery<DurationTrendResponse>('get_string_duration_trend', (data) =>

@@ -29,7 +29,7 @@ const headers = [
 </script>
 <template>
   <FlexLayout class="flex-grow gap-9">
-    <div class="w-full flex gap-4 overflow-hidden">
+    <div class="min-h-[169px] w-full flex gap-4 overflow-hidden">
       <!-- <GroupCard
         child_group_name="Strings"
         :child_count="summary?.count_child"

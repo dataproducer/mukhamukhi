@@ -22,6 +22,9 @@ export type CurrentTrendResponse = BaseTrendResponse & {
   max_current: number
 }
 export type VoltageTrendResponse = BaseTrendResponse & {
+  avg_current: number
+  sum_power: number
+  sum_voltage: number
   avg_voltage: number
   min_voltage: number
   max_voltage: number
@@ -72,6 +75,6 @@ export type TrendTypes =
   | 'energy_charged'
   | 'components'
   | 'discharge_run_time'
-  | 'voltage'
+  | 'power'
   | 'current'
 export type Trends = { [K in TrendTypes]?: Ref<Trend> }
