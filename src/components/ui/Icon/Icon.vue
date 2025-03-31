@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent, ref, markRaw } from 'vue'
+import { ref, markRaw, defineAsyncComponent } from 'vue'
 import { pascalCase } from '@/utils/text'
 
 const { name } = defineProps<{ name: string }>()
