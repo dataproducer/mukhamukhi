@@ -1,0 +1,77 @@
+import { computed, type Ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
+import { useDateRange } from '@/features/date-range/useDateRange'
+import { createTrendFetcher } from '@/api/trends/utils'
+import type { TrendGroupData } from '@/api/trends/types'
+
+export const trendFetchers = {
+  temp: createTrendFetcher({
+    endpointSimple: 'get_string_temperature_trend',
+    endpointDetailed: 'get_string_detailed_temperature_trend',
+    idField: 'pbu_pos',
+    nameField: 'pbu_name',
+  }),
+  soc: createTrendFetcher({
+    endpointSimple: 'get_string_soc_trend',
+    endpointDetailed: 'get_string_detailed_soc_trend',
+    idField: 'pbu_pos',
+    nameField: 'pbu_name',
+  }),
+  voltage: createTrendFetcher({
+    endpointSimple: 'get_string_power_voltage_current_trend',
+    endpointDetailed: 'get_string_detailed_power_voltage_current_trend',
+    idField: 'pbu_pos',
+    nameField: 'pbu_name',
+  }),
+}
+
+type TrendKey = keyof typeof trendFetchers
+
+export const useStringDetailedTrends = (stringId: Ref<number>) => {
+  const route = useRoute()
+  const dateRange = useDateRange()
+  const currentTrend = computed<TrendKey>(() => {
+    const trend = route.query.trend as string
+    return (trend in trendFetchers ? trend : 'temp') as TrendKey
+  })
+  const timeBucket = computed(() => (dateRange.interval.value === 'Yesterday' ? 'hourly' : 'daily'))
+
+  const fetcher = computed(() => trendFetchers[currentTrend.value])
+  const params = computed(() => ({
+    in_string_id: stringId.value,
+    in_start_date: dateRange.dateRange.value.startDate,
+    in_end_date: dateRange.dateRange.value.endDate,
+    in_time_bucket: timeBucket.value,
+  }))
+
+  const simple = useQuery({
+    queryKey: ['string', stringId, currentTrend, 'simple', dateRange.dateRange],
+    queryFn: () => fetcher.value.simple(params.value),
+    enabled: true,
+    staleTime: 1000 * 60 * 5,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+  })
+
+  const detailed = useQuery({
+    queryKey: ['string', stringId, currentTrend, 'detailed', dateRange.dateRange],
+    queryFn: () => fetcher.value.detailed(params.value),
+    enabled: true,
+    staleTime: 1000 * 60 * 5,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+  })
+
+  const trends = computed<TrendGroupData[]>(() => {
+    if (!simple.data.value || !detailed.data.value) return []
+    return fetcher.value.map(simple.data.value, detailed.data.value)
+  })
+
+  return {
+    trends,
+    isLoading: computed(() => simple.isLoading.value || detailed.isLoading.value),
+    error: computed(() => simple.error.value || detailed.error.value),
+    currentTrend,
+  }
+}

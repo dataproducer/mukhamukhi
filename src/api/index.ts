@@ -2,7 +2,7 @@ import api from './api'
 import { useFleetList, type FleetList } from './fleet/useFleetList'
 import { useFleetSummary, type FleetSummary } from './fleet/useFleetSummary'
 import { useFleetTrends } from './fleet/useFleetTrends'
-import { useFleetDetailedTrends } from './fleet/useFleetDetailedTrends'
+
 import { useCustomerSummary, type CustomerSummary } from './customer/useCustomerSummary'
 import { useCustomerTrends } from './customer/useCustomerTrend'
 import { useSystemsList, type SystemsList } from './system/useSystemsList'
@@ -15,17 +15,19 @@ import { useGroupTrend } from './group/useGroupTrend'
 import { useStringList, type StringListItem } from './string/useStringList'
 import { useStringSummary, type StringSummary } from './string/useStringSummary'
 import { useStringTrends } from './string/useStringTrend'
+import { useStringDetailedTrends } from './string/useStringDetailedTrends'
 import { usePbuList, type PbuListItem } from './pbu/usePbuList'
 import { usePbuSummary, type PbuSummary } from './pbu/usePbuSummary'
 import { usePbuTrends } from './pbu/usePbuTrend'
 import { useFetchBreadcrumbs, type BreadcrumbLevel } from './breadcrumbs/useFetchBreadcrumbs'
+
+import { trendMetrics } from './trends/utils'
 
 export {
   api,
   useFleetList,
   useFleetSummary,
   useFleetTrends,
-  useFleetDetailedTrends,
   useCustomerSummary,
   useCustomerTrends,
   useSystemsList,
@@ -38,10 +40,12 @@ export {
   useStringList,
   useStringSummary,
   useStringTrends,
+  useStringDetailedTrends,
   usePbuList,
   usePbuSummary,
   usePbuTrends,
   useFetchBreadcrumbs,
+  trendMetrics,
 }
 export type {
   FleetList,

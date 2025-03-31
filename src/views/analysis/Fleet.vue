@@ -2,8 +2,9 @@
 import { computed } from 'vue'
 import DateRange from '@/features/date-range/DateRange.vue'
 import { formatValue } from '@/utils/number'
-
+// import { FleetTrend } from '@/features/charts'
 import { useFleetSummary, useFleetList, useFleetTrends } from '@/api'
+const { trends, isLoading: isTrendsLoading } = useFleetTrends()
 
 import {
   MainCell,
@@ -62,9 +63,6 @@ const headers = computed(() => {
   }
   return ret
 })
-
-const { trends, isLoading: isTrendsLoading } = useFleetTrends()
-// const { detailedTrends, isLoading: isDetailedTrendsLoading } = useFleetDetailedTrends()
 </script>
 <template>
   <NavBar>
@@ -139,6 +137,7 @@ const { trends, isLoading: isTrendsLoading } = useFleetTrends()
       </template>
 
       <template #trend>
+        <!-- <FleetTrend /> -->
         <TrendChart
           class="h-full"
           :data="trends"

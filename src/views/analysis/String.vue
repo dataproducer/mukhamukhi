@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useSwitchView } from '@/features/switch-view'
+import { useSwitchView, SwitchView } from '@/features/switch-view'
 
-import { useStringSummary, usePbuList, useStringTrends } from '@/api'
+import { useStringSummary, usePbuList } from '@/api'
 
-import { FullTableTrend } from '@/features/full-table-trend'
 import { MainCell, SocCell, TempCell, VoltageCell } from '@/features/full-data-table/'
 
+import { useDataTable } from '@/components/DataTable'
 import { TempCard, PowerCard, GlobalEnergyCard, SocCard, EventsCard } from '@/features/cards'
+
+import { StringTrend, GroupsAndMetrics } from '@/features/trends'
 
 const route = useRoute()
 const stringId = computed(() => Number(route.params.stringId))
@@ -24,8 +26,11 @@ const headers = [
   { key: 'sum_voltage', label: 'Voltage', sortByKey: 'sum_voltage', colgroup: 'w-[15%]' },
   { key: 'avg_soc', label: 'SoC', sortByKey: 'avg_soc', colgroup: 'w-[15%]' },
 ]
+const { setFilter, filteredRecords, resetFilter } = useDataTable(
+  computed(() => pbuList.value || []),
+)
 
-const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
+// const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
 </script>
 <template>
   <FlexLayout class="flex-grow gap-4">
@@ -67,7 +72,61 @@ const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
       />
     </div>
 
-    <FullTableTrend :data="pbuList || []" :headers="headers" itemKey="customer_name">
+    <div class="w-full flex flex-grow flex-col overflow-hidden">
+      <div class="h-10 flex flex-none items-center justify-between">
+        <slot name="filter" :setFilter="setFilter" :resetFilter="resetFilter">
+          <transition name="fade" mode="out-in">
+            <div v-if="view === 'table'">
+              <DataTableFilter @filter="setFilter" @reset="resetFilter" v-if="view === 'table'" />
+            </div>
+            <div v-else>
+              <GroupsAndMetrics />
+            </div>
+          </transition>
+
+          <SwitchView
+            :views="{ 'table-view': 'table', 'trend-view': 'trend', 'plot-view': 'multi-trend' }"
+          />
+        </slot>
+      </div>
+
+      <!-- <transition name="fade" mode="out-in"> -->
+      <div v-if="view === 'table'" class="mt-6 flex-grow overflow-hidden">
+        <div class="h-full overflow-auto">
+          <DataTable
+            :data="filteredRecords"
+            :headers="headers"
+            item-key="customer_name"
+            class="border-[.5px] border-border"
+          >
+            <template #pbu_name="{ rowData }">
+              <MainCell :label="rowData.pbu_name" :id="`pbu/${rowData.pbu_pos}`" />
+            </template>
+
+            <template #avg_soc="{ rowData }">
+              <SocCell :value="rowData.avg_soc" />
+            </template>
+
+            <template #avg_temp="{ rowData }">
+              <TempCell :value="rowData.avg_temp" />
+            </template>
+
+            <template #sum_voltage="{ rowData }">
+              <VoltageCell :value="rowData.sum_voltage" />
+            </template>
+          </DataTable>
+        </div>
+      </div>
+      <StringTrend v-else />
+      <!-- </transition> -->
+      <!-- <div class="mt-6 text-right" v-if="total > 10">
+        <slot name="pagination">
+          <DataTablePagination :page="1" :total="120" :per-page="10" />
+        </slot>
+      </div> -->
+    </div>
+
+    <!-- <FullTableTrend :data="pbuList || []" :headers="headers" itemKey="customer_name">
       <template #pbu_name="{ rowData }">
         <MainCell :label="rowData.pbu_name" :id="`pbu/${rowData.pbu_pos}`" />
       </template>
@@ -89,9 +148,10 @@ const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
           class="max-h-full flex-grow overflow-hidden"
           v-if="view === 'trend'"
           :data="trends"
+          :metrics="['soc', 'temp', 'power', 'duration', 'discharge']"
           :is-loading="isTrendsLoading"
         />
       </template>
-    </FullTableTrend>
+    </FullTableTrend> -->
   </FlexLayout>
 </template>

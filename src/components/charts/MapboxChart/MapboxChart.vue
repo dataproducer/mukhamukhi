@@ -146,7 +146,7 @@ onMounted(initializeMap)
       v-if="infoCardVisible"
       class="absolute bottom-0 right-0 rounded bg-black bg-opacity-50 p-4 text-white"
     >
-      <div class="xt-lg flex justify-between gap-4 font-bold capitalize">
+      <div class="xt-lg capitalize flex justify-between gap-4 font-bold">
         <span class="text-lg">{{ infoCardData.name }}</span>
         <button type="button" @click="infoCardVisible = false">x</button>
       </div>

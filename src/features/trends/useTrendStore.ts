@@ -1,0 +1,99 @@
+import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+export type Group = { label: string; id: number }
+export type Metric = 'avg' | 'min' | 'max' | 'total' | 'count'
+export type Trend =
+  | 'temp'
+  | 'soc'
+  | 'dischargeRuntime'
+  | 'dischargeDuration'
+  | 'energyDischarged'
+  | 'voltage'
+
+export const trendLabels: Record<Trend, string> = {
+  temp: 'Temperature (ºC)',
+  soc: 'SoC',
+  dischargeRuntime: 'Discharge Runtime (H)',
+  dischargeDuration: 'Discharge Duration (H)',
+  energyDischarged: 'Energy discharged (MWh)',
+  voltage: 'Voltage (V)',
+}
+
+export const trendUnits: Record<Trend, string> = {
+  temp: 'ºC',
+  soc: '%',
+  dischargeRuntime: 'H',
+  dischargeDuration: 'H',
+  energyDischarged: 'MWh',
+  voltage: 'V',
+}
+
+export const useTrendStore = defineStore('trend', () => {
+  const groups = ref<Group[]>([])
+  const selectedGroups = ref<number[]>([])
+
+  const metrics = ref<Metric[]>([])
+  const selectedMetrics = ref<Metric[]>([])
+
+  const trends = ref<Trend[]>([])
+
+  const route = useRoute()
+  const router = useRouter()
+
+  const selectedTrend = computed(() => (route.query.trend || 'temp') as Trend)
+
+  const setMetrics = (m: Metric[]) => {
+    metrics.value = m
+    selectedMetrics.value = m.map((m) => m)
+  }
+  const setTrends = (tr: Trend[]) => {
+    trends.value = tr
+  }
+
+  const setGroups = (g: Group[]) => {
+    groups.value = g
+    selectedGroups.value = g.map((g) => g.id)
+  }
+
+  const setCurrentTrend = (trend: Trend) => {
+    router.push({
+      query: {
+        ...route.query,
+        trend,
+      },
+    })
+  }
+
+  const initGroupsAndMetrics = (
+    initGroups: Group[],
+    initMetrics: Metric[],
+    initTrends: Trend[],
+  ) => {
+    groups.value = initGroups
+    selectedGroups.value = initGroups.map((g) => g.id)
+
+    metrics.value = initMetrics
+    selectedMetrics.value = [...initMetrics]
+
+    trends.value = [...initTrends]
+  }
+
+  return {
+    // state
+    groups,
+    selectedGroups,
+    metrics,
+    selectedMetrics,
+    trends,
+
+    // actions/computed
+    setMetrics,
+    setTrends,
+    setGroups,
+    selectedTrend,
+    setCurrentTrend,
+    initGroupsAndMetrics,
+  }
+})
