@@ -16,31 +16,11 @@ const cards = computed((): [Card, Card] => [
     title: 'Global Energy',
     value: props.discharging !== null ? formatValue(props.discharging!, 2) : '',
     unit: props.discharging !== null ? 'MWh' : '',
-    // stats: [
-    //   {
-    //     label: makeLabel(props.globalRuntime, ' global run-time hours', props.isLoading, (value) =>
-    //       formatValue(value as number, 2),
-    //     ),
-    //     bulletClass: 'bg-green-100 h-4',
-    //     icon: 'arrow',
-    //     iconClass: '-rotate-90',
-    //   },
-    // ],
   },
   {
     title: 'Global Energy',
     value: props.charging !== null ? formatValue(props.charging!, 2) : '',
     unit: 'MWh',
-    // stats: [
-    //   {
-    //     label: makeLabel(props.globalRuntime, ' global run-time hours', props.isLoading, (value) =>
-    //       formatValue(value as number, 2),
-    //     ),
-    //     bulletClass: 'bg-green-100 h-4',
-    //     icon: 'arrow',
-    //     iconClass: '-rotate-90',
-    //   },
-    // ],
   },
 ])
 const cardIndex = ref(0)
@@ -51,7 +31,6 @@ const card = computed(() => cards.value[cardIndex.value])
     <template #title>
       <div class="flex items-center gap-2">
         <div class="text-lg font-bold">Global Energy</div>
-        <!-- <div class="text-sm text-midnight">MWh</div> -->
       </div>
     </template>
     <template #value>
@@ -68,15 +47,15 @@ const card = computed(() => cards.value[cardIndex.value])
           >
             <button
               class="100 inline-flex items-center gap-2 px-2 px-4 py-1 text-sm text-midnight transition-all transition-duration-300"
-              :class="cardIndex === 0 ? 'bg-green-100' : 'bg-gray-100 '"
-              @click="cardIndex = 0"
+              :class="cardIndex === 1 ? 'bg-green-100' : 'bg-gray-100 '"
+              @click="cardIndex = 1"
             >
               Charging
             </button>
             <button
               class="inline-flex items-center gap-2 px-2 py-1 text-sm text-midnight transition-all transition-duration-300"
-              :class="cardIndex === 1 ? 'bg-green-100' : 'bg-gray-100 '"
-              @click="cardIndex = 1"
+              :class="cardIndex === 0 ? 'bg-green-100' : 'bg-gray-100 '"
+              @click="cardIndex = 0"
             >
               Discharging
             </button>
