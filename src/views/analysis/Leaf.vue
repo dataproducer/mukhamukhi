@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import DateRange from '@/features/date-range/DateRange.vue'
 
-import { useStringList, type StringListItem, usePbuList, type PbuListItem } from '@/api'
+import { useStringList, type StringListItem } from '@/api'
 
 import ButtonGrid from '@/features/button-grid/ButtonGrid.vue'
 
@@ -12,7 +12,7 @@ const groupId = computed(() => Number(route.params.leafId))
 const stringId = computed(() => Number(route.params.stringId))
 
 const { data: stringList } = useStringList(groupId)
-const { data: pbuList } = usePbuList(stringId)
+// const { data: pbuList } = usePbuList(stringId) // asumes PBU list will be always 28 units
 
 const strings = computed(
   () =>
@@ -21,12 +21,14 @@ const strings = computed(
       id: item.string_id,
     })) || Array.from({ length: 6 }, (_, i) => ({ label: `${i + 1}`, id: i + 1 })),
 )
-const pbus = computed(
-  () =>
-    pbuList?.value?.map((item: PbuListItem, index) => ({
-      label: (index + 1).toString(),
-      id: index + 1,
-    })) || Array.from({ length: 28 }, (_, i) => ({ label: `${i + 1}`, id: i + 1 })),
+const pbus = computed(() =>
+  // stringId.value
+  //   ? pbuList?.value?.map((item: PbuListItem, index) => ({
+  //       label: (index + 1).toString(),
+  //       id: index + 1,
+  //     }))
+  //   :
+  Array.from({ length: 28 }, (_, i) => ({ label: `${i + 1}`, id: i + 1 })),
 )
 </script>
 <template>

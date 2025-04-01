@@ -29,11 +29,13 @@ export const usePbuList = (stringId: Ref<number>) => {
   const { data, isLoading, error } = useQuery<PbuListItem[], unknown, PbuListItem[]>({
     queryKey: ['get_pbu_list', dateRange.dateRange, stringId],
     queryFn: () =>
-      fetchPbuList({
-        in_string_id: stringId.value,
-        in_start_date: dateRange.dateRange.value.startDate,
-        in_end_date: dateRange.dateRange.value.endDate,
-      }),
+      stringId.value
+        ? fetchPbuList({
+            in_string_id: stringId.value,
+            in_start_date: dateRange.dateRange.value.startDate,
+            in_end_date: dateRange.dateRange.value.endDate,
+          })
+        : [],
 
     staleTime: 1000 * 60 * 5, // 5 minutes
     refetchOnMount: false,
