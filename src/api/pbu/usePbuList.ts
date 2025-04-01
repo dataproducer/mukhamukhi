@@ -26,7 +26,7 @@ const fetchPbuList = async (params: {
 export const usePbuList = (stringId: Ref<number>) => {
   const dateRange = useDateRange()
 
-  const { data, isLoading, error, refetch } = useQuery<PbuListItem[], unknown, PbuListItem[]>({
+  const { data, isLoading, error } = useQuery<PbuListItem[], unknown, PbuListItem[]>({
     queryKey: ['get_pbu_list', dateRange.dateRange, stringId],
     queryFn: () =>
       fetchPbuList({
@@ -38,18 +38,8 @@ export const usePbuList = (stringId: Ref<number>) => {
     staleTime: 1000 * 60 * 5, // 5 minutes
     refetchOnMount: false,
     refetchOnWindowFocus: false,
-    enabled: false,
+    // enabled: false,
   })
-
-  watch(
-    stringId,
-    (newStringId) => {
-      if (newStringId) {
-        refetch()
-      }
-    },
-    { immediate: true },
-  )
 
   return {
     data,
