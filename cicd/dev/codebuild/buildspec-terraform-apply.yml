@@ -19,6 +19,8 @@ phases:
     commands:      
       - ./install-terraform.sh
       - ./aws-profile-kube-config.sh
-      - ./terraform-apply.sh    
+      - SHORT_COMMIT_ID=${CODEBUILD_RESOLVED_SOURCE_VERSION:0:7}
+      - echo "Short Commit ID is $SHORT_COMMIT_ID"
+      - ./terraform-apply.sh $SHORT_COMMIT_ID   
 
 
