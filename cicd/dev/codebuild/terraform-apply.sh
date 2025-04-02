@@ -18,7 +18,7 @@ cd ../terraform
 terraform init
 
 # # apply terraform
-terraform plan -var="image=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$REPO:$SHORT_COMMIT_ID"
-# terraform apply -auto-approve -var="image=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$REPO:$SHORT_COMMIT_ID"
+# terraform plan -var="image=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$REPO:$SHORT_COMMIT_ID"
+terraform apply -auto-approve -var="image=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$REPO:$SHORT_COMMIT_ID"
  
 
