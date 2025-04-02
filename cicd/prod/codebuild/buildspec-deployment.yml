@@ -20,9 +20,11 @@ phases:
   build:
     on-failure: ABORT
     commands:
-      - ./promote_image_uat_to_prod.sh
+      - SHORT_COMMIT_ID=${CODEBUILD_RESOLVED_SOURCE_VERSION:0:7}
+      - echo "Short Commit ID is $SHORT_COMMIT_ID"
+      - ./promote_image_uat_to_prod.sh $SHORT_COMMIT_ID
       - ./setup_kube_config.sh
-      - ./install-terraform.sh      
-      - ./terraform-apply.sh
+      - ./install-terraform.sh   
+      - ./terraform-apply.sh $SHORT_COMMIT_ID
 
 

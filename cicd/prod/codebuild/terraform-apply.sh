@@ -1,5 +1,13 @@
 #!/bin/bash
 
+if [ -z "$1" ]; then
+  echo "Error: No commit ID provided."
+  exit -1
+fi
+
+SHORT_COMMIT_ID=$1
+echo "Using commit ID: $SHORT_COMMIT_ID"
+
 # fail on any error
 set -eu
 
@@ -9,12 +17,7 @@ cd ../terraform
 # initialize terraform
 terraform init
 
-# # terraform plan
-# terraform plan -var="image=724772061878.dkr.ecr.us-east-1.amazonaws.com/$REPO:$IMAGE_TAG"
-
 # # apply terraform
-terraform apply -auto-approve -var="image=724772061878.dkr.ecr.us-east-1.amazonaws.com/$REPO:$IMAGE_TAG"
-
-# Restart the deployment to pull a new Docker image from ECR
-kubectl rollout restart deployment $K8S_DEPLOYMENT -n $K8S_NAMESPACE
+# terraform apply -auto-approve -var="image=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$REPO:$SHORT_COMMIT_ID"
+terraform plan -var="image=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$REPO:$SHORT_COMMIT_ID"
 
