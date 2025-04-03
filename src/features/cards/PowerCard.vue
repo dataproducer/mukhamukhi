@@ -19,19 +19,19 @@ const card = computed(() => {
   const card: Card = {
     title: 'Power',
     value: formatValue(props?.power || 0, 0),
-    unit: 'MW',
+    unit: 'kW',
   }
   card.stats = card.stats || []
 
   if (props.charging !== undefined)
     card.stats.push({
-      label: formatValue(props.charging || 0, 0) + ' MW charging',
+      label: formatValue(props.charging || 0, 0) + ' kW charging',
       bulletClass: 'bg-pear h-4',
     })
 
   if (props.discharging !== undefined)
     card.stats.push({
-      label: formatValue(props.discharging || 0, 0) + ' MW discharging',
+      label: formatValue(props.discharging || 0, 0) + ' kW discharging',
       bulletClass: 'bg-clover h-4',
     })
 
@@ -66,7 +66,7 @@ const card = computed(() => {
     <template #value>
       <CardValue>
         {{ card.value }}
-        <template #unit> MW </template>
+        <template #unit> kW </template>
       </CardValue>
     </template>
     <template #stats>

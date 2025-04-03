@@ -272,10 +272,9 @@ const selectSystem = (id: number) => {
       <SocCard
         title="SoH"
         unit="%"
-        :average="summary?.avg_soc"
-        :min="summary?.min_soc"
-        :max="summary?.max_soc"
-        color="text-pear"
+        :average="100"
+        :min="100"
+        :max="100"
         :isLoading="isSummaryLoading"
       />
 

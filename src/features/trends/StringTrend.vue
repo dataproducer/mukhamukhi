@@ -31,14 +31,27 @@ trendStore.setTrends(chartTrends)
 trendStore.setMetrics(metrics.value)
 trendStore.setGroups(groups.value)
 
+trendStore.setCurrentTrend('temp')
+trendStore.selectedGroups = [0]
 watch(
   [groups, metrics],
   () => {
     trendStore.setGroups(groups.value)
     trendStore.setMetrics(metrics.value)
+    trendStore.selectedGroups = [0]
   },
   { deep: true },
 )
+
+const colors = [greenery, forest, pear]
+
+const dateFormatter = (val: number) => {
+  const date = new Date(val)
+  const mm = (date.getUTCMonth() + 1).toString().padStart(2, '0')
+  const dd = date.getUTCDate().toString().padStart(2, '0')
+  const yy = date.getUTCFullYear().toString().slice(-2)
+  return `${mm}/${dd}/${yy}`
+}
 
 // chart options
 const extraData = ref<Record<number, string>>({})
@@ -65,9 +78,7 @@ const chartOptions = computed(() => ({
     // range: 25000, // Display last 25 seconds
     // tickAmount: 5, // Show 5 ticks, corresponding to every 5 seconds
     labels: {
-      datetimeFormatter: {
-        second: 'MM/dd', // Display hours, minutes, and seconds for second-level granularity
-      },
+      formatter: dateFormatter,
     },
   },
   yaxis: {
@@ -79,9 +90,7 @@ const chartOptions = computed(() => ({
   stroke: {
     curve: 'smooth',
   },
-  colors: [greenery, forest, pear].filter((_, idx) =>
-    trendStore.selectedMetrics.includes(metrics.value[idx]),
-  ),
+  colors: colors.filter((_, idx) => trendStore.selectedMetrics.includes(metrics.value[idx])),
   tooltip: {
     shared: true, // Show all values at a given time
     custom: function ({
@@ -108,7 +117,7 @@ const chartOptions = computed(() => ({
 
       return `
         <div style="padding: 8px; border-radius: 4px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);">
-          <div style="font-weight: bold; margin-bottom: 8px;">${new Date(timestamp).toDateString()}</div>
+          <div style="font-weight: bold; margin-bottom: 8px;">${dateFormatter(timestamp)}</div>
           ${seriesTooltip}
           <!-- <div style="margin-top: 8px; font-style: italic;">Extra Data: ${associatedData}</div> -->
         </div>
@@ -155,34 +164,35 @@ const selectedApexSeries = computed(() => {
     )
   })
 })
-// watch(
-//   [() => trendStore.selectedGroups, () => trendStore.selectedMetrics],
-//   () => {
-//     for (const series of apexSeries.value) {
-//       const isVisible =
-//         trendStore.selectedMetrics.includes(series.metric) &&
-//         trendStore.selectedGroups.includes(series.group_id)
-//       const name = `${series.group}_${series.metric}`
-//       console.log(apexChart.value, apexChart.value?.chart, name, isVisible)
-//       apexChart.value?.chart?.[isVisible ? 'showSeries' : 'hideSeries'](name)
-//     }
-//   },
-//   { deep: true },
-// )
 </script>
 <template>
   <!-- {{ apexSeries }} -->
-
   <div id="chart" class="h-full pt-5" v-if="view === 'trend'">
     <div class="skeleton h-full" v-if="isLoading" />
-    <apexchart
-      type="line"
-      :options="chartOptions"
-      :series="selectedApexSeries || []"
-      height="100%"
-      ref="apexChart"
-      v-else
-    />
+    <div v-else class="h-full flex flex-col">
+      <div class="flex-grow">
+        <apexchart
+          type="line"
+          :options="chartOptions"
+          :series="selectedApexSeries || []"
+          height="100%"
+          ref="apexChart"
+        />
+      </div>
+      <div class="h-5 flex gap-5">
+        <div
+          v-for="(metric, ndx) in trendStore.metrics"
+          :key="metric"
+          class="flex items-center gap-2"
+        >
+          <div
+            class="aspect-square h-5 rounded-full"
+            :style="{ backgroundColor: colors[ndx] }"
+          ></div>
+          <div class="text-nowrap text-xs">{{ metric.replace('_', ' ') }}</div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <MultiTrendChart

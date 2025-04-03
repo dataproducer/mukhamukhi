@@ -84,9 +84,7 @@ const { setFilter, filteredRecords, resetFilter } = useDataTable(
             </div>
           </transition>
 
-          <SwitchView
-            :views="{ 'table-view': 'table', 'trend-view': 'trend', 'plot-view': 'multi-trend' }"
-          />
+          <SwitchView :views="{ 'table-view': 'table', 'trend-view': 'trend' }" />
         </slot>
       </div>
 
@@ -118,40 +116,6 @@ const { setFilter, filteredRecords, resetFilter } = useDataTable(
         </div>
       </div>
       <StringTrend v-else />
-      <!-- </transition> -->
-      <!-- <div class="mt-6 text-right" v-if="total > 10">
-        <slot name="pagination">
-          <DataTablePagination :page="1" :total="120" :per-page="10" />
-        </slot>
-      </div> -->
     </div>
-
-    <!-- <FullTableTrend :data="pbuList || []" :headers="headers" itemKey="customer_name">
-      <template #pbu_name="{ rowData }">
-        <MainCell :label="rowData.pbu_name" :id="`pbu/${rowData.pbu_pos}`" />
-      </template>
-
-      <template #avg_soc="{ rowData }">
-        <SocCell :value="rowData.avg_soc" />
-      </template>
-
-      <template #avg_temp="{ rowData }">
-        <TempCell :value="rowData.avg_temp" />
-      </template>
-
-      <template #sum_voltage="{ rowData }">
-        <VoltageCell :value="rowData.sum_voltage" />
-      </template>
-
-      <template #trend>
-        <TrendChart
-          class="max-h-full flex-grow overflow-hidden"
-          v-if="view === 'trend'"
-          :data="trends"
-          :metrics="['soc', 'temp', 'power', 'duration', 'discharge']"
-          :is-loading="isTrendsLoading"
-        />
-      </template>
-    </FullTableTrend> -->
   </FlexLayout>
 </template>

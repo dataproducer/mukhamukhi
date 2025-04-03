@@ -37,7 +37,7 @@ const toggle = () => {
 <template>
   <button @click="toggle" class="flex items-center gap-2 border-none bg-transparent">
     <div class="h-5 w-5 rounded-md" :class="isChecked ? 'text-white bg-primary' : 'bg-gray-200'">
-      <CheckIcon v-if="isChecked" />
+      <CheckIcon v-if="isChecked" class="pointer-events-none" />
     </div>
     <div>
       <slot />
