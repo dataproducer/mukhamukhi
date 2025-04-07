@@ -38,16 +38,17 @@ export const mapForChart = (name: string, data: TrendItem[]) => {
   const sortedData = [...data].sort(
     (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
   )
-
   const parsed = {
     ...sortedData.reduce(
       (acc, item) => {
         const date = item.date
-        if (item.avg) acc.avg.push({ x: date, y: item.avg })
-        if (item.min) acc.min.push({ x: date, y: item.min })
-        if (item.max) acc.max.push({ x: date, y: item.max })
-        if (item.count) acc.count.push({ x: date, y: item.count })
-        if (item.total) acc.total.push({ x: date, y: item.total })
+        if (item.avg !== undefined && item.avg !== null) acc.avg.push({ x: date, y: item.avg })
+        if (item.min !== undefined && item.min !== null) acc.min.push({ x: date, y: item.min })
+        if (item.max !== undefined && item.max !== null) acc.max.push({ x: date, y: item.max })
+        if (item.count !== undefined && item.count !== null)
+          acc.count.push({ x: date, y: item.count })
+        if (item.total !== undefined && item.total !== null)
+          acc.total.push({ x: date, y: item.total })
         return acc
       },
       {
@@ -59,6 +60,7 @@ export const mapForChart = (name: string, data: TrendItem[]) => {
       },
     ),
   }
+
   return {
     name,
     series: [

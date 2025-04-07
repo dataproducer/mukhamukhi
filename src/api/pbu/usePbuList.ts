@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/vue-query'
 import { useDateRange } from '@/features/date-range/useDateRange'
-import { type Ref, watch } from 'vue'
+import { type Ref } from 'vue'
 import api from '../api'
 
 export type PbuListItem = {
