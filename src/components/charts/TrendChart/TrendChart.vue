@@ -93,7 +93,7 @@ const chartOptions = ref({
 
 const metricsLabels = {
   temp: 'Temperature (°C)',
-  power: 'Power (MW)',
+  power: 'Power (kW)',
   soc: 'SoC',
   discharge_duration: 'Discharge Duration (h)',
   energy_discharged: 'Energy Discharged (MWh)',
