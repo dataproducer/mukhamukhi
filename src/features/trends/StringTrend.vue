@@ -4,6 +4,7 @@ import { trendMetrics, useStringDetailedTrends } from '@/api'
 import { greenery, forest, pear } from '@/config/colors'
 import type ApexCharts from 'apexcharts'
 import { useRoute } from 'vue-router'
+import { useDateRange } from '@/features/date-range/useDateRange'
 
 import type { TrendGroupData } from '@/api/trends/types'
 import { useSwitchView } from '@/features/switch-view'
@@ -36,8 +37,12 @@ trendStore.selectedGroups = [0]
 watch(
   [groups, metrics],
   () => {
+    const filteredMetrics = metrics.value.filter(
+      (metric) => metric !== 'sum_power' && metric !== 'avg_current',
+    )
+
     trendStore.setGroups(groups.value)
-    trendStore.setMetrics(metrics.value)
+    trendStore.setMetrics(filteredMetrics)
     trendStore.selectedGroups = [0]
   },
   { deep: true },
@@ -45,12 +50,19 @@ watch(
 
 const colors = [greenery, forest, pear]
 
+const dateRange = useDateRange()
 const dateFormatter = (val: number) => {
   const date = new Date(val)
-  const mm = (date.getUTCMonth() + 1).toString().padStart(2, '0')
-  const dd = date.getUTCDate().toString().padStart(2, '0')
-  const yy = date.getUTCFullYear().toString().slice(-2)
-  return `${mm}/${dd}/${yy}`
+  if (dateRange.intervalValue.value === 1) {
+    const hh = date.getUTCHours().toString().padStart(2, '0')
+    const mm = '00' //date.getUTCMinutes().toString().padStart(2, '0')
+    return `${hh}:${mm}`
+  } else {
+    const mm = (date.getUTCMonth() + 1).toString().padStart(2, '0')
+    const dd = date.getUTCDate().toString().padStart(2, '0')
+    const yy = date.getUTCFullYear().toString().slice(-2)
+    return `${mm}/${dd}/${yy}`
+  }
 }
 
 // chart options

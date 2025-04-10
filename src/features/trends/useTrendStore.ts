@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 export type Group = { label: string; id: number }
-export type Metric = 'avg' | 'min' | 'max' | 'total' | 'count'
+export type Metric = 'avg' | 'min' | 'max' | 'total' | 'count' | 'sum_power' | 'avg_current'
 export type Trend =
   | 'temp'
   | 'soc'

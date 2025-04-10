@@ -52,7 +52,7 @@ export const usePbuTrends = (pbuPosition: Ref<number>, stringId: Ref<number>) =>
         max: item.max_temp,
       })),
   )
-  const powerQuery = createQuery<VoltageTrendResponse>('get_pbu_voltage_trend', (data) =>
+  const voltageQuery = createQuery<VoltageTrendResponse>('get_pbu_voltage_trend', (data) =>
     data.map((item) => ({
       date: item.bucket,
       avg: item.avg_voltage,
@@ -72,7 +72,7 @@ export const usePbuTrends = (pbuPosition: Ref<number>, stringId: Ref<number>) =>
     () =>
       socQuery.isLoading.value ||
       temperatureQuery.isLoading.value ||
-      powerQuery.isLoading.value ||
+      voltageQuery.isLoading.value ||
       durationQuery.isLoading.value,
   )
 
@@ -80,7 +80,7 @@ export const usePbuTrends = (pbuPosition: Ref<number>, stringId: Ref<number>) =>
     () =>
       socQuery.error.value ||
       temperatureQuery.error.value ||
-      powerQuery.error.value ||
+      voltageQuery.error.value ||
       durationQuery.error.value,
   )
 
@@ -88,7 +88,7 @@ export const usePbuTrends = (pbuPosition: Ref<number>, stringId: Ref<number>) =>
     trends: {
       soc: computed(() => mapForChart('SoC', socQuery.data.value || [])),
       temp: computed(() => mapForChart('temp', temperatureQuery.data.value || [])),
-      power: computed(() => mapForChart('power', powerQuery.data.value || [])),
+      voltage: computed(() => mapForChart('voltage', voltageQuery.data.value || [])),
       current: computed(() => mapForChart('duration', durationQuery.data.value || [])),
     } as Trends,
     isLoading,

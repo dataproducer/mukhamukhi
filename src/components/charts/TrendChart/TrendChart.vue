@@ -23,6 +23,7 @@ const props = withDefaults(
       'discharge_duration',
       'energy_discharged',
       'power',
+      'voltage',
       'current',
     ],
   },

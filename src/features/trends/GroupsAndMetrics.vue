@@ -11,17 +11,10 @@ const colors = {
   total: 'bg-pear',
   count: 'bg-pear',
   voltage: 'bg-pear',
+  sum_power: 'bg-pear',
+  avg_current: 'bg-pear',
 }
 
-// const {
-//   groups: allGroups,
-//   metrics: allMetrics,
-//   trends,
-//   selectedGroups,
-//   selectedMetrics,
-//   selectedTrend,
-//   setCurrentTrend,
-// } = useTrendStore()
 const trendStore = useTrendStore()
 
 const allGroupsSelected = computed(

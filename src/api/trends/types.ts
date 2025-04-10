@@ -4,6 +4,8 @@ export type TrendMetricFields = {
   max?: number
   total?: number
   count?: number
+  sum_power?: number
+  avg_current?: number
 }
 
 export type BaseTrendResponse = { bucket: string }
