@@ -30,10 +30,10 @@ terraform {
 
 provider "aws" {
   region = "us-east-1"
-  profile = "cicd-admin"
+  profile = "eos_dev"
 }
 
 provider "kubernetes" {
   config_path = "~/.kube/config"
-  config_context = "arn:aws:eks:us-east-1:148761654372:cluster/eks-eos-dev-001"
+  config_context = "arn:aws:eks:us-east-1:148761654372:cluster/${var.eks_cluster}"
 }
