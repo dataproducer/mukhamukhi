@@ -67,14 +67,14 @@ const headers = [
         class="w-[20%] flex-1"
       />
 
-      <SocCard
+      <!-- <SocCard
         :title="`SoH`"
         :average="summary?.avg_soh"
         :min="summary?.min_soh"
         :max="summary?.max_soh"
         :isLoading="isSummaryLoading"
         class="w-[20%] flex-1"
-      />
+      /> -->
     </div>
 
     <FullTableTrend :data="list || []" :headers="headers" itemKey="customer_name">

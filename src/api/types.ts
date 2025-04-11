@@ -76,5 +76,6 @@ export type TrendTypes =
   | 'components'
   | 'discharge_run_time'
   | 'power'
+  | 'voltage'
   | 'current'
 export type Trends = { [K in TrendTypes]?: Ref<Trend> }

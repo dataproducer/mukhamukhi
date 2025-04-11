@@ -48,7 +48,7 @@ const headers = computed(() => [
   },
   { key: 'avg_temp', label: 'Temp', sortByKey: 'avg_temp' },
   { key: 'avg_soc', label: 'SoC', sortByKey: 'avg_soc' },
-  { key: 'avg_soh', label: 'SoH', sortByKey: 'avg_soh' },
+  // { key: 'avg_soh', label: 'SoH', sortByKey: 'avg_soh' },
   { key: 'status', label: 'Status', sortByKey: 'status' },
 ])
 </script>
@@ -95,14 +95,14 @@ const headers = computed(() => [
         class="w-[20%] flex-1"
       />
 
-      <SocCard
+      <!-- <SocCard
         :title="`SoH`"
         :average="summary?.avg_soh"
         :min="summary?.min_soh"
         :max="summary?.max_soh"
         :isLoading="isSummaryLoading"
         class="w-[20%] flex-1"
-      />
+      /> -->
     </div>
 
     <FullTableTrend :data="list || []" :headers="headers" itemKey="customer_name">

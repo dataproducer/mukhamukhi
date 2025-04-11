@@ -10,23 +10,23 @@ export const trendMetrics = {
   voltage: ['sum_power', 'sum_voltage', 'avg_current'],
 }
 
-// const normalizeMetrics = (metrics: Record<string, unknown>) => {
-//   const ret: Record<string, string | number> = {}
-//   for (const key in metrics) {
-//     const normalizedKey = key
-//       .replace(/^avg_.*/, 'avg')
-//       .replace(/^min_.*/, 'min')
-//       .replace(/^max_.*/, 'max')
-//       .replace(/^total_.*/, 'total')
-//       .replace(/^count_.*/, 'count')
+export const normalizeMetrics = (metrics: Record<string, unknown>) => {
+  const ret: Record<string, string | number> = {}
+  for (const key in metrics) {
+    const normalizedKey = key
+      .replace(/^avg_.*/, 'avg')
+      .replace(/^min_.*/, 'min')
+      .replace(/^max_.*/, 'max')
+      .replace(/^total_.*/, 'total')
+      .replace(/^count_.*/, 'count')
 
-//     const value = metrics[key]
-//     if (typeof value === 'string' || typeof value === 'number') {
-//       ret[normalizedKey] = value
-//     }
-//   }
-//   return ret
-// }
+    const value = metrics[key]
+    if (typeof value === 'string' || typeof value === 'number') {
+      ret[normalizedKey] = value
+    }
+  }
+  return ret
+}
 export function mapGenericTrend<
   T extends Partial<TrendMetricFields>,
   ID extends string,
