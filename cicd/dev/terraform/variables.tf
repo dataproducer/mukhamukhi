@@ -52,3 +52,7 @@ variable "auth_signin_url" {
   description = "The signin URL for the auth proxy"
   type        = string
 }
+
+variable "eks_cluster" {
+  type = string
+}
