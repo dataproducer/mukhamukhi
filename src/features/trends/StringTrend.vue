@@ -4,12 +4,25 @@ import { trendMetrics, useStringDetailedTrends } from '@/api'
 import { greenery, forest, pear } from '@/config/colors'
 import type ApexCharts from 'apexcharts'
 import { useRoute } from 'vue-router'
-import { useDateRange } from '@/features/date-range/useDateRange'
+import { useLabelFormatter } from '@/components/charts/TrendChart/useLabelFormatter'
 
 import type { TrendGroupData } from '@/api/trends/types'
 import { useSwitchView } from '@/features/switch-view'
 
 import { useTrendStore, type Group, type Metric, type Trend } from '@/features/trends/useTrendStore'
+
+type ApexLabelFormatterCtx = {
+  i: number
+  series: number[][]
+  seriesIndex: number
+  dataPointIndex: number
+  w: {
+    globals: {
+      seriesX: number[][]
+      seriesNames: string[]
+    }
+  }
+}
 
 const { view } = useSwitchView()
 const apexChart = ref<{ chart: ApexCharts } | null>(null)
@@ -50,20 +63,7 @@ watch(
 
 const colors = [greenery, forest, pear]
 
-const dateRange = useDateRange()
-const dateFormatter = (val: number) => {
-  const date = new Date(val)
-  if (dateRange.intervalValue.value === 1) {
-    const hh = date.getUTCHours().toString().padStart(2, '0')
-    const mm = '00' //date.getUTCMinutes().toString().padStart(2, '0')
-    return `${hh}:${mm}`
-  } else {
-    const mm = (date.getUTCMonth() + 1).toString().padStart(2, '0')
-    const dd = date.getUTCDate().toString().padStart(2, '0')
-    const yy = date.getUTCFullYear().toString().slice(-2)
-    return `${mm}/${dd}/${yy}`
-  }
-}
+const labelFormatter = useLabelFormatter()
 
 // chart options
 const extraData = ref<Record<number, string>>({})
@@ -90,7 +90,10 @@ const chartOptions = computed(() => ({
     // range: 25000, // Display last 25 seconds
     // tickAmount: 5, // Show 5 ticks, corresponding to every 5 seconds
     labels: {
-      formatter: dateFormatter,
+      formatter: (val: number, timestamp: number, ctx: ApexLabelFormatterCtx) => {
+        const full = ctx.i === 0
+        return labelFormatter(val, full)
+      },
     },
   },
   yaxis: {
@@ -100,7 +103,7 @@ const chartOptions = computed(() => ({
     },
   },
   stroke: {
-    curve: 'smooth',
+    curve: 'straight',
   },
   colors: colors.filter((_, idx) => trendStore.selectedMetrics.includes(metrics.value[idx])),
   tooltip: {
@@ -127,9 +130,13 @@ const chartOptions = computed(() => ({
         )
         .join('')
 
+      const full =
+        dataPointIndex === 0 ||
+        dataPointIndex === series[seriesIndex].length - 1 ||
+        timestamp % (1000 * 60 * 60 * 24) === 0
       return `
         <div style="padding: 8px; border-radius: 4px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);">
-          <div style="font-weight: bold; margin-bottom: 8px;">${dateFormatter(timestamp)}</div>
+          <div style="font-weight: bold; margin-bottom: 8px;">${labelFormatter(timestamp, full)}</div>
           ${seriesTooltip}
           <!-- <div style="margin-top: 8px; font-style: italic;">Extra Data: ${associatedData}</div> -->
         </div>

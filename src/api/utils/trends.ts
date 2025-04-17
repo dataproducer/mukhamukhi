@@ -9,81 +9,60 @@ import type {
   // TrendResponse,
   // SelectTrend,
   TrendItem,
+  TrendItemKey,
   AxisData,
+  FetchParams,
   //  Trends,
 } from '../types'
-
-type FetchMadatoryParams = {
-  in_start_date: string
-  in_end_date: string
-  in_time_bucket?: 'hourly' | 'daily' | 'weekly'
-}
-
-type FetchExclusiveParam =
-  | { in_customer_id: number }
-  | { in_system_id: number }
-  | { in_group_id: number }
-  | { in_string_id: number }
-  | { in_pbu_position: number }
-  | object
-
-type FetchParams = FetchMadatoryParams & FetchExclusiveParam
+import { trendItemKeys } from '../types'
 
 export const fetchTrend = async <T>(endpoint: string, params: FetchParams): Promise<T[]> => {
   const response = await api.get<T[]>(`/rpc/${endpoint}`, { params })
   return response.data
 }
 
-export const mapForChart = (name: string, data: TrendItem[]) => {
+export const mapForChart = (name: string, data: TrendItem[], metrics?: string[]) => {
   const sortedData = [...data].sort(
     (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
   )
+
+  /**
+   * Transforms sorted data into a structure suitable for trend visualization.
+   *
+   * @remarks
+   * This function processes each item in the sortedData array and maps the specified keys
+   * to their corresponding values, organizing them into a format where each key
+   * contains an array of x-y coordinates for plotting.
+   *
+   * @returns {Record<TrendItemKey, AxisData[]>} An object where each key corresponds to a trend item
+   * and contains an array of point data (x: date, y: value) for that trend
+   *
+   * @note The trendItemKeys forEach loop iterates over each specified key and checks if the current item
+   * has a valid value for that key or if the key is included in the metrics array. If so, it adds
+   * the date-value pair to the accumulator object.
+   */
   const parsed = {
     ...sortedData.reduce(
       (acc, item) => {
         const date = item.date
-        if (item.avg !== undefined && item.avg !== null) acc.avg.push({ x: date, y: item.avg })
-        if (item.min !== undefined && item.min !== null) acc.min.push({ x: date, y: item.min })
-        if (item.max !== undefined && item.max !== null) acc.max.push({ x: date, y: item.max })
-        if (item.count !== undefined && item.count !== null)
-          acc.count.push({ x: date, y: item.count })
-        if (item.total !== undefined && item.total !== null)
-          acc.total.push({ x: date, y: item.total })
+
+        trendItemKeys.forEach((key) => {
+          if ((item[key] !== undefined && item[key] !== null) || metrics?.includes(key)) {
+            if (!acc[key]) acc[key] = []
+            acc[key].push({ x: date, y: item[key] || null })
+          }
+        })
         return acc
       },
-      {
-        avg: [] as AxisData[],
-        min: [] as AxisData[],
-        max: [] as AxisData[],
-        count: [] as AxisData[],
-        total: [] as AxisData[],
-      },
+      {} as Record<TrendItemKey, AxisData[]>,
     ),
   }
 
   return {
     name,
-    series: [
-      {
-        name: 'max',
-        data: parsed.max,
-      },
-      {
-        name: 'avg',
-        data: parsed.avg,
-      },
-      {
-        name: 'min',
-        data: parsed.min,
-      },
-      {
-        name: 'count',
-        data: parsed.count,
-      },
-      {
-        name: 'total',
-        data: parsed.total,
-      },
-    ],
+    series: Object.keys(parsed).map((key) => ({
+      name: key,
+      data: parsed[key as TrendItemKey],
+    })),
   }
 }

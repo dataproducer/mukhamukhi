@@ -35,18 +35,24 @@ export const useStringDetailedTrends = (stringId: Ref<number>) => {
     const trend = route.query.trend as string
     return (trend in trendFetchers ? trend : 'temp') as TrendKey
   })
-  const timeBucket = computed(() => (dateRange.interval.value === 'Yesterday' ? 'hourly' : 'daily'))
 
   const fetcher = computed(() => trendFetchers[currentTrend.value])
   const params = computed(() => ({
     in_string_id: stringId.value,
     in_start_date: dateRange.dateRange.value.startDate,
     in_end_date: dateRange.dateRange.value.endDate,
-    in_time_bucket: timeBucket.value,
+    in_time_bucket: dateRange.timeBucket.value,
   }))
 
   const simple = useQuery({
-    queryKey: ['string', stringId, currentTrend, 'simple', dateRange.dateRange],
+    queryKey: [
+      'string',
+      stringId,
+      currentTrend,
+      'simple',
+      dateRange.dateRange,
+      dateRange.timeBucket,
+    ],
     queryFn: () => fetcher.value.simple(params.value),
     enabled: true,
     staleTime: 1000 * 60 * 5,
@@ -55,7 +61,14 @@ export const useStringDetailedTrends = (stringId: Ref<number>) => {
   })
 
   const detailed = useQuery({
-    queryKey: ['string', stringId, currentTrend, 'detailed', dateRange.dateRange],
+    queryKey: [
+      'string',
+      stringId,
+      currentTrend,
+      'detailed',
+      dateRange.dateRange,
+      dateRange.timeBucket,
+    ],
     queryFn: () => fetcher.value.detailed(params.value),
     enabled: true,
     staleTime: 1000 * 60 * 5,

@@ -3,8 +3,24 @@ import { computed, ref } from 'vue'
 import { greenery, forest, pear } from '@/config/colors'
 import type { Trends, TrendTypes } from '@/api/types'
 import { useRoute, useRouter } from 'vue-router'
+import { useLabelFormatter } from './useLabelFormatter'
+
+type ApexLabelFormatterCtx = {
+  i: number
+  series: number[][]
+  seriesIndex: number
+  dataPointIndex: number
+  w: {
+    globals: {
+      seriesX: number[][]
+      seriesNames: string[]
+    }
+  }
+}
 
 const extraData = ref<Record<number, string>>({})
+
+const labelFormatter = useLabelFormatter()
 
 const route = useRoute()
 const router = useRouter()
@@ -42,47 +58,38 @@ const chartOptions = ref({
   },
   xaxis: {
     type: 'datetime',
-    // range: 25000, // Display last 25 seconds
-    // tickAmount: 5, // Show 5 ticks, corresponding to every 5 seconds
     labels: {
-      datetimeFormatter: {
-        second: 'MM/dd', // Display hours, minutes, and seconds for second-level granularity
+      formatter: (val: number, timestamp: number, ctx: ApexLabelFormatterCtx) => {
+        const full = ctx.i === 0 || ctx.i === ctx.w.globals.seriesX.length - 1
+        return labelFormatter(val, full)
       },
     },
   },
   yaxis: {
     decimalsInFloat: 0, // Remove decimals
     labels: {
-      formatter: (val: number) => val.toLocaleString(), // Add commas for thousands
+      formatter: (val: number) => val?.toLocaleString(), // Add commas for thousands
     },
   },
   stroke: {
-    curve: 'smooth',
+    curve: 'straight',
   },
   colors: [pear, forest, greenery],
   tooltip: {
     shared: true, // Show all values at a given time
-    custom: function ({
-      series,
-      seriesIndex,
-      dataPointIndex,
-      w,
-    }: {
-      series: number[][]
-      seriesIndex: number
-      dataPointIndex: number
-      w: { globals: { seriesX: number[][]; seriesNames: string[] } }
-    }) {
+    custom: function ({ series, seriesIndex, dataPointIndex, w }: ApexLabelFormatterCtx) {
       const timestamp = w.globals.seriesX[seriesIndex][dataPointIndex]
       const associatedData = extraData.value[timestamp] || 'No additional info'
-
       const seriesTooltip = series
         .map((s, idx) => `<div>${w.globals.seriesNames[idx]}: ${s[dataPointIndex]}</div>`)
         .join('')
-
+      const full =
+        dataPointIndex === 0 ||
+        dataPointIndex === series[seriesIndex].length - 1 ||
+        timestamp % (1000 * 60 * 60 * 24) === 0
       return `
         <div style="padding: 8px; border-radius: 4px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);">
-          <div style="font-weight: bold; margin-bottom: 8px;">${new Date(timestamp).toDateString()}</div>
+          <div style="font-weight: bold; margin-bottom: 8px;">${labelFormatter(timestamp, full)}</div>
           ${seriesTooltip}
           <!-- <div style="margin-top: 8px; font-style: italic;">Extra Data: ${associatedData}</div> -->
         </div>

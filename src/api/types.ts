@@ -47,16 +47,36 @@ export type TrendResponse =
 
 export type TrendItem = {
   date: string
-  avg?: number
-  min?: number
-  max?: number
-  total?: number
-  count?: number
+  avg?: number | null
+  min?: number | null
+  max?: number | null
+  total?: number | null
+  count?: number | null
 }
+export const trendItemKeys = ['avg', 'min', 'max', 'total', 'count'] as const
+export type TrendItemKey = (typeof trendItemKeys)[number]
 
 export type SelectTrend<T extends TrendResponse> = (data: T[]) => TrendItem[]
 
-export type AxisData = { x: number | string; y: number }
+export type AxisData = { x: number | string; y: number | null }
+
+export type TimeBucket = 'hourly' | 'daily' | 'minute'
+
+export type FetchMadatoryParams = {
+  in_start_date: string
+  in_end_date: string
+  in_time_bucket?: TimeBucket
+}
+
+export type FetchExclusiveParam =
+  | { in_customer_id: number }
+  | { in_system_id: number }
+  | { in_group_id: number }
+  | { in_string_id: number }
+  | { in_pbu_position: number }
+  | object
+
+export type FetchParams = FetchMadatoryParams & FetchExclusiveParam
 
 export type Trend = {
   name: string // the name of the trend: SoC, Temperature, Power, Duration, Discharge

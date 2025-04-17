@@ -16,32 +16,31 @@ import type {
 
 export const usePbuTrends = (pbuPosition: Ref<number>, stringId: Ref<number>) => {
   const dateRange = useDateRange()
-  const timeBucket = computed(() => (dateRange.interval.value === 'Yesterday' ? 'hourly' : 'daily'))
 
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
     return useQuery<T[], unknown, TrendItem[]>({
-      queryKey: [endpoint, pbuPosition, stringId, timeBucket, dateRange.dateRange],
+      queryKey: [endpoint, pbuPosition, stringId, dateRange.timeBucket, dateRange.dateRange],
       queryFn: () =>
         fetchTrend<T>(endpoint, {
           in_pbu_position: pbuPosition.value,
           in_string_id: stringId.value,
           in_start_date: dateRange.dateRange.value.startDate,
           in_end_date: dateRange.dateRange.value.endDate,
-          in_time_bucket: timeBucket.value,
+          in_time_bucket: dateRange.timeBucket.value,
         }),
       select,
       staleTime: 1000 * 60 * 5, // Cache for 5 minutes
     })
   }
 
-  const socQuery = createQuery<SocTrendResponse>('get_pbu_soc_trend', (data) =>
-    data.map((item) => ({
+  const socQuery = createQuery<SocTrendResponse>('get_pbu_soc_trend', (data) => {
+    return data.map((item) => ({
       date: item.bucket,
       avg: item.avg_soc,
       min: item.min_soc,
       max: item.max_soc,
-    })),
-  )
+    }))
+  })
   const temperatureQuery = createQuery<TemperatureTrendResponse>(
     'get_pbu_temperature_trend',
     (data) =>
@@ -86,7 +85,7 @@ export const usePbuTrends = (pbuPosition: Ref<number>, stringId: Ref<number>) =>
 
   return {
     trends: {
-      soc: computed(() => mapForChart('SoC', socQuery.data.value || [])),
+      soc: computed(() => mapForChart('SoC', socQuery.data.value || [], ['avg', 'min', 'max'])),
       temp: computed(() => mapForChart('temp', temperatureQuery.data.value || [])),
       voltage: computed(() => mapForChart('voltage', voltageQuery.data.value || [])),
       current: computed(() => mapForChart('duration', durationQuery.data.value || [])),

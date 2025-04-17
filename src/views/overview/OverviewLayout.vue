@@ -146,7 +146,7 @@ const series = computed(() => {
     chartDischaging.value
       ? {
           name: 'Discharging',
-          data: dischargeTrend.value.map((val) => val.y * -1),
+          data: dischargeTrend.value.map((val) => (val.y === null ? null : val.y * -1)),
         }
       : { name: 'Discharging', data: [] },
     chartCharging.value

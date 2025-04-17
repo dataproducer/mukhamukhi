@@ -17,18 +17,17 @@ import type {
 
 export const useGroupTrend = (systemId: Ref<number>, groupId: Ref<number>) => {
   const dateRange = useDateRange()
-  const timeBucket = computed(() => (dateRange.interval.value === 'Yesterday' ? 'hourly' : 'daily'))
 
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
     return useQuery<T[], unknown, TrendItem[]>({
-      queryKey: [endpoint, systemId, groupId, timeBucket, dateRange.dateRange],
+      queryKey: [endpoint, systemId, groupId, dateRange.timeBucket, dateRange.dateRange],
       queryFn: () =>
         fetchTrend<T>(endpoint, {
           in_system_id: systemId.value,
           in_group_id: groupId.value,
           in_start_date: dateRange.dateRange.value.startDate,
           in_end_date: dateRange.dateRange.value.endDate,
-          in_time_bucket: timeBucket.value,
+          in_time_bucket: dateRange.timeBucket.value,
         }),
       select,
       staleTime: 1000 * 60 * 5, // Cache for 5 minutes

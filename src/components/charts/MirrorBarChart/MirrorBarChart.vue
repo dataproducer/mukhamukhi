@@ -6,7 +6,7 @@ import { formatValue } from '@/utils/number'
 
 const labelColor = computed(() => (isDark.value ? '#FFFFFF' : '#000000'))
 const props = defineProps<{
-  series: { name: string; data: number[] }[]
+  series: { name: string; data: (number | null)[] }[]
   categories: string[]
 }>()
 

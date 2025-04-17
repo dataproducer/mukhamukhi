@@ -88,7 +88,6 @@ const { setFilter, filteredRecords, resetFilter } = useDataTable(
         </slot>
       </div>
 
-      <!-- <transition name="fade" mode="out-in"> -->
       <div v-if="view === 'table'" class="mt-6 flex-grow overflow-hidden">
         <div class="h-full overflow-auto">
           <DataTable
