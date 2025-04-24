@@ -9,8 +9,8 @@ export const trendFetchers = {
   temp: createTrendFetcher({
     endpointSimple: 'get_string_temperature_trend',
     endpointDetailed: 'get_string_detailed_temperature_trend',
-    idField: 'pbu_pos',
-    nameField: 'pbu_name',
+    idField: 'pbu_pos', // this is for the each pbu on the detailed request
+    nameField: 'pbu_name', // same as above
   }),
   soc: createTrendFetcher({
     endpointSimple: 'get_string_soc_trend',
@@ -21,6 +21,18 @@ export const trendFetchers = {
   voltage: createTrendFetcher({
     endpointSimple: 'get_string_power_voltage_current_trend',
     endpointDetailed: 'get_string_detailed_power_voltage_current_trend',
+    idField: 'pbu_pos',
+    nameField: 'pbu_name',
+  }),
+  power: createTrendFetcher({
+    endpointSimple: 'get_string_power_trend',
+    endpointDetailed: 'get_string_detailed_power_trend',
+    idField: 'pbu_pos',
+    nameField: 'pbu_name',
+  }),
+  current: createTrendFetcher({
+    endpointSimple: 'get_string_current_trend',
+    endpointDetailed: 'get_string_detailed_current_trend',
     idField: 'pbu_pos',
     nameField: 'pbu_name',
   }),

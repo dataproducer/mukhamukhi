@@ -7,7 +7,9 @@ export const trendMetrics = {
   dischargeDuration: ['avg'],
   dischargeRuntime: ['total'],
   energyDischarged: ['total'],
-  voltage: ['sum_power', 'sum_voltage', 'avg_current'],
+  voltage: ['sum_voltage'],
+  current: ['avg_current'],
+  power: ['sum_power'],
 }
 
 export const normalizeMetrics = (metrics: Record<string, unknown>) => {

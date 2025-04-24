@@ -47,7 +47,7 @@ const { trends, isLoading: isTrendsLoading } = usePbuTrends(pbuId, stringId)
       class="max-h-full flex-grow overflow-hidden"
       :data="trends"
       :is-loading="isTrendsLoading"
-      :metrics="['temp', 'soc', 'voltage']"
+      :metrics="['temp', 'soc', 'voltage', 'current', 'power']"
     />
   </FlexLayout>
 </template>

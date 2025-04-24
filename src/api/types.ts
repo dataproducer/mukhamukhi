@@ -29,6 +29,11 @@ export type VoltageTrendResponse = BaseTrendResponse & {
   min_voltage: number
   max_voltage: number
 }
+export type PowerTrendResponse = BaseTrendResponse & {
+  avg_power: number
+  min_power: number
+  max_power: number
+}
 
 export type RuntimeTrendResponse = BaseTrendResponse & { total_discharge_run_time: number }
 export type DurationTrendResponse = BaseTrendResponse & { avg_discharge_duration: number }

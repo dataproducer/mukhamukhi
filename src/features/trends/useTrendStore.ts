@@ -11,6 +11,8 @@ export type Trend =
   | 'dischargeDuration'
   | 'energyDischarged'
   | 'voltage'
+  | 'current'
+  | 'power'
 
 export const trendLabels: Record<Trend, string> = {
   temp: 'Temperature (ºC)',
@@ -19,6 +21,8 @@ export const trendLabels: Record<Trend, string> = {
   dischargeDuration: 'Discharge Duration (H)',
   energyDischarged: 'Energy discharged (MWh)',
   voltage: 'Voltage (V)',
+  current: 'Current (A)',
+  power: 'Power (kW)',
 }
 
 export const trendUnits: Record<Trend, string> = {
@@ -28,6 +32,8 @@ export const trendUnits: Record<Trend, string> = {
   dischargeDuration: 'H',
   energyDischarged: 'MWh',
   voltage: 'V',
+  current: 'A',
+  power: 'kW',
 }
 
 export const useTrendStore = defineStore('trend', () => {

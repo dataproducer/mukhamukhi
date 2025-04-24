@@ -8,6 +8,7 @@ import type {
   TemperatureTrendResponse,
   TrendResponse,
   VoltageTrendResponse,
+  PowerTrendResponse,
   SelectTrend,
   TrendItem,
   Trends,
@@ -59,7 +60,7 @@ export const usePbuTrends = (pbuPosition: Ref<number>, stringId: Ref<number>) =>
       max: item.max_voltage,
     })),
   )
-  const durationQuery = createQuery<CurrentTrendResponse>('get_pbu_current_trend', (data) =>
+  const currentQuery = createQuery<CurrentTrendResponse>('get_pbu_current_trend', (data) =>
     data.map((item) => ({
       date: item.bucket,
       avg: item.avg_current,
@@ -67,12 +68,21 @@ export const usePbuTrends = (pbuPosition: Ref<number>, stringId: Ref<number>) =>
       max: item.max_current,
     })),
   )
+  const powerQuery = createQuery<PowerTrendResponse>('get_pbu_power_trend', (data) =>
+    data.map((item) => ({
+      date: item.bucket,
+      avg: item.avg_power,
+      min: item.min_power,
+      max: item.max_power,
+    })),
+  )
+
   const isLoading = computed(
     () =>
       socQuery.isLoading.value ||
       temperatureQuery.isLoading.value ||
       voltageQuery.isLoading.value ||
-      durationQuery.isLoading.value,
+      currentQuery.isLoading.value,
   )
 
   const error = computed(
@@ -80,7 +90,7 @@ export const usePbuTrends = (pbuPosition: Ref<number>, stringId: Ref<number>) =>
       socQuery.error.value ||
       temperatureQuery.error.value ||
       voltageQuery.error.value ||
-      durationQuery.error.value,
+      currentQuery.error.value,
   )
 
   return {
@@ -88,7 +98,8 @@ export const usePbuTrends = (pbuPosition: Ref<number>, stringId: Ref<number>) =>
       soc: computed(() => mapForChart('SoC', socQuery.data.value || [], ['avg', 'min', 'max'])),
       temp: computed(() => mapForChart('temp', temperatureQuery.data.value || [])),
       voltage: computed(() => mapForChart('voltage', voltageQuery.data.value || [])),
-      current: computed(() => mapForChart('duration', durationQuery.data.value || [])),
+      current: computed(() => mapForChart('duration', currentQuery.data.value || [])),
+      power: computed(() => mapForChart('power', powerQuery.data.value || [])),
     } as Trends,
     isLoading,
     error,

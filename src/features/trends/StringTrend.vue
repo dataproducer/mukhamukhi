@@ -40,7 +40,7 @@ const groups = computed<Group[]>(() =>
   trends.value.map((s) => ({ label: s.groupName, id: s.groupId })),
 )
 
-const chartTrends: Trend[] = ['temp', 'soc', 'voltage']
+const chartTrends: Trend[] = ['temp', 'soc', 'voltage', 'current', 'power']
 trendStore.setTrends(chartTrends)
 trendStore.setMetrics(metrics.value)
 trendStore.setGroups(groups.value)
@@ -51,7 +51,7 @@ watch(
   [groups, metrics],
   () => {
     const filteredMetrics = metrics.value.filter(
-      (metric) => metric !== 'sum_power' && metric !== 'avg_current',
+      () => true, //metric !== 'sum_power' && metric !== 'avg_current',
     )
 
     trendStore.setGroups(groups.value)
