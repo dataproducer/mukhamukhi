@@ -2,7 +2,7 @@ version: 0.2
 env:
   shell: bash
   secrets-manager:
-    AWS_ACCESS_KEY_ID: CodeBuild-CICD-Admin:/CodeBuild/AWS_ACCESS_KEY
+    AWS_ACCESS_KEY_ID: CodeBuild-CICD-Admin:/CodeBuild/AWS_ACCESS_KEY_ID
     AWS_SECRET_ACCESS_KEY: CodeBuild-CICD-Admin:/CodeBuild/AWS_SECRET_ACCESS_KEY    
     
 phases:
