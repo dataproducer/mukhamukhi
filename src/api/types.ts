@@ -49,6 +49,7 @@ export type TrendResponse =
   | ChargeTrendResponse
   | CurrentTrendResponse
   | VoltageTrendResponse
+  | PowerTrendResponse
 
 export type TrendItem = {
   date: string
