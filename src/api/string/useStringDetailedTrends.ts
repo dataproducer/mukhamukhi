@@ -19,8 +19,8 @@ export const trendFetchers = {
     nameField: 'pbu_name',
   }),
   voltage: createTrendFetcher({
-    endpointSimple: 'get_string_power_voltage_current_trend',
-    endpointDetailed: 'get_string_detailed_power_voltage_current_trend',
+    endpointSimple: 'get_string_voltage_trend',
+    endpointDetailed: 'get_string_detailed_voltage_trend',
     idField: 'pbu_pos',
     nameField: 'pbu_name',
   }),

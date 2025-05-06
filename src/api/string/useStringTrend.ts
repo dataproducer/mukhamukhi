@@ -51,15 +51,13 @@ export const useStringTrends = (stringId: Ref<number>) => {
         max: item.max_temp,
       })),
   )
-  const powerQuery = createQuery<VoltageTrendResponse>(
-    'get_string_power_voltage_current_trend',
-    (data) =>
-      data.map((item) => ({
-        date: item.bucket,
-        current: item.avg_current,
-        power: item.sum_power,
-        voltage: item.sum_voltage,
-      })),
+  const powerQuery = createQuery<VoltageTrendResponse>('get_string_voltage_trend', (data) =>
+    data.map((item) => ({
+      date: item.bucket,
+      current: item.avg_current,
+      power: item.sum_power,
+      voltage: item.sum_voltage,
+    })),
   )
   const durationQuery = createQuery<DurationTrendResponse>('get_string_duration_trend', (data) =>
     data.map((item) => ({
