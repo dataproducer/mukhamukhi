@@ -18,6 +18,8 @@ import {
   PowerCell,
 } from '@/features/full-data-table/'
 
+import { useDateRange } from '@/features/date-range'
+
 const route = useRoute()
 
 const systemId = computed(() => Number(route.params.systemId))
@@ -28,6 +30,8 @@ const { data: summary, isLoading: isSummaryLoading } = useGroupSummary(groupId)
 const { trends, isLoading: isTrendsLoading } = useGroupTrend(systemId, groupId)
 
 const { data: list } = useGroupList(systemId, groupId)
+
+const dateRange = useDateRange()
 
 const headers = computed(() => [
   {
@@ -135,7 +139,11 @@ const headers = computed(() => [
         <TrendChart
           class="h-full"
           :data="trends"
-          :metrics="['temp', 'soc', 'discharge_duration', 'energy_discharged']"
+          :metrics="
+            dateRange.intervalValue.value !== 6
+              ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
+              : ['temp', 'soc']
+          "
           :is-loading="isTrendsLoading"
         />
       </template>

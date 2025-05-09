@@ -29,6 +29,7 @@ const props = withDefaults(
   defineProps<{
     data: Trends
     metrics?: TrendTypes[]
+    labelAliases?: Record<string, Record<string, string>>
     isLoading: boolean
   }>(),
   {
@@ -44,60 +45,6 @@ const props = withDefaults(
     ],
   },
 )
-
-const chartOptions = ref({
-  chart: {
-    type: 'line',
-    animations: {
-      enabled: true,
-      easing: 'linear',
-    },
-    toolbar: {
-      show: false,
-    },
-  },
-  xaxis: {
-    type: 'datetime',
-    labels: {
-      formatter: (val: number, timestamp: number, ctx: ApexLabelFormatterCtx) => {
-        const full = ctx.i === 0 || ctx.i === ctx.w.globals.seriesX.length - 1
-        return labelFormatter(val, full)
-      },
-    },
-  },
-  yaxis: {
-    decimalsInFloat: 0, // Remove decimals
-    labels: {
-      formatter: (val: number) => val?.toLocaleString(), // Add commas for thousands
-    },
-  },
-  stroke: {
-    curve: 'straight',
-  },
-  colors: [pear, forest, greenery],
-  tooltip: {
-    shared: true, // Show all values at a given time
-    custom: function ({ series, seriesIndex, dataPointIndex, w }: ApexLabelFormatterCtx) {
-      const timestamp = w.globals.seriesX[seriesIndex][dataPointIndex]
-      const associatedData = extraData.value[timestamp] || 'No additional info'
-      const seriesTooltip = series
-        .map((s, idx) => `<div>${w.globals.seriesNames[idx]}: ${s[dataPointIndex]}</div>`)
-        .join('')
-      const full =
-        dataPointIndex === 0 ||
-        dataPointIndex === series[seriesIndex].length - 1 ||
-        timestamp % (1000 * 60 * 60 * 24) === 0
-      return `
-        <div style="padding: 8px; border-radius: 4px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);">
-          <div style="font-weight: bold; margin-bottom: 8px;">${labelFormatter(timestamp, full)}</div>
-          ${seriesTooltip}
-          <!-- <div style="margin-top: 8px; font-style: italic;">Extra Data: ${associatedData}</div> -->
-        </div>
-      `
-    },
-  },
-  legend: { show: false },
-})
 
 const metricsLabels = {
   temp: 'Temperature (°C)',
@@ -129,7 +76,9 @@ const selectedData = computed(
 )
 const selectedDataGroups = computed(() => selectedData.value.map((group) => group.name))
 const selectedReferences = computed(() =>
-  reference.filter((ref) => selectedDataGroups.value.includes(ref.label)),
+  selectedDataGroups.value
+    .map((label) => reference.find((ref) => ref.label === label))
+    .filter(Boolean),
 )
 
 const setCurrentTrend = (trend: TrendTypes) => {
@@ -140,6 +89,66 @@ const setCurrentTrend = (trend: TrendTypes) => {
     },
   })
 }
+
+const chartOptions = computed(() => ({
+  chart: {
+    type: 'line',
+    animations: {
+      enabled: false,
+      easing: 'linear',
+    },
+    toolbar: {
+      show: false,
+    },
+  },
+  xaxis: {
+    type: 'datetime',
+    labels: {
+      formatter: (val: number, timestamp: number, ctx: ApexLabelFormatterCtx) => {
+        const full = ctx.i === 0 || ctx.i === ctx.w.globals.seriesX.length - 1
+        return labelFormatter(val, full)
+      },
+    },
+  },
+  yaxis: {
+    decimalsInFloat: 0, // Remove decimals
+    labels: {
+      formatter: (val: number) => val?.toLocaleString(), // Add commas for thousands
+    },
+  },
+  stroke: {
+    curve: 'straight',
+    width: 2,
+  },
+  colors: selectedReferences.value.map((ref) => ref?.color),
+  markers: {
+    size: 3,
+    strokeWidth: 0,
+    hover: { sizeOffset: 2 },
+  },
+  tooltip: {
+    shared: true, // Show all values at a given time
+    custom: function ({ series, seriesIndex, dataPointIndex, w }: ApexLabelFormatterCtx) {
+      const timestamp = w.globals.seriesX[seriesIndex][dataPointIndex]
+      const associatedData = extraData.value[timestamp] || 'No additional info'
+      const seriesTooltip = series
+        .map((s, idx) => `<div>${w.globals.seriesNames[idx]}: ${s[dataPointIndex]}</div>`)
+        .join('')
+      const full =
+        dataPointIndex === 0 ||
+        dataPointIndex === series[seriesIndex].length - 1 ||
+        timestamp % (1000 * 60 * 60 * 24) === 0
+      return `
+        <div style="padding: 8px; border-radius: 4px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);">
+          <div style="font-weight: bold; margin-bottom: 8px;">${labelFormatter(timestamp, full)}</div>
+          ${seriesTooltip}
+          <!-- <div style="margin-top: 8px; font-style: italic;">Extra Data: ${associatedData}</div> -->
+        </div>
+      `
+    },
+  },
+  legend: { show: false },
+}))
 </script>
 <template>
   <div class="bordered none h-full flex flex-col p-4">
@@ -165,9 +174,15 @@ const setCurrentTrend = (trend: TrendTypes) => {
       />
     </div>
     <ul class="mt-5 flex gap-5">
-      <li v-for="ref in selectedReferences" :key="ref.label" class="inline-flex items-center gap-2">
-        <span class="h-5 w-5 rounded-full" :style="{ backgroundColor: ref.color }" />
-        <span class="text-xs">{{ ref.label }}</span>
+      <li
+        v-for="ref in selectedReferences"
+        :key="ref?.label"
+        class="inline-flex items-center gap-2"
+      >
+        <span class="h-5 w-5 rounded-full" :style="{ backgroundColor: ref?.color }" />
+        <span class="text-xs">{{
+          labelAliases?.[selectedMetric]?.[ref?.label || ''] || ref?.label
+        }}</span>
       </li>
     </ul>
   </div>

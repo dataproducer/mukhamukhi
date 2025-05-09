@@ -34,7 +34,7 @@ export const mapForChart = (name: string, data: TrendItem[], metrics?: string[])
    * to their corresponding values, organizing them into a format where each key
    * contains an array of x-y coordinates for plotting.
    *
-   * @returns {Record<TrendItemKey, AxisData[]>} An object where each key corresponds to a trend item
+   * @returns {Record<string, AxisData[]>} An object where each key corresponds to a trend item
    * and contains an array of point data (x: date, y: value) for that trend
    *
    * @note The trendItemKeys forEach loop iterates over each specified key and checks if the current item
@@ -47,14 +47,18 @@ export const mapForChart = (name: string, data: TrendItem[], metrics?: string[])
         const date = item.date
 
         trendItemKeys.forEach((key) => {
+          if (metrics && !metrics.includes(key)) return
+          if (item[key] === undefined) return
+
           if ((item[key] !== undefined && item[key] !== null) || metrics?.includes(key)) {
             if (!acc[key]) acc[key] = []
-            acc[key].push({ x: date, y: item[key] || null })
+            const value = item[key] !== undefined ? item[key] : null
+            acc[key].push({ x: date, y: value })
           }
         })
         return acc
       },
-      {} as Record<TrendItemKey, AxisData[]>,
+      {} as Record<string, AxisData[]>,
     ),
   }
 

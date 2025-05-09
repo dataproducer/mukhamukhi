@@ -9,6 +9,8 @@ import { TempCard, PowerCard, GlobalEnergyCard, SocCard } from '@/features/cards
 
 import { MainCell, SocCell, TempCell, VoltageCell } from '@/features/full-data-table/'
 
+import { useDateRange } from '@/features/date-range'
+
 const route = useRoute()
 
 const systemId = computed(() => Number(route.params.systemId))
@@ -19,6 +21,8 @@ const { data: summary, isLoading: isSummaryLoading } = useGroupSummary(leafId)
 const { trends, isLoading: isTrendsLoading } = useGroupTrend(systemId, leafId)
 
 const { data: list } = useStringList(leafId)
+
+const dateRange = useDateRange()
 
 const headers = [
   { key: 'string_name', label: 'String', sortByKey: 'string_name', colgroup: 'w-[15%]' },
@@ -95,10 +99,15 @@ const headers = [
       </template>
 
       <template #trend>
+        asdfasdf
         <TrendChart
           class="h-full"
           :data="trends"
-          :metrics="['temp', 'soc', 'discharge_duration', 'energy_discharged']"
+          :metrics="
+            dateRange.intervalValue.value !== 6
+              ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
+              : ['temp', 'soc']
+          "
           :is-loading="isTrendsLoading"
         />
       </template>

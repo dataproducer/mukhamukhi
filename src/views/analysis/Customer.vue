@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { formatValue } from '@/utils/number'
 
+import { useDateRange } from '@/features/date-range'
 import DateRange from '@/features/date-range/DateRange.vue'
 
 import { useCustomerSummary, useSystemsList, useCustomerTrends } from '@/api'
@@ -34,6 +35,8 @@ const customerId = computed(() => Number(route.params.customerId))
 
 const { data: summary, isLoading: isSummaryLoading } = useCustomerSummary(customerId)
 const { data: list } = useSystemsList(customerId)
+
+const dateRange = useDateRange()
 
 const headers = [
   { key: 'system_name', label: 'System Name', sortByKey: 'system_name', colgroup: 'w-[15%]' },
@@ -132,7 +135,11 @@ const { trends, isLoading: isTrendsLoading } = useCustomerTrends(customerId)
         <TrendChart
           class="h-full"
           :data="trends"
-          :metrics="['temp', 'soc', 'discharge_duration', 'energy_discharged']"
+          :metrics="
+            dateRange.intervalValue.value !== 6
+              ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
+              : ['temp', 'soc']
+          "
           :is-loading="isTrendsLoading"
         />
       </template>

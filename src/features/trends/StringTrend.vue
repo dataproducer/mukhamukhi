@@ -104,8 +104,14 @@ const chartOptions = computed(() => ({
   },
   stroke: {
     curve: 'straight',
+    width: 2,
   },
   colors: colors.filter((_, idx) => trendStore.selectedMetrics.includes(metrics.value[idx])),
+  markers: {
+    size: 3,
+    strokeWidth: 0,
+    hover: { sizeOffset: 2 },
+  },
   tooltip: {
     shared: true, // Show all values at a given time
     custom: function ({
@@ -126,7 +132,7 @@ const chartOptions = computed(() => ({
         .filter((s) => s[dataPointIndex] !== null && s[dataPointIndex] !== undefined)
         .map(
           (s, idx) =>
-            `<div>${w.globals.seriesNames[idx].replace('_', ' ')}: ${s[dataPointIndex]}</div>`,
+            `<div>${w.globals.seriesNames[idx].split('_').join(' ')}: ${s[dataPointIndex]}</div>`,
         )
         .join('')
 
