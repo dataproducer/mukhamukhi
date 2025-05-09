@@ -99,7 +99,6 @@ const headers = [
       </template>
 
       <template #trend>
-        asdfasdf
         <TrendChart
           class="h-full"
           :data="trends"
