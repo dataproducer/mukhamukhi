@@ -191,7 +191,7 @@ const selectedApexSeries = computed(() => {
 })
 </script>
 <template>
-  <!-- {{ apexSeries }} -->
+  <!-- {{ trends }} -->
   <div id="chart" class="h-full pt-5" v-if="view === 'trend'">
     <div class="skeleton h-full" v-if="isLoading" />
     <div v-else class="h-full flex flex-col">

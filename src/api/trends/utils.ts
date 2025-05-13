@@ -49,11 +49,20 @@ export function mapGenericTrend<
   indexed[0] = { groupName: 'All', groupId: 0, values: [] }
   parsed.push(indexed[0])
 
+  const cleanMetrics = (metrics: Record<string, unknown>): Record<string, number | null> => {
+    const result: Record<string, number | null> = {}
+    for (const [key, value] of Object.entries(metrics)) {
+      const num = typeof value === 'number' ? value : Number(value)
+      result[key] = isNaN(num) ? null : num
+    }
+    return result
+  }
+
   for (const item of sort(simple)) {
     const { bucket, ...metrics } = item
     indexed[0].values.push({
       date: new Date(bucket).toISOString(),
-      ...metrics,
+      ...cleanMetrics(metrics),
     })
   }
 
@@ -74,7 +83,7 @@ export function mapGenericTrend<
     const { [idField]: _, [nameField]: __, ...metrics } = rest
     indexed[id].values.push({
       date: new Date(bucket).toISOString(),
-      ...metrics,
+      ...cleanMetrics(metrics),
     })
   }
 
