@@ -1,39 +1,39 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+// import { ref, computed } from 'vue'
 import { useTrendStore, trendLabels } from './useTrendStore'
 
-const showGroups = ref(false)
-const showMetrics = ref(false)
-const colors = {
-  avg: 'bg-eos-greenery',
-  min: 'bg-eos-forest',
-  max: 'bg-pear',
-  total: 'bg-pear',
-  count: 'bg-pear',
-  voltage: 'bg-pear',
-  sum_power: 'bg-pear',
-  avg_current: 'bg-pear',
-}
+// const showGroups = ref(false)
+// const showMetrics = ref(false)
+// const colors = {
+//   avg: 'bg-eos-greenery',
+//   min: 'bg-eos-forest',
+//   max: 'bg-pear',
+//   total: 'bg-pear',
+//   count: 'bg-pear',
+//   voltage: 'bg-pear',
+//   sum_power: 'bg-pear',
+//   avg_current: 'bg-pear',
+// }
 
 const trendStore = useTrendStore()
 
-const allGroupsSelected = computed(
-  () => trendStore.selectedGroups.length === trendStore.groups.length,
-)
-const toggleAllGroups = () => {
-  trendStore.selectedGroups = allGroupsSelected.value ? [] : trendStore.groups.map((g) => g.id)
-}
+// const allGroupsSelected = computed(
+//   () => trendStore.selectedGroups.length === trendStore.groups.length,
+// )
+// const toggleAllGroups = () => {
+//   trendStore.selectedGroups = allGroupsSelected.value ? [] : trendStore.groups.map((g) => g.id)
+// }
 
-const allMetricsSelected = computed(
-  () => trendStore.selectedMetrics.length === trendStore.metrics.length,
-)
-const toggleAllMetrics = () => {
-  trendStore.selectedMetrics = allMetricsSelected.value ? [] : trendStore.metrics.map((m) => m)
-}
+// const allMetricsSelected = computed(
+//   () => trendStore.selectedMetrics.length === trendStore.metrics.length,
+// )
+// const toggleAllMetrics = () => {
+//   trendStore.selectedMetrics = allMetricsSelected.value ? [] : trendStore.metrics.map((m) => m)
+// }
 </script>
 <template>
   <div class="inline-flex gap-4">
-    <div v-on-click-outside="() => (showGroups = false)">
+    <!-- <div v-on-click-outside="() => (showGroups = false)">
       <Button @click="showGroups = !showGroups">Groups</Button>
 
       <ul
@@ -55,9 +55,9 @@ const toggleAllMetrics = () => {
           </label>
         </li>
       </ul>
-    </div>
+    </div> -->
 
-    <div v-on-click-outside="() => (showMetrics = false)">
+    <!-- <div v-on-click-outside="() => (showMetrics = false)">
       <Button @click="showMetrics = !showMetrics">Metrics</Button>
 
       <ul class="bordered absolute z-10 mt-2 bg-white py-4 shadow-md" v-if="showMetrics">
@@ -77,7 +77,7 @@ const toggleAllMetrics = () => {
           </Checkbox>
         </li>
       </ul>
-    </div>
+    </div> -->
 
     <Button
       v-for="trend of trendStore.trends"

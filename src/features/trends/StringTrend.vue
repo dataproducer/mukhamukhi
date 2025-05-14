@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { trendMetrics, useStringDetailedTrends } from '@/api'
-import { greenery, forest, pear } from '@/config/colors'
+import { greenery } from '@/config/colors'
 import type ApexCharts from 'apexcharts'
 import { useRoute } from 'vue-router'
 import { useLabelFormatter } from '@/components/charts/TrendChart/useLabelFormatter'
@@ -61,9 +61,58 @@ watch(
   { deep: true },
 )
 
-const colors = [greenery, forest, pear]
-
 const labelFormatter = useLabelFormatter()
+
+const groupPalette = [
+  '#771d1d',
+  '#9b1c1c',
+  '#c81e1e',
+  '#e02424',
+  '#f05252',
+  '#f98080',
+  '#f8b4b4',
+  '#233876',
+  '#1e429f',
+  '#1a56db',
+  '#1c64f2',
+  '#3f83f8',
+  '#76a9fa',
+  '#a4cafe',
+  '#014451',
+  '#05505c',
+  '#036672',
+  '#047481',
+  '#0694a2',
+  '#16bdca',
+  '#7edce2',
+  '#633112',
+  '#723b13',
+  '#8e4b10',
+  '#9f580a',
+  '#c27803',
+  '#e3a008',
+  '#faca15',
+]
+
+const groupColorMap = computed(() => {
+  const map: Record<number, string> = {}
+  let colorIndex = 0
+  groups.value.forEach((group) => {
+    map[group.id] = group.id === 0 ? greenery : groupPalette[colorIndex++ % groupPalette.length]
+  })
+  return map
+})
+
+const metricStrokeMap: Record<string, number> = {
+  sum_voltage: 0,
+  sum_power: 0,
+  avg_temp: 0,
+  min_temp: 4,
+  max_temp: 2,
+  avg_soc: 0,
+  min_soc: 4,
+  max_soc: 2,
+}
 
 // chart options
 const extraData = ref<Record<number, string>>({})
@@ -102,11 +151,12 @@ const chartOptions = computed(() => ({
       formatter: (val: number) => val?.toLocaleString(), // Add commas for thousands
     },
   },
+  colors: selectedApexSeries.value.map((s) => s.color),
   stroke: {
     curve: 'straight',
     width: 2,
+    dashArray: selectedApexSeries.value.map((s) => s.dashArray),
   },
-  colors: colors.filter((_, idx) => trendStore.selectedMetrics.includes(metrics.value[idx])),
   markers: {
     size: 3,
     strokeWidth: 0,
@@ -152,34 +202,29 @@ const chartOptions = computed(() => ({
   legend: { show: false },
 }))
 
-const plottyToApex = (plottyData: TrendGroupData[], metrics: Metric[]) => {
-  const result: {
-    name: string
-    group: string
-    group_id: number
-    metric: Metric
-    data: { x: string | undefined; y: number | undefined }[]
-  }[] = []
-
-  plottyData.forEach((group) => {
-    metrics.forEach((metric) => {
-      result.push({
-        name: `${group.groupName}_${metric}`,
-        group: group.groupName,
-        group_id: group.groupId,
-        metric,
-        data: group.values.map((entry) => ({
-          x: entry.date,
-          y: entry[metric],
-        })),
-      })
-    })
-  })
-
-  return result
+const plottyToApex = (
+  plottyData: TrendGroupData[],
+  metrics: Metric[],
+  groupColorMap: Record<number, string>,
+  metricStrokeMap: Record<Metric, number>,
+) => {
+  return plottyData.flatMap((group) =>
+    metrics.map((metric) => ({
+      name: `${group.groupName}_${metric}`,
+      group: group.groupName,
+      group_id: group.groupId,
+      metric,
+      color: groupColorMap[group.groupId],
+      dashArray: metricStrokeMap[metric] ?? 0,
+      data: group.values.map((entry) => ({
+        x: entry.date,
+        y: entry[metric as keyof typeof entry],
+      })),
+    })),
+  )
 }
 const apexSeries = computed(() =>
-  plottyToApex(trends.value, (trendMetrics[trendStore.selectedTrend] as Metric[]) || []),
+  plottyToApex(trends.value, metrics.value, groupColorMap.value, metricStrokeMap),
 )
 const selectedApexSeries = computed(() => {
   return apexSeries.value.filter((series) => {
@@ -189,13 +234,33 @@ const selectedApexSeries = computed(() => {
     )
   })
 })
+
+const allGroupsSelected = computed(
+  () => trendStore.selectedGroups.length === trendStore.groups.length,
+)
+const toggleAllGroups = () => {
+  if (allGroupsSelected.value) {
+    trendStore.clearSelectedGroups()
+  } else {
+    trendStore.setSelectedGroups(trendStore.groups.map((g) => g.id))
+  }
+}
+
+const metricPriority = ['max', 'avg', 'min']
+
+const sortedMetrics = computed(() =>
+  [...metrics.value].sort((a, b) => {
+    const getPrefix = (m: string) => metricPriority.findIndex((p) => m.startsWith(p))
+    return getPrefix(a) - getPrefix(b)
+  }),
+)
 </script>
 <template>
-  <!-- {{ trends }} -->
-  <div id="chart" class="h-full pt-5" v-if="view === 'trend'">
+  <!-- {{ apexSeries }} -->
+  <div id="chart" class="min-h-0 flex-grow overflow-hidden pt-5" v-if="view === 'trend'">
     <div class="skeleton h-full" v-if="isLoading" />
-    <div v-else class="h-full flex flex-col">
-      <div class="flex-grow">
+    <div v-else class="h-full flex">
+      <div class="h-full flex-grow">
         <apexchart
           type="line"
           :options="chartOptions"
@@ -204,18 +269,45 @@ const selectedApexSeries = computed(() => {
           ref="apexChart"
         />
       </div>
-      <div class="h-5 flex gap-5">
-        <div
-          v-for="(metric, ndx) in trendStore.metrics"
-          :key="metric"
-          class="flex items-center gap-2"
-        >
-          <div
-            class="aspect-square h-5 rounded-full"
-            :style="{ backgroundColor: colors[ndx] }"
-          ></div>
-          <div class="text-nowrap text-xs">{{ metric.replace('_', ' ') }}</div>
-        </div>
+      <div class="h-full max-h-full flex flex-col gap-4 overflow-hidden">
+        <ul class="flex flex-col px-2">
+          <li v-for="metric in sortedMetrics" :key="metric" class="">
+            <Checkbox :value="metric" v-model="trendStore.selectedMetrics" class="w-full">
+              <div class="w-full flex items-center justify-between gap-2">
+                <div>{{ metric.split('_')[0] }}</div>
+                <div
+                  class="h-0 w-10 border border-eos-greenery"
+                  :class="{
+                    'border-dashed': metricStrokeMap[metric] === 4,
+                    'border-dotted': metricStrokeMap[metric] === 2,
+                    'border-solid': !metricStrokeMap[metric],
+                  }"
+                ></div>
+              </div>
+            </Checkbox>
+          </li>
+        </ul>
+        <ul class="flex flex-grow flex-col overflow-auto px-2">
+          <li class="mb-2 border-b px-4 pb-2">
+            <Checkbox @change="toggleAllGroups" v-model="allGroupsSelected">
+              <span>All</span>
+            </Checkbox>
+          </li>
+
+          <li v-for="group in groups" :key="group.id" class="flex items-center gap-2">
+            <Checkbox
+              :value="group.id"
+              v-model="trendStore.selectedGroups"
+              class="w-full"
+              :bgColor="groupColorMap[group.id]"
+            >
+              <!-- <input type="checkbox" v-model="trendStore.selectedMetrics" :value="metric" /> -->
+              <span :style="{ color: groupColorMap[group.id] }">{{
+                group.label === 'All' ? 'Sum' : group.label
+              }}</span>
+            </Checkbox>
+          </li>
+        </ul>
       </div>
     </div>
   </div>

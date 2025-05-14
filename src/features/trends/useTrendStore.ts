@@ -3,7 +3,23 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 export type Group = { label: string; id: number }
-export type Metric = 'avg' | 'min' | 'max' | 'total' | 'count' | 'sum_power' | 'avg_current'
+export type Metric =
+  | 'avg'
+  | 'min'
+  | 'max'
+  | 'total'
+  | 'count'
+  | 'sum_power'
+  | 'avg_current'
+  | 'sum_voltage'
+  | 'min_current'
+  | 'max_current'
+  | 'avg_temp'
+  | 'min_temp'
+  | 'max_temp'
+  | 'avg_soc'
+  | 'min_soc'
+  | 'max_soc'
 export type Trend =
   | 'temp'
   | 'soc'
@@ -86,6 +102,31 @@ export const useTrendStore = defineStore('trend', () => {
     trends.value = [...initTrends]
   }
 
+  const setSelectedGroups = (ids: number[]) => {
+    // Only update if different to avoid triggering watchers unnecessarily
+    if (
+      ids.length !== selectedGroups.value.length ||
+      ids.some((id, i) => id !== selectedGroups.value[i])
+    ) {
+      selectedGroups.value = [...ids]
+    }
+  }
+
+  const clearSelectedGroups = () => {
+    if (selectedGroups.value.length > 0) {
+      selectedGroups.value = []
+    }
+  }
+
+  const setSelectedMetrics = (metricsList: Metric[]) => {
+    if (
+      metricsList.length !== selectedMetrics.value.length ||
+      metricsList.some((m, i) => m !== selectedMetrics.value[i])
+    ) {
+      selectedMetrics.value = [...metricsList]
+    }
+  }
+
   return {
     // state
     groups,
@@ -101,5 +142,8 @@ export const useTrendStore = defineStore('trend', () => {
     selectedTrend,
     setCurrentTrend,
     initGroupsAndMetrics,
+    setSelectedGroups,
+    clearSelectedGroups,
+    setSelectedMetrics,
   }
 })

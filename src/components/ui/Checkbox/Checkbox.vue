@@ -4,6 +4,7 @@ import { computed } from 'vue'
 const model = defineModel<boolean | (string | number | undefined)[]>()
 const props = defineProps<{
   value?: number | string
+  bgColor?: string
 }>()
 
 const emit = defineEmits<{
@@ -36,7 +37,11 @@ const toggle = () => {
 
 <template>
   <button @click="toggle" class="flex items-center gap-2 border-none bg-transparent">
-    <div class="h-5 w-5 rounded-md" :class="isChecked ? 'text-white bg-primary' : 'bg-gray-200'">
+    <div
+      class="h-4 w-4 rounded-md"
+      :class="isChecked ? 'text-white bg-primary' : 'bg-gray-200'"
+      :style="isChecked && props.bgColor ? { backgroundColor: props.bgColor } : {}"
+    >
       <CheckIcon v-if="isChecked" class="pointer-events-none" />
     </div>
     <div>
