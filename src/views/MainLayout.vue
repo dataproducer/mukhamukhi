@@ -17,5 +17,6 @@ import MainHeader from '@/features/main-header/MainHeader.vue'
       <router-view />
     </main>
     <!-- <div class="absolute bottom-2 left-2 text-xs">build {{ commitDate }}</div> -->
+    <div class="absolute bottom-2 right-2 hidden text-xs">Something hidden</div>
   </div>
 </template>
