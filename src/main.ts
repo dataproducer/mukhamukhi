@@ -19,6 +19,8 @@ const app = createApp(App)
 app.use(createPinia())
 app.use(router)
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
 app.use(VueApexCharts)
 
 export const queryClient = new QueryClient({

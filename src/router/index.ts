@@ -14,6 +14,9 @@ import IntelligenceLayout from '@/views/intelligence/IntelligenceLayout.vue'
 // import AnalysisHome from '@/views/analysis/HomeView.vue'
 import AnalysisLayout from '@/views/analysis/AnalysisLayout.vue'
 
+import LoginView from '@/views/LoginView.vue'
+import LogoutView from '@/views/LogoutView.vue'
+
 const routes = [
   {
     path: '/',
@@ -88,6 +91,16 @@ const routes = [
         path: '/:pathMatch(.*)*',
         name: 'NotFound',
         component: NotFoundView,
+      },
+      {
+        path: '/login',
+        name: 'login',
+        component: LoginView,
+      },
+      {
+        path: '/logout',
+        name: 'logout',
+        component: LogoutView,
       },
     ],
   },
