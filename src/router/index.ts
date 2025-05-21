@@ -93,8 +93,8 @@ const routes = [
         component: NotFoundView,
       },
       {
-        path: '/login',
-        name: 'login',
+        path: '/landing',
+        name: 'landing',
         component: LoginView,
       },
       {
