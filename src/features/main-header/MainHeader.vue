@@ -16,6 +16,12 @@ const links = {
   '/analysis': 'Analysis',
   '/intelligence': 'Intelligence',
 }
+
+const handleLogout = () => {
+  // cookies.remove('auth_name')
+  // cookies.remove('auth_token')
+  window.location.href = '/logout'
+}
 </script>
 <template>
   <header
@@ -48,7 +54,7 @@ const links = {
 
     <div class="flex shrink-0 items-center gap-7">
       <button
-        class="text-foreground border-foreground h-10 w-10 flex items-center justify-center border rounded-full"
+        class="h-10 w-10 flex items-center justify-center border border-foreground rounded-full text-foreground"
         @click="toggleDarkMode"
       >
         <SunMoon class="h-7 w-7" />
@@ -58,6 +64,7 @@ const links = {
       >
         {{ initials[0] }}
       </button>
+      <button @click="handleLogout">Logout</button>
     </div>
   </header>
 </template>

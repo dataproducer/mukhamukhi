@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EOS</title>
+    <link rel="stylesheet" href="global.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              greenery: 'hsl(84.1, 100%, 40%)',
+              forest: 'hsl(163, 75%, 15.7%)',
+              clover: 'hsl(121.6, 100%, 30.2%)',
+              pear: 'hsl(64.6, 100%, 43.5%)',
+              white: '#ffffff',
+              black: '#000000',
+              midnight: 'hsl(0, 0%, 32.9%)',
+              zinc: 'hsl(0, 0%, 65.5%)',
+              titanium: 'hsl(0, 0%, 78.8%)',
+              mist: 'hsl(0, 0%, 95.3%)',
+              background: 'hsl(0, 0%, 100%)',
+              'dark-background': 'hsl(30, 3%, 20%)',
+              warning: 'hsl(38, 92%, 50%)',
+              'warning-foreground': 'hsl(48, 96%, 89%)',
+              accent: 'hsl(147, 42%, 82%)',
+              'accent-foreground': '#000000',
+            },
+            borderRadius: {
+              DEFAULT: '0.5rem',
+            },
+          },
+        },
+      }
+    </script>
+  </head>
+  <body class="bg-white min-h-full flex items-center justify-center">
+    <div class="flex flex-col items-center justify-center text-center">
+      <img src="logo.png" alt="EOS Logo" class="w-24 h-24 mb-4" />
+      <a href="/overview" class="text-white bg-forest font-fold p-3 rounded">Welcome to EOS</a>
+    </div>
+  </body>
+</html>
