@@ -41,16 +41,25 @@ docker compose -f infra/docker-compose.yml down
 
 Access the application at http://localhost
 
-### Optional Configuration
+### Configuration
 You can customize behavior by creating an `.env` file:
 ```bash
 cp infra/.env.example infra/.env
 ```
 
-Available options:
+#### Basic Configuration (Optional)
 - `API_BEARER_TOKEN`: Default token for API requests when no Authorization header is provided
 - `AUTH_HEADER_NAME`: Custom authorization header name (default: "Authorization")
 - `API_PORT`: Port for API tunnel connection (default: 3000)
+
+#### Logout Configuration (Optional)
+Required only if using the `/logout` endpoint functionality:
+- `OAUTH2_PROXY_URL`: OAuth2-Proxy service URL
+- `COGNITO_DOMAIN`: AWS Cognito User Pool domain
+- `COGNITO_CLIENT_ID`: Cognito App Client ID  
+- `FINAL_LOGOUT_URI`: Redirect URL after successful logout
+
+For detailed Express server configuration and functionality, see [Express Server Documentation](../server/README.md).
 
 ## Architecture Overview
 
@@ -111,7 +120,8 @@ graph LR
 
 - **Express Server**: 
   - Serves the compiled Vue.js static files
-  - Extracts the authorization header and sets it as a domain cookie for client-side access
+  - Extracts JWT tokens and sets `auth_name` cookie for client-side access
+  - Provides `/logout` endpoint for OAuth2/Cognito logout functionality
 
 - **SSH Tunnel**:
   - Creates a secure tunnel to connect with the remote API service
