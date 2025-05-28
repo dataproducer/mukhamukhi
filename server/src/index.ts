@@ -3,6 +3,7 @@ import path from 'path';
 import cookieParser from 'cookie-parser';
 import jwt from 'jsonwebtoken';
 import { healthCheck } from './healthCheck';
+import { logout } from './logout';
 import { logger } from './logger';
 import { config } from './config';
 
@@ -19,12 +20,16 @@ const distPath = path.join(__dirname, '../dist');
 // Health Check endpoint
 app.get('/health', healthCheck(distPath));
 
+// Logout endpoint
+app.get('/logout', logout);
+
 app.use((req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers[AUTH_HEADER_NAME.toLowerCase()];
   logger.http(`Receiving request for path "${req.path}"`);
   // Clear existing auth cookie if no header present
   if (!authHeader) {
     res.clearCookie('auth_name');
+    logger.debug(`No authentication header found. Cleared auth_name cookie.`);
     return next();
   }
 
@@ -73,6 +78,14 @@ app.listen(PORT, () => {
   logger.info(`Server running on port ${PORT}`);
   logger.info(`Using authentication header: ${AUTH_HEADER_NAME}`);
   logger.info(`Serving static content from: ${distPath}`);
+
+  // Log logout configuration status
+  const { oauth2ProxyUrl, cognitoDomain, cognitoClientId, finalLogoutUri } = config;
+  if (oauth2ProxyUrl && cognitoDomain && cognitoClientId && finalLogoutUri) {
+    logger.info('Logout functionality configured and enabled');
+  } else {
+    logger.warn('Logout functionality not fully configured - missing environment variables');
+  }
 
   // Restore original log level
   logger.level = originalLevel;

@@ -1,8 +1,12 @@
 # eos-client
 
-This template should help get you started developing with Vue 3 in Vite.
+A Vue.js 3 application built with Vite for development. In production, the compiled static files are served through an Express.js server that handles authentication token processing and logout functionality.
 
-> For Docker-based development and deployment instructions, see [Local Testing Setup](./infra/README.md).
+For detailed information about the Express server configuration and functionality, see [Express Server Documentation](./server/README.md).
+
+## Local Development
+
+For running the Express server locally with Docker-based development environment, use the configuration provided in the [/infra directory](./infra/README.md). This setup includes both the Express server and nginx proxy for a complete local development experience.
 
 ## Recommended IDE Setup
 
