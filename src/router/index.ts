@@ -85,6 +85,11 @@ const routes = [
         component: IntelligenceLayout,
       },
       {
+        path: 'plot',
+        name: 'plot',
+        component: () => import('@/views/plot/Plot.vue'),
+      },
+      {
         path: '/:pathMatch(.*)*',
         name: 'NotFound',
         component: NotFoundView,

@@ -1,18 +1,41 @@
 <script setup lang="ts">
 import { computed, type Ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useFetchBreadcrumbs, type BreadcrumbLevel } from '@/api/'
 
 const route = useRoute()
-const customerId = computed(() => Number(route.params.customerId))
-const systemId = computed(() => Number(route.params.systemId))
+const router = useRouter()
+
+const effectiveRoute = computed(() => {
+  if (route.path === '/plot' && typeof route.query.from === 'string') {
+    if (route.path === '/plot' && typeof route.query.from === 'string') {
+      const decoded = decodeURIComponent(route.query.from)
+      const resolved = router.resolve(decoded)
+
+      return {
+        query: resolved.query,
+        params: resolved.params,
+      }
+    }
+  }
+
+  return {
+    query: route.query,
+    params: route.params,
+  }
+})
+
+const customerId = computed(() => Number(effectiveRoute.value.params.customerId))
+const systemId = computed(() => Number(effectiveRoute.value.params.systemId))
 
 const groupId = computed(() =>
-  route.params.groupId ? Number(route.params.groupId[route.params.groupId.length - 1]) : undefined,
+  effectiveRoute.value.params.groupId
+    ? Number(route.params.groupId[effectiveRoute.value.params.groupId.length - 1])
+    : undefined,
 )
-const leafId = computed(() => Number(route.params.leafId))
-const stringId = computed(() => Number(route.params.stringId))
-const pbuId = computed(() => Number(route.params.pbuId))
+const leafId = computed(() => Number(effectiveRoute.value.params.leafId))
+const stringId = computed(() => Number(effectiveRoute.value.params.stringId))
+const pbuId = computed(() => Number(effectiveRoute.value.params.pbuId))
 
 const level: Ref<BreadcrumbLevel> = computed(() => {
   if (pbuId.value) return 'pbu'
@@ -57,7 +80,7 @@ const queryString = computed(() =>
         <ChevronIcon class="w-3 rotate-90 text-border" />
 
         <div
-          class="text-foreground inline-flex gap-2 text-sm font-bold"
+          class="inline-flex gap-2 text-sm text-foreground font-bold"
           :class="breadcrumb.class"
           v-if="index === totalBreadcrumbs.length - 1"
         >
@@ -66,7 +89,7 @@ const queryString = computed(() =>
 
         <router-link
           :to="breadcrumb.url + queryString"
-          class="text-foreground text-sm"
+          class="text-sm text-foreground"
           :class="breadcrumb.class"
           v-else
           >{{ breadcrumb.label }}</router-link

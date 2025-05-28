@@ -84,7 +84,9 @@ const { setFilter, filteredRecords, resetFilter } = useDataTable(
             </div>
           </transition>
 
-          <SwitchView :views="{ 'table-view': 'table', 'trend-view': 'trend' }" />
+          <SwitchView
+            :views="{ 'table-view': 'table', 'trend-view': 'trend', 'plot-view': 'plot' }"
+          />
         </slot>
       </div>
 

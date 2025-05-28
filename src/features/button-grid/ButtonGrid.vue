@@ -10,12 +10,23 @@ const props = defineProps<{
   resets?: string[]
   disabled?: boolean
   selected?: number
+  customBehavior?: boolean
+}>()
+
+const emit = defineEmits<{
+  (e: 'update:selected', value: number): void
+  (e: 'set-selection', value: number): void
 }>()
 
 const route = useRoute()
 const router = useRouter()
 
+// TODO: move the selection state from the route to the parent using v-model
 const setSelection = (value: number) => {
+  if (props.customBehavior) {
+    emit('set-selection', value)
+    return
+  }
   const updatedParams = { ...route.params }
   if (props.resets) {
     props.resets.forEach((key) => {
