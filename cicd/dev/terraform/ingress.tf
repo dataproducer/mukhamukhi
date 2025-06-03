@@ -34,3 +34,53 @@ resource "kubernetes_ingress_v1" "postgrest" {
     }
   }
 }
+
+resource "kubernetes_ingress_v1" "bms_landing_public" {
+  metadata {
+    name      = "bms-landing-public"
+    namespace = var.namespace
+
+    annotations = {
+      "nginx.ingress.kubernetes.io/server-alias" = "bms.*"
+    }
+  }
+
+  spec {
+    ingress_class_name = "nginx"
+
+    rule {
+      host = "bms.app"
+
+      http {
+        path {
+          path      = "/landing"
+          path_type = "Exact"
+
+          backend {
+            service {
+              name = "bms"
+              port {
+                number = 8080
+              }
+            }
+          }
+        }
+
+        path {
+          path      = "/"
+          path_type = "Exact"
+
+          backend {
+            service {
+              name = "bms"
+              port {
+                number = 8080
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
