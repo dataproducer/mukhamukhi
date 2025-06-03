@@ -106,10 +106,6 @@ const stringId = ref<number>(1)
 //   })
 // }
 
-// onMounted(() => {
-//   plotChart()
-// })
-
 // Simulate data: 29 series, hourly over 6,000 hours
 const hours = [...Array(100).keys()].map((i) => new Date(Date.now() + i * 3600000))
 const plotlyData: Array<{ name: string; values: [number, number | null][] }> = Array.from(
@@ -124,27 +120,42 @@ const plotlyData: Array<{ name: string; values: [number, number | null][] }> = A
   }),
 )
 
+// Track PBU status (on/off) locally
+const pbuStatus = ref<Record<number, boolean>>({})
+pbus.value.forEach((p) => {
+  pbuStatus.value[p.id] = true
+})
+
+function togglePbu(pbuId: number) {
+  console.log(pbuId)
+  pbuStatus.value[pbuId] = !pbuStatus.value[pbuId]
+  renderPlotly()
+}
+
+// Update renderPlotly to use pbuStatus
 const renderPlotly = async () => {
   await nextTick()
   const el = document.getElementById('plotly-container')
   if (!el) return
-  const traces = plotlyData.map((d) => {
-    const cleaned = d.values.filter(
-      (v) =>
-        Array.isArray(v) &&
-        v.length === 2 &&
-        typeof v[0] === 'number' &&
-        typeof v[1] === 'number' &&
-        !isNaN(v[1]),
-    )
-    return {
-      x: cleaned.map((v) => new Date(v[0])),
-      y: cleaned.map((v) => v[1]),
-      type: 'scatter',
-      mode: 'lines',
-      name: d.name,
-    }
-  }) as Data[]
+  const traces = plotlyData
+    .filter((_, i) => pbuStatus.value[i + 1])
+    .map((d) => {
+      const cleaned = d.values.filter(
+        (v) =>
+          Array.isArray(v) &&
+          v.length === 2 &&
+          typeof v[0] === 'number' &&
+          typeof v[1] === 'number' &&
+          !isNaN(v[1]),
+      )
+      return {
+        x: cleaned.map((v) => new Date(v[0])),
+        y: cleaned.map((v) => v[1]),
+        type: 'scatter',
+        mode: 'lines',
+        name: d.name,
+      }
+    }) as Data[]
 
   Plotly.react(
     el,
@@ -300,7 +311,13 @@ const rangeButtonClass =
           </div>
           <div>
             <ul class="bordered flex flex-col gap-.5 p-4">
-              <li v-for="pbu in pbus" :key="pbu.id" class="flex items-center gap-3">
+              <li
+                v-for="pbu in pbus"
+                :key="pbu.id"
+                class="flex cursor-pointer select-none items-center gap-3 transition-opacity"
+                :class="pbuStatus[pbu.id] ? 'opacity-100' : 'opacity-30'"
+                @click="togglePbu(pbu.id)"
+              >
                 <div
                   class="h-2 w-10 rounded"
                   :style="{ backgroundColor: pbuPalette[Number(pbu.label) - 1] }"
