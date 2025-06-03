@@ -54,5 +54,11 @@ export default defineConfig({
       background: 'hsl(var(--background))',
       foreground: 'hsl(var(--foreground))',
     },
+    ringWidth: {
+      DEFAULT: '1px', // or your preferred width
+    },
+    ringColor: {
+      DEFAULT: '#d1d5db', // a light gray, or any color you want
+    },
   },
 })

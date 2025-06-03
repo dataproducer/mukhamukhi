@@ -53,6 +53,7 @@ declare module 'vue' {
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SearchIcon: typeof import('./components/ui/Icon/icons/SearchIcon.vue')['default']
+    Select: typeof import('./components/ui/Select/Select.vue')['default']
     SquareIcon: typeof import('./components/ui/Icon/icons/SquareIcon.vue')['default']
     SunMoon: typeof import('./components/ui/Icon/icons/SunMoon.vue')['default']
     Switch: typeof import('./components/ui/Switch/Switch.vue')['default']

@@ -8,14 +8,12 @@ const router = useRouter()
 
 const effectiveRoute = computed(() => {
   if (route.path === '/plot' && typeof route.query.from === 'string') {
-    if (route.path === '/plot' && typeof route.query.from === 'string') {
-      const decoded = decodeURIComponent(route.query.from)
-      const resolved = router.resolve(decoded)
+    const decoded = decodeURIComponent(route.query.from)
+    const resolved = router.resolve(decoded)
 
-      return {
-        query: resolved.query,
-        params: resolved.params,
-      }
+    return {
+      query: resolved.query,
+      params: resolved.params,
     }
   }
 

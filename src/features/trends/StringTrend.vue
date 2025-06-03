@@ -287,7 +287,7 @@ const sortedMetrics = computed(() =>
             </Checkbox>
           </li>
         </ul>
-        <ul class="flex flex-grow flex-col overflow-auto px-2">
+        <!-- <ul class="flex flex-grow flex-col overflow-auto px-2">
           <li class="mb-2 border-b px-4 pb-2">
             <Checkbox @change="toggleAllGroups" v-model="allGroupsSelected">
               <span>All</span>
@@ -301,13 +301,12 @@ const sortedMetrics = computed(() =>
               class="w-full"
               :bgColor="groupColorMap[group.id]"
             >
-              <!-- <input type="checkbox" v-model="trendStore.selectedMetrics" :value="metric" /> -->
               <span :style="{ color: groupColorMap[group.id] }">{{
                 group.label === 'All' ? 'Sum' : group.label
               }}</span>
             </Checkbox>
           </li>
-        </ul>
+        </ul> -->
       </div>
     </div>
   </div>
