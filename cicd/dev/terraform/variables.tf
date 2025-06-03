@@ -56,3 +56,35 @@ variable "auth_signin_url" {
 variable "eks_cluster" {
   type = string
 }
+
+variable "configmap_name" {
+  description = "Name of the ConfigMap"
+  type        = string
+  default     = "bms-config"
+}
+
+variable "namespace" {
+  description = "Namespace to create the ConfigMap in"
+  type        = string
+  default     = "app"
+}
+
+variable "oauth2_proxy_url" {
+  description = "URL of the OAuth2 Proxy"
+  type        = string
+}
+
+variable "cognito_domain" {
+  description = "Cognito domain URL"
+  type        = string
+}
+
+variable "cognito_client_id" {
+  description = "Cognito client ID"
+  type        = string
+}
+
+variable "final_logout_uri" {
+  description = "URI to redirect to after logout"
+  type        = string
+}
