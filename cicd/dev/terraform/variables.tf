@@ -63,12 +63,6 @@ variable "configmap_name" {
   default     = "bms-config"
 }
 
-variable "namespace" {
-  description = "Namespace to create the ConfigMap in"
-  type        = string
-  default     = "app"
-}
-
 variable "oauth2_proxy_url" {
   description = "URL of the OAuth2 Proxy"
   type        = string
