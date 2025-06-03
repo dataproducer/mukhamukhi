@@ -30,7 +30,15 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (!authHeader) {
     res.clearCookie('auth_name');
     logger.debug(`No authentication header found. Cleared auth_name cookie.`);
-    return next();
+    
+    // Allow access to landing page, its assets, and health check
+    if (req.path.startsWith('/landing') || req.path === '/health') {
+      return next();
+    }
+    
+    // Redirect all other unauthenticated requests to landing
+    logger.debug(`Redirecting unauthenticated request from ${req.path} to /landing`);
+    return res.redirect('/landing');
   }
 
   if (typeof authHeader === 'string') {

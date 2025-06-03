@@ -38,12 +38,19 @@ LOG_LEVEL=error # For production (minimal logging)
 - `GET /logout` - OAuth2/Cognito logout with redirect
 - `GET /*` - Serves Vue.js static files
 
-## JWT Name Extraction
+## Authentication Flow
 
+### JWT Name Extraction
 1. Reads JWT tokens from `AUTH_HEADER_NAME` header
 2. Extracts `name` field from token payload
 3. Sets `auth_name` cookie for frontend use
 4. Clears cookie if no valid token present
+
+### Unauthenticated Access
+When no authentication header is present:
+1. Clears any existing `auth_name` cookie
+2. Allows direct access to `/landing` path and `/health` endpoint
+3. Redirects all other requests to `/landing`
 
 ## Logout Flow
 

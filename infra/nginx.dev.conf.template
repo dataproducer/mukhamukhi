@@ -1,10 +1,17 @@
 # Determine which Authorization header to use
-# If client sends header(modheader) -> use it
-# If no client header but env token exists -> use env token
-# Otherwise -> empty string (no header will be sent)
+# Priority: Client header > Env token > Nothing
 map $http_authorization $auth_header {
-    ""        "Bearer ${NGINX_API_TOKEN}";  # No client header, use env token if it exists
-    default   $http_authorization;          # Client header exists, use it
+    # If client sends a header, use it
+    ~^.+$   $http_authorization;
+    
+    # Otherwise, check if env token exists and is not empty
+    default $auth_from_env;
+}
+
+# Only add "Bearer " prefix if NGINX_API_TOKEN is not empty
+map "${NGINX_API_TOKEN}" $auth_from_env {
+    ""      "";                           # Empty token = no header
+    default "Bearer ${NGINX_API_TOKEN}";  # Non-empty token = Bearer header
 }
 
 server {
@@ -22,6 +29,7 @@ server {
         add_header 'Access-Control-Allow-Methods' 'GET, POST, OPTIONS';
         add_header 'Access-Control-Allow-Headers' 'DNT,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization';
 
+        # Only send Authorization header if $auth_header has a value
         proxy_set_header Authorization $auth_header;
     }
 
@@ -29,6 +37,8 @@ server {
     location / {
         proxy_pass http://app:8080;
         proxy_set_header Host $host;    # pass the domain
+        
+        # Only send Authorization header if $auth_header has a value
         proxy_set_header Authorization $auth_header;
     }
 }

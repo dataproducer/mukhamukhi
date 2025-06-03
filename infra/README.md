@@ -48,7 +48,7 @@ cp infra/.env.example infra/.env
 ```
 
 #### Basic Configuration (Optional)
-- `API_BEARER_TOKEN`: Default token for API requests when no Authorization header is provided
+- `API_BEARER_TOKEN`: Default token for API requests when no Authorization header is provided. Leave empty to test unauthenticated access (will redirect to /landing)
 - `AUTH_HEADER_NAME`: Custom authorization header name (default: "Authorization")
 - `API_PORT`: Port for API tunnel connection (default: 3000)
 
@@ -115,12 +115,13 @@ graph LR
 - **Nginx Reverse Proxy**: Acts as the entry point, routing requests based on path:
   - Routes `/api/*` requests to the SSH tunnel container that connects to the remote API
   - Routes all other requests to the Express server
-  - Injects authorization headers from environment variables if is available in the environment variables
+  - Injects authorization headers from environment variables if available (does not send header if `API_BEARER_TOKEN` is empty)
   - Using Nginx as a local entry point solves local CORS issues by placing both the application and API requests under the same domain.
 
 - **Express Server**: 
   - Serves the compiled Vue.js static files
   - Extracts JWT tokens and sets `auth_name` cookie for client-side access
+  - Redirects unauthenticated users to `/landing` page
   - Provides `/logout` endpoint for OAuth2/Cognito logout functionality
 
 - **SSH Tunnel**:
