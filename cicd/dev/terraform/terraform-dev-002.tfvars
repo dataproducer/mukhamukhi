@@ -14,4 +14,4 @@ oauth2_proxy_url  = "https://oauth2-proxy.analytics-dev.eose.com"
 cognito_domain    = "https://eos-bms-dev.auth.us-east-1.amazoncognito.com"
 cognito_client_id = "14n6k2f6uvvuljt21o3ebot9r"
 final_logout_uri  = "https://bms.analytics-dev.eose.com"
-log_level = debug
+log_level = "debug"
