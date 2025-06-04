@@ -65,10 +65,10 @@ const queryString = computed(() =>
 </script>
 
 <template>
-  <nav class="contained border-b-[.5px] border-border border-b-solid">
+  <nav class="contained border-b-[.5px] border-border border-b-solid bg-background">
     <ul class="h-13 inline-flex items-center gap-4">
       <li class="w-5">
-        <router-link to="/"><HomeIcon class="h-5" /></router-link>
+        <router-link to="/"><HomeIcon class="h-5 text-foreground" /></router-link>
       </li>
       <li
         v-for="(breadcrumb, index) in totalBreadcrumbs"
@@ -87,7 +87,7 @@ const queryString = computed(() =>
 
         <router-link
           :to="breadcrumb.url + queryString"
-          class="text-sm text-foreground"
+          class="rounded bg-background px-2 py-1 text-sm text-foreground transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
           :class="breadcrumb.class"
           v-else
           >{{ breadcrumb.label }}</router-link

@@ -138,25 +138,28 @@ watchEffect(() => {
   <PopoverRoot v-model:open="isOpen">
     <PopoverTrigger as-child>
       <button
-        class="w-47 border rounded bg-white px-3 py-2 text-center text-sm focus:shadow-[0_0_0_1px] focus:shadow-gray-300 focus:outline-none"
+        class="w-47 border rounded bg-background px-3 py-2 text-center text-sm text-foreground transition-colors focus:shadow-[0_0_0_1px] focus:shadow-[var(--border)] focus:outline-none"
       >
         {{ selectedRangeText }}
       </button>
     </PopoverTrigger>
-    <PopoverContent side="bottom" class="w-72 border rounded bg-white p-4 shadow">
+    <PopoverContent
+      side="bottom"
+      class="w-72 border rounded bg-background p-4 text-foreground shadow"
+    >
       <!-- Month Navigation -->
-      <div class="mb-2 flex items-center justify-between bg-white">
-        <button @click="prevMonth" class="text-sm font-bold">
+      <div class="mb-2 flex items-center justify-between bg-background">
+        <button @click="prevMonth" class="text-sm text-foreground font-bold">
           <ChevronIcon class="h-3 w-3 -rotate-90" />
         </button>
         <span class="font-medium">{{ calendarMonth.format('MMMM YYYY') }}</span>
-        <button @click="nextMonth" class="text-sm font-bold">
+        <button @click="nextMonth" class="text-sm text-foreground font-bold">
           <ChevronIcon class="h-3 w-3 rotate-90" />
         </button>
       </div>
 
       <!-- Weekday Headers -->
-      <div class="grid grid-cols-7 mb-1 gap-1 text-center text-sm text-gray-700 font-semibold">
+      <div class="grid grid-cols-7 mb-1 gap-1 text-center text-sm text-foreground font-semibold">
         <span v-for="d in ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']" :key="d">{{ d }}</span>
       </div>
 
@@ -176,10 +179,10 @@ watchEffect(() => {
           class="h-8 w-8 flex items-center justify-center rounded text-sm font-medium transition"
           :class="{
             'bg-eos-greenery text-white': isInRange(day),
-            'bg-eos-greenery/30 text-gray-800': isInHoverPreview(day),
-            'bg-white text-gray-800 hover:bg-gray-100':
+            'bg-eos-greenery/30 text-gray-800 dark:text-gray-100': isInHoverPreview(day),
+            'bg-background text-foreground hover:bg-gray-100 dark:hover:bg-gray-800':
               !isInRange(day) && !isInHoverPreview(day) && !isDisabled(day),
-            'text-gray-300 cursor-not-allowed bg-white': isDisabled(day),
+            'text-gray-300 cursor-not-allowed bg-background': isDisabled(day),
           }"
         >
           {{ day }}

@@ -6,12 +6,15 @@ import ButtonGrid from '@/features/button-grid/ButtonGrid.vue'
 import dayjs from 'dayjs'
 import Plotly from 'plotly.js-dist'
 import type { Data } from 'plotly.js'
+import { usePlotDateUrlSync } from './hooks/usePlotDateUrlSync'
+import { usePlotMeasuresUrlSync } from './hooks/usePlotMeasuresUrlSync'
+import { usePlotPbusUrlSync } from './hooks/usePlotPbusUrlSync'
+import { usePlotSwitchesUrlSync } from './hooks/usePlotSwitchesUrlSync'
 
 const isSidebarOpen = ref(true)
 
 // RANGE OPTIONS
-const start = ref<Date | null>(null)
-const end = ref<Date | null>(null)
+const { start, end } = usePlotDateUrlSync()
 
 const dateRangeLength = computed(() => {
   if (!start.value || !end.value) return 0
@@ -27,18 +30,8 @@ function dateRangeShift(days: number) {
 }
 
 // MEASURES OPTIONS
-const availableMeasures = [
-  { label: 'No Measure', value: null },
-  { label: 'Temperature', value: 'temp' },
-  { label: 'SoC', value: 'soc' },
-  { label: 'Voltage', value: 'voltage' },
-  { label: 'Current', value: 'current' },
-  { label: 'Power', value: 'power' },
-]
+const { measure1, measure2, availableMeasures } = usePlotMeasuresUrlSync()
 
-type Measure = (typeof availableMeasures)[number]['value']
-const measure1 = ref<Measure>('temp')
-const measure2 = ref<Measure>(null)
 const availableMeasures1 = computed(() => {
   return availableMeasures.filter((m) => m.value === null || m.value !== measure2.value)
 })
@@ -48,8 +41,7 @@ const availableMeasures2 = computed(() => {
 })
 
 // CHART OPTIONS
-const overlayStringCurrent = ref<boolean>(true)
-const singlePointHover = ref<boolean>(false)
+const { overlayStringCurrent, singlePointHover } = usePlotSwitchesUrlSync()
 
 const strings = computed(() =>
   Array.from({ length: 6 }, (_, i) => ({ label: `${i + 1}`, id: i + 1 })),
@@ -120,42 +112,84 @@ const plotlyData: Array<{ name: string; values: [number, number | null][] }> = A
   }),
 )
 
-// Track PBU status (on/off) locally
-const pbuStatus = ref<Record<number, boolean>>({})
-pbus.value.forEach((p) => {
-  pbuStatus.value[p.id] = true
-})
+// Generate random data for String Current (29th element)
+const stringCurrentData = hours.map((h) => [h.getTime(), Math.random() * 100])
 
-function togglePbu(pbuId: number) {
-  console.log(pbuId)
-  pbuStatus.value[pbuId] = !pbuStatus.value[pbuId]
+// Track PBU status (on/off) locally
+const { pbuStatus } = usePlotPbusUrlSync(pbus.value.length)
+const selectPBUMode = ref<boolean | null>(null)
+const handlePBUSelection = (pbuId: number, start?: boolean) => {
+  if (start) selectPBUMode.value = !pbuStatus.value[pbuId]
+  if (selectPBUMode.value === null) return
+  pbuStatus.value[pbuId] = selectPBUMode.value
   renderPlotly()
 }
+window.addEventListener('mouseup', () => {
+  selectPBUMode.value = null
+})
 
 // Update renderPlotly to use pbuStatus
 const renderPlotly = async () => {
   await nextTick()
   const el = document.getElementById('plotly-container')
   if (!el) return
-  const traces = plotlyData
-    .filter((_, i) => pbuStatus.value[i + 1])
-    .map((d) => {
-      const cleaned = d.values.filter(
-        (v) =>
-          Array.isArray(v) &&
-          v.length === 2 &&
-          typeof v[0] === 'number' &&
-          typeof v[1] === 'number' &&
-          !isNaN(v[1]),
-      )
-      return {
-        x: cleaned.map((v) => new Date(v[0])),
-        y: cleaned.map((v) => v[1]),
-        type: 'scatter',
-        mode: 'lines',
-        name: d.name,
-      }
-    }) as Data[]
+  const traces: Data[] = []
+
+  // Always create all PBU traces
+  plotlyData.forEach((d, i) => {
+    const cleaned = d.values.filter(
+      (v) =>
+        Array.isArray(v) &&
+        v.length === 2 &&
+        typeof v[0] === 'number' &&
+        typeof v[1] === 'number' &&
+        !isNaN(v[1]),
+    ) as [number, number][]
+    let points = cleaned
+    if (points.length === 1) {
+      const [x, y] = points[0]
+      points = [
+        [x - 3600000, y],
+        [x, y],
+      ]
+    }
+    traces.push({
+      x: points.map((v) => new Date(v[0])),
+      y: points.map((v) => v[1]),
+      type: 'scatter',
+      mode: 'lines',
+      name: d.name,
+      line: { color: pbuPalette[i], width: 2 },
+      visible: pbuStatus.value[i + 1] ? true : 'legendonly',
+    })
+  })
+
+  // Always create String Current trace
+  const cleaned = stringCurrentData.filter(
+    (v) =>
+      Array.isArray(v) &&
+      v.length === 2 &&
+      typeof v[0] === 'number' &&
+      typeof v[1] === 'number' &&
+      !isNaN(v[1]),
+  ) as [number, number][]
+  let points = cleaned
+  if (points.length === 1) {
+    const [x, y] = points[0]
+    points = [
+      [x - 3600000, y],
+      [x, y],
+    ]
+  }
+  traces.push({
+    x: points.map((v) => new Date(v[0])),
+    y: points.map((v) => v[1]),
+    type: 'scatter',
+    mode: 'lines',
+    name: 'String Current',
+    line: { color: 'black', width: 2 },
+    visible: overlayStringCurrent.value ? true : 'legendonly',
+  })
 
   Plotly.react(
     el,
@@ -181,7 +215,7 @@ onMounted(() => {
   renderPlotly()
 })
 
-watch([start, end, singlePointHover], () => {
+watch([start, end, singlePointHover, overlayStringCurrent], () => {
   renderPlotly()
 })
 
@@ -217,7 +251,7 @@ const pbuPalette = [
 ]
 
 const rangeButtonClass =
-  'bordered rouned w-9 flex  items-center justify-center gap-2 rounded text-gray-500 disabled:opacity-30 '
+  'bordered rouned w-9 flex  items-center justify-center gap-2 rounded text-gray-500 disabled:opacity-30 text-foreground bg-background  transition-colors'
 </script>
 <template>
   <Breadcrumbs />
@@ -229,7 +263,7 @@ const rangeButtonClass =
           :class="rangeButtonClass"
           :disabled="start === null || end === null"
         >
-          <ChevronIcon class="w-3 -rotate-90" />
+          <ChevronIcon class="w-3 text-foreground -rotate-90" />
         </button>
         <DateRangePicker
           :maxRange="15"
@@ -242,7 +276,7 @@ const rangeButtonClass =
           :class="rangeButtonClass"
           :disabled="start === null || end === null"
         >
-          <ChevronIcon class="w-3 rotate-90 text-gray-500" />
+          <ChevronIcon class="w-3 rotate-90 text-foreground" />
         </button>
       </div>
       <div class="flex gap-2">
@@ -316,7 +350,8 @@ const rangeButtonClass =
                 :key="pbu.id"
                 class="flex cursor-pointer select-none items-center gap-3 transition-opacity"
                 :class="pbuStatus[pbu.id] ? 'opacity-100' : 'opacity-30'"
-                @click="togglePbu(pbu.id)"
+                @mousedown="handlePBUSelection(pbu.id, true)"
+                @mouseenter="handlePBUSelection(pbu.id)"
               >
                 <div
                   class="h-2 w-10 rounded"

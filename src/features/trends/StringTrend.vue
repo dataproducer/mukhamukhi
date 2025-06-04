@@ -235,16 +235,16 @@ const selectedApexSeries = computed(() => {
   })
 })
 
-const allGroupsSelected = computed(
-  () => trendStore.selectedGroups.length === trendStore.groups.length,
-)
-const toggleAllGroups = () => {
-  if (allGroupsSelected.value) {
-    trendStore.clearSelectedGroups()
-  } else {
-    trendStore.setSelectedGroups(trendStore.groups.map((g) => g.id))
-  }
-}
+// const allGroupsSelected = computed(
+//   () => trendStore.selectedGroups.length === trendStore.groups.length,
+// )
+// const toggleAllGroups = () => {
+//   if (allGroupsSelected.value) {
+//     trendStore.clearSelectedGroups()
+//   } else {
+//     trendStore.setSelectedGroups(trendStore.groups.map((g) => g.id))
+//   }
+// }
 
 const metricPriority = ['max', 'avg', 'min']
 
