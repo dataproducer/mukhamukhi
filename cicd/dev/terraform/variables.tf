@@ -82,3 +82,8 @@ variable "final_logout_uri" {
   description = "URI to redirect to after logout"
   type        = string
 }
+
+variable "log_level" {
+  description = "Application logging level: error, warn, info, http, debug"
+  type        = string  
+}

@@ -42,6 +42,7 @@ resource "kubernetes_ingress_v1" "bms_landing_public" {
 
     annotations = {
       "nginx.ingress.kubernetes.io/server-alias" = "bms.*"
+      "nginx.ingress.kubernetes.io/app-root"     = "/landing"
     }
   }
 
