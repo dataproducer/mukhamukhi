@@ -40,17 +40,22 @@ LOG_LEVEL=error # For production (minimal logging)
 
 ## Authentication Flow
 
-### JWT Name Extraction
-1. Reads JWT tokens from `AUTH_HEADER_NAME` header
-2. Extracts `name` field from token payload
-3. Sets `auth_name` cookie for frontend use
-4. Clears cookie if no valid token present
+### Two-Step Authentication Check
+1. **OAuth2 Proxy Cookie**: Checks for `_oauth2_proxy` cookie presence
+   - If missing: User is not authenticated → Redirect to `/landing`
+   - If present: User is authenticated → Continue to JWT processing
+
+2. **JWT Name Extraction** (only if OAuth2 cookie exists):
+   - Reads JWT tokens from `AUTH_HEADER_NAME` header
+   - Extracts `name` field from token payload
+   - Sets `auth_name` cookie for frontend use
+   - Clears cookie if no valid token present
 
 ### Unauthenticated Access
-When no authentication header is present:
-1. Clears any existing `auth_name` cookie
-2. Allows direct access to `/landing` path and `/health` endpoint
-3. Redirects all other requests to `/landing`
+When `_oauth2_proxy` cookie is not present:
+1. Allows direct access to `/landing` path and `/health` endpoint
+2. Redirects all other requests to `/landing`
+3. Vue.js handles internal routing once authenticated
 
 ## Logout Flow
 
