@@ -14,6 +14,12 @@ map "${NGINX_API_TOKEN}" $auth_from_env {
     default "Bearer ${NGINX_API_TOKEN}";  # Non-empty token = Bearer header
 }
 
+# Set cookie if token exists for local testing
+map "${NGINX_API_TOKEN}" $oauth2_proxy_cookie {
+    ""      "";
+    default "_oauth2_proxy=fake_value_for_local_testing; Path=/; HttpOnly; SameSite=Lax";
+}
+
 server {
     listen 80;
     server_name _;
@@ -40,5 +46,10 @@ server {
         
         # Only send Authorization header if $auth_header has a value
         proxy_set_header Authorization $auth_header;
+        
+        # Set oauth2_proxy cookie for local testing if token exists
+        if ($oauth2_proxy_cookie != "") {
+            add_header Set-Cookie $oauth2_proxy_cookie;
+        }
     }
 }

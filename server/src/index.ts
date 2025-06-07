@@ -24,21 +24,28 @@ app.get('/health', healthCheck(distPath));
 app.get('/logout', logout);
 
 app.use((req: Request, res: Response, next: NextFunction) => {
-  const authHeader = req.headers[AUTH_HEADER_NAME.toLowerCase()];
   logger.http(`Receiving request for path "${req.path}"`);
-  // Clear existing auth cookie if no header present
-  if (!authHeader) {
-    res.clearCookie('auth_name');
-    logger.debug(`No authentication header found. Cleared auth_name cookie.`);
+  
+  // Check for _oauth2_proxy cookie first
+  if (!req.cookies['_oauth2_proxy']) {
+    logger.debug(`No _oauth2_proxy cookie found. Redirecting to /landing`);
     
-    // Allow access to landing page, its assets, and health check
+    // Allow access to landing page and health check
     if (req.path.startsWith('/landing') || req.path === '/health') {
       return next();
     }
     
     // Redirect all other unauthenticated requests to landing
-    logger.debug(`Redirecting unauthenticated request from ${req.path} to /landing`);
     return res.redirect('/landing');
+  }
+
+  // Process JWT from header if _oauth2_proxy exists
+  const authHeader = req.headers[AUTH_HEADER_NAME.toLowerCase()];
+  
+  if (!authHeader) {
+    res.clearCookie('auth_name');
+    logger.debug(`No authentication header found. Cleared auth_name cookie.`);
+    return next();
   }
 
   if (typeof authHeader === 'string') {

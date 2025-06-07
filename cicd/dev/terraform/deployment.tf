@@ -86,6 +86,16 @@ resource "kubernetes_deployment" "bms" {
               }
             }
           }
+
+          env {
+            name = "LOG_LEVEL"
+            value_from {
+              config_map_key_ref {
+                name = "bms-config"
+                key  = "LOG_LEVEL"
+              }
+            }
+          }          
         }
       }
     }
