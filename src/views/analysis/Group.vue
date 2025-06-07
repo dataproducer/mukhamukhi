@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { FullTableTrend } from '@/features/full-table-trend'
-
-import { useRoute } from 'vue-router'
+import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
 
 import { useGroupSummary, useGroupTrend, useStringList } from '@/api'
 import { TempCard, PowerCard, GlobalEnergyCard, SocCard } from '@/features/cards'
@@ -11,16 +10,15 @@ import { MainCell, SocCell, TempCell, VoltageCell } from '@/features/full-data-t
 
 import { useDateRange } from '@/features/date-range'
 
-const route = useRoute()
+const store = useBreadcrumbsStore()
+const systemId = computed(() => store.levelIds.system)
+const groupId = computed(() => store.levelIds.group)
 
-const systemId = computed(() => Number(route.params.systemId))
-const leafId = computed(() => Number(route.params.leafId))
+const { data: summary, isLoading: isSummaryLoading } = useGroupSummary(groupId)
 
-const { data: summary, isLoading: isSummaryLoading } = useGroupSummary(leafId)
+const { trends, isLoading: isTrendsLoading } = useGroupTrend(systemId, groupId)
 
-const { trends, isLoading: isTrendsLoading } = useGroupTrend(systemId, leafId)
-
-const { data: list } = useStringList(leafId)
+const { data: list } = useStringList(groupId)
 
 const dateRange = useDateRange()
 
@@ -83,7 +81,11 @@ const headers = [
 
     <FullTableTrend :data="list || []" :headers="headers" itemKey="customer_name">
       <template #string_name="{ rowData }">
-        <MainCell :label="rowData.string_name" :id="`string/${rowData.string_id}`" />
+        <MainCell
+          :label="rowData.string_name"
+          :id="rowData.string_id"
+          :url="`/analysis/string/${rowData.string_id}`"
+        />
       </template>
 
       <template #avg_soc="{ rowData }">

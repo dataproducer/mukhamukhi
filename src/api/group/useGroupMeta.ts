@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/vue-query'
 
-import type { Ref } from 'vue'
+import { computed, type Ref } from 'vue'
 import api from '../api'
 
 export type GroupMeta = {
@@ -20,17 +20,21 @@ const fetchGroupMeta = async (params: {
   return response.data
 }
 
-export const useGroupMeta = (systemId: Ref<number>, groupId?: Ref<number>) => {
+export const useGroupMeta = (
+  systemId: Ref<number | undefined>,
+  groupId: Ref<number | undefined>,
+) => {
   const { data, isLoading, error } = useQuery<GroupMeta[], unknown, GroupMeta>({
     queryKey: ['get_group_meta_hierarchy', systemId, groupId],
     queryFn: () =>
       fetchGroupMeta({
-        in_system_id: systemId.value,
-        in_group_id: groupId?.value || 0,
+        in_system_id: systemId.value || 0,
+        in_group_id: groupId.value || 0,
       }),
     select: (data): GroupMeta => {
       return data[0]
     },
+    enabled: computed(() => !!systemId.value), // Only run if customer_id is truthy
     staleTime: 1000 * 60 * 5, // 5 minutes
     refetchOnMount: false,
     refetchOnWindowFocus: false,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-import { useSwitchView, SwitchView } from '@/features/switch-view'
+import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
+import { useSwitchView } from '@/features/switch-view'
 
 import { useStringSummary, usePbuList } from '@/api'
 
@@ -11,9 +11,10 @@ import { useDataTable } from '@/components/DataTable'
 import { TempCard, PowerCard, GlobalEnergyCard, SocCard, EventsCard } from '@/features/cards'
 
 import { StringTrend, GroupsAndMetrics } from '@/features/trends'
+import { StringPlot } from '@/features/plots'
 
-const route = useRoute()
-const stringId = computed(() => Number(route.params.stringId))
+const store = useBreadcrumbsStore()
+const stringId = computed(() => store.levelIds.string)
 
 const { view } = useSwitchView()
 
@@ -34,44 +35,45 @@ const { setFilter, filteredRecords, resetFilter } = useDataTable(
 </script>
 <template>
   <FlexLayout class="flex-grow gap-4">
-    <div class="min-h-[169px] w-full flex gap-4 overflow-hidden">
-      <TempCard
-        :temp="summary?.avg_temp"
-        :min="summary?.min_temp"
-        :max="summary?.max_temp"
-        :isLoading="isSummaryLoading"
-        class="w-[20%] flex-1"
-      />
-      <GlobalEnergyCard
-        :charging="summary?.avg_charge_energy"
-        :discharging="summary?.avg_discharge_energy"
-        :globalRuntime="summary?.avg_run_time_hours"
-        :isLoading="isSummaryLoading"
-        class="w-[20%] flex-1"
-      />
-      <PowerCard
-        :power="summary?.string_power"
-        :active="summary?.count_active_string"
-        :inactive="summary?.count_inactive_string"
-        :isLoading="isSummaryLoading"
-        class="w-[20%] flex-1"
-      />
-      <SocCard
-        :average="summary?.avg_soc"
-        :min="summary?.min_soc"
-        :max="summary?.max_soc"
-        :isLoading="isSummaryLoading"
-        class="w-[20%] flex-1"
-      />
-      <EventsCard
-        :events="summary?.count_event"
-        :faults="summary?.count_fault_event"
-        :warnings="summary?.count_warning_event"
-        :isLoading="isSummaryLoading"
-        class="w-[20%] flex-1"
-      />
-    </div>
-
+    <transition name="fade" mode="out-in">
+      <div class="min-h-[169px] w-full flex gap-4 overflow-hidden" v-if="view !== 'plot'">
+        <TempCard
+          :temp="summary?.avg_temp"
+          :min="summary?.min_temp"
+          :max="summary?.max_temp"
+          :isLoading="isSummaryLoading"
+          class="w-[20%] flex-1"
+        />
+        <GlobalEnergyCard
+          :charging="summary?.avg_charge_energy"
+          :discharging="summary?.avg_discharge_energy"
+          :globalRuntime="summary?.avg_run_time_hours"
+          :isLoading="isSummaryLoading"
+          class="w-[20%] flex-1"
+        />
+        <PowerCard
+          :power="summary?.string_power"
+          :active="summary?.count_active_string"
+          :inactive="summary?.count_inactive_string"
+          :isLoading="isSummaryLoading"
+          class="w-[20%] flex-1"
+        />
+        <SocCard
+          :average="summary?.avg_soc"
+          :min="summary?.min_soc"
+          :max="summary?.max_soc"
+          :isLoading="isSummaryLoading"
+          class="w-[20%] flex-1"
+        />
+        <EventsCard
+          :events="summary?.count_event"
+          :faults="summary?.count_fault_event"
+          :warnings="summary?.count_warning_event"
+          :isLoading="isSummaryLoading"
+          class="w-[20%] flex-1"
+        />
+      </div>
+    </transition>
     <div class="w-full flex flex-grow flex-col overflow-hidden">
       <div class="h-10 flex flex-none items-center justify-between">
         <slot name="filter" :setFilter="setFilter" :resetFilter="resetFilter">
@@ -83,10 +85,6 @@ const { setFilter, filteredRecords, resetFilter } = useDataTable(
               <GroupsAndMetrics />
             </div>
           </transition>
-
-          <SwitchView
-            :views="{ 'table-view': 'table', 'trend-view': 'trend', 'plot-view': 'plot' }"
-          />
         </slot>
       </div>
 
@@ -116,7 +114,9 @@ const { setFilter, filteredRecords, resetFilter } = useDataTable(
           </DataTable>
         </div>
       </div>
-      <StringTrend v-else />
+      <StringTrend v-if="view === 'trend'" />
+
+      <StringPlot v-if="view === 'plot'" />
     </div>
   </FlexLayout>
 </template>

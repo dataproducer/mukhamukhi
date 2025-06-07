@@ -29,53 +29,64 @@ const routes = [
         component: OverviewLayout,
       },
       {
-        path: '/analysis',
+        path: 'analysis',
         name: 'analysis',
         meta: { breadcrumb: 'Analysis Home' },
         component: AnalysisLayout,
         children: [
           {
-            name: 'fleet',
             path: '',
+            name: 'fleet',
             component: () => import('@/views/analysis/Fleet.vue'),
           },
           {
-            name: 'customer',
             path: 'customer/:customerId',
+            name: 'customer',
             component: () => import('@/views/analysis/Customer.vue'),
           },
           {
+            path: 'system/:systemId',
             name: 'system',
-            path: 'customer/:customerId/system/:systemId',
             component: () => import('@/views/analysis/System.vue'),
           },
           {
-            name: 'squares',
-            path: 'customer/:customerId/system/:systemId/path/:groupId*/leaf/:leafId',
-            component: () => import('@/views/analysis/Leaf.vue'),
-            children: [
-              {
-                name: 'leaf',
-                path: '',
-                component: () => import('@/views/analysis/Group.vue'),
-              },
-              {
-                name: 'string',
-                path: 'string/:stringId',
-                component: () => import('@/views/analysis/String.vue'),
-              },
-              {
-                name: 'pbu',
-                path: 'string/:stringId/pbu/:pbuId',
-                component: () => import('@/views/analysis/Pbu.vue'),
-              },
-            ],
-          },
-
-          {
-            name: 'path',
-            path: 'customer/:customerId/system/:systemId/path/:groupId*',
+            path: 'groups/:groupsId',
+            name: 'groups',
             component: () => import('@/views/analysis/Path.vue'),
+          },
+          {
+            path: 'group/:groupId',
+            name: 'group',
+            component: () => import('@/views/analysis/Group.vue'),
+            meta: { layout: 'Leaf' },
+          },
+          {
+            path: 'string/:stringId',
+            name: 'string',
+            component: () => import('@/views/analysis/String.vue'),
+            meta: { layout: 'Leaf' },
+            // children: [
+            //   {
+            //     path: ':view?',
+            //     name: 'stringView',
+            //     component: (route) => {
+            //       switch (route.params.view) {
+            //         case 'trend':
+            //           return import('@/views/analysis/features/Trend.vue')
+            //         case 'plot':
+            //           return import('@/views/analysis/features/Plot.vue')
+            //         default:
+            //           return import('@/views/analysis/features/Table.vue')
+            //       }
+            //     },
+            //   },
+            // ],
+          },
+          {
+            path: 'pbu/:stringId/:pbuId',
+            name: 'pbu',
+            component: () => import('@/views/analysis/Pbu.vue'),
+            meta: { layout: 'Leaf' },
           },
         ],
       },

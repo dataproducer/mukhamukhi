@@ -23,7 +23,7 @@ const fetchPbuList = async (params: {
   return response.data
 }
 
-export const usePbuList = (stringId: Ref<number>) => {
+export const usePbuList = (stringId: Ref<number | undefined>) => {
   const dateRange = useDateRange()
 
   const { data, isLoading, error } = useQuery<PbuListItem[], unknown, PbuListItem[]>({

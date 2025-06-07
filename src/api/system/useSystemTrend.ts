@@ -8664,7 +8664,7 @@ import type {
 //     max_soc: null,
 //   },
 // ]
-export const useSystemTrends = (systemId: Ref<number>) => {
+export const useSystemTrends = (systemId: Ref<number | undefined>) => {
   const dateRange = useDateRange()
 
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
@@ -8679,6 +8679,7 @@ export const useSystemTrends = (systemId: Ref<number>) => {
         }),
       select,
       staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+      enabled: computed(() => !!systemId.value),
     })
   }
 

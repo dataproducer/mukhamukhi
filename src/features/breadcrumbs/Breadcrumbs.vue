@@ -1,63 +1,16 @@
 <script setup lang="ts">
-import { computed, type Ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useFetchBreadcrumbs, type BreadcrumbLevel } from '@/api/'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
 
 const route = useRoute()
-const router = useRouter()
+const breadcrumbsStore = useBreadcrumbsStore()
 
-const effectiveRoute = computed(() => {
-  if (route.path === '/plot' && typeof route.query.from === 'string') {
-    const decoded = decodeURIComponent(route.query.from)
-    const resolved = router.resolve(decoded)
+// Update and fetch breadcrumbs when route changes
 
-    return {
-      query: resolved.query,
-      params: resolved.params,
-    }
-  }
-
-  return {
-    query: route.query,
-    params: route.params,
-  }
-})
-
-const customerId = computed(() => Number(effectiveRoute.value.params.customerId))
-const systemId = computed(() => Number(effectiveRoute.value.params.systemId))
-
-const groupId = computed(() =>
-  effectiveRoute.value.params.groupId
-    ? Number(route.params.groupId[effectiveRoute.value.params.groupId.length - 1])
-    : undefined,
+const totalBreadcrumbs = computed(() =>
+  breadcrumbsStore.breadcrumbs.map((b) => ({ ...b, class: [] })),
 )
-const leafId = computed(() => Number(effectiveRoute.value.params.leafId))
-const stringId = computed(() => Number(effectiveRoute.value.params.stringId))
-const pbuId = computed(() => Number(effectiveRoute.value.params.pbuId))
-
-const level: Ref<BreadcrumbLevel> = computed(() => {
-  if (pbuId.value) return 'pbu'
-  if (stringId.value) return 'string'
-  if (leafId.value) return 'group'
-  if (groupId.value) return 'group'
-  if (systemId.value) return 'system'
-  if (customerId.value) return 'customer'
-  else return ''
-})
-
-const id = computed(() => {
-  if (pbuId.value) return pbuId.value
-  if (stringId.value) return stringId.value
-  if (leafId.value) return leafId.value
-  if (groupId.value) return groupId.value
-  if (systemId.value) return systemId.value
-  if (customerId.value) return customerId.value
-  return 0
-})
-
-const { breadcrumbs } = useFetchBreadcrumbs(level, id)
-
-const totalBreadcrumbs = computed(() => breadcrumbs.value.map((b) => ({ ...b, class: [] })))
 
 const queryString = computed(() =>
   route.query ? '?' + new URLSearchParams(route.query as Record<string, string>).toString() : '',
@@ -66,19 +19,15 @@ const queryString = computed(() =>
 
 <template>
   <nav class="contained border-b-[.5px] border-border border-b-solid bg-background">
-    <ul class="h-13 inline-flex items-center gap-4">
+    <ul class="h-13 inline-flex items-center gap-2">
       <li class="w-5">
         <router-link to="/"><HomeIcon class="h-5 text-foreground" /></router-link>
       </li>
-      <li
-        v-for="(breadcrumb, index) in totalBreadcrumbs"
-        :key="index"
-        class="relative inline-flex gap-5"
-      >
+      <li v-for="(breadcrumb, index) in totalBreadcrumbs" :key="index" class="relative inline-flex">
         <ChevronIcon class="w-3 rotate-90 text-border" />
 
         <div
-          class="inline-flex gap-2 text-sm text-foreground font-bold"
+          class="inline-flex px-2 text-sm text-foreground font-bold"
           :class="breadcrumb.class"
           v-if="index === totalBreadcrumbs.length - 1"
         >

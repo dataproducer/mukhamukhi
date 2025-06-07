@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/vue-query'
 import { useDateRange } from '@/features/date-range/useDateRange'
 import type { Ref } from 'vue'
+import { computed } from 'vue'
 import api from '../api'
 
 export type SystemsList = {
@@ -27,18 +28,18 @@ const fetchSystemsList = async (params: {
   return response.data
 }
 
-export const useSystemsList = (customerId: Ref<number>) => {
+export const useSystemsList = (customerId: Ref<number | undefined>) => {
   const dateRange = useDateRange()
 
   const { data, isLoading, error } = useQuery<SystemsList[], unknown, SystemsList[]>({
     queryKey: ['get_system_list', dateRange.dateRange, customerId],
     queryFn: () =>
       fetchSystemsList({
-        in_customer_id: customerId.value,
+        in_customer_id: customerId.value || 0,
         in_start_date: dateRange.dateRange.value.startDate,
         in_end_date: dateRange.dateRange.value.endDate,
       }),
-
+    enabled: computed(() => !!customerId.value), // Only run if customerId is truthy
     staleTime: 1000 * 60 * 5, // 5 minutes
     refetchOnMount: false,
     refetchOnWindowFocus: false,

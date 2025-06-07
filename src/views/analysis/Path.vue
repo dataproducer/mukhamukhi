@@ -3,8 +3,6 @@ import { computed } from 'vue'
 import { FullTableTrend } from '@/features/full-table-trend'
 import DateRange from '@/features/date-range/DateRange.vue'
 
-import { useRoute } from 'vue-router'
-
 import { useGroupSummary, useGroupTrend, useGroupList } from '@/api'
 import { GroupCard, TempCard, PowerCard, GlobalEnergyCard, SocCard } from '@/features/cards'
 
@@ -19,11 +17,11 @@ import {
 } from '@/features/full-data-table/'
 
 import { useDateRange } from '@/features/date-range'
+import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
 
-const route = useRoute()
-
-const systemId = computed(() => Number(route.params.systemId))
-const groupId = computed(() => Number(route.params.groupId[route.params.groupId.length - 1]))
+const store = useBreadcrumbsStore()
+const systemId = computed(() => store.levelIds.system)
+const groupId = computed(() => store.levelIds.group)
 
 const { data: summary, isLoading: isSummaryLoading } = useGroupSummary(groupId)
 
@@ -52,14 +50,12 @@ const headers = computed(() => [
   },
   { key: 'avg_temp', label: 'Temp', sortByKey: 'avg_temp' },
   { key: 'avg_soc', label: 'SoC', sortByKey: 'avg_soc' },
-  // { key: 'avg_soh', label: 'SoH', sortByKey: 'avg_soh' },
+
   { key: 'status', label: 'Status', sortByKey: 'status' },
 ])
 </script>
 <template>
-  <NavBar>
-    <DateRange />
-  </NavBar>
+  <NavBar> <DateRange /> </NavBar>
   <FlexLayout class="contained flex-grow gap-9 pt-8">
     <div class="w-full flex gap-4 overflow-hidden">
       <GroupCard
@@ -114,7 +110,7 @@ const headers = computed(() => [
         <MainCell
           :label="rowData.parent_name"
           :id="`customer/${rowData.group_id}`"
-          :url="`${route.path}${rowData.is_leaf ? '/leaf' : ''}/${rowData.group_id}`"
+          :url="`/analysis/${rowData.is_leaf ? 'group' : 'groups'}/${rowData.group_id}`"
         />
       </template>
 

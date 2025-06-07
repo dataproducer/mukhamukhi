@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
 
 import { usePbuSummary, usePbuTrends } from '@/api'
 
 import { TempCard, PowerCard, SocCard } from '@/features/cards'
 
-const route = useRoute()
-const pbuId = computed(() => Number(route.params.pbuId))
-const stringId = computed(() => Number(route.params.stringId))
+const store = useBreadcrumbsStore()
+const stringId = computed(() => store.levelIds.string)
+const pbuId = computed(() => store.levelIds.pbu)
 
 const { data: summary, isLoading: isSummaryLoading } = usePbuSummary(stringId, pbuId)
 

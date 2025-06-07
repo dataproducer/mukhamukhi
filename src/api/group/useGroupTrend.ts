@@ -15,7 +15,10 @@ import type {
   Trends,
 } from '../types'
 
-export const useGroupTrend = (systemId: Ref<number>, groupId: Ref<number>) => {
+export const useGroupTrend = (
+  systemId: Ref<number | undefined>,
+  groupId: Ref<number | undefined>,
+) => {
   const dateRange = useDateRange()
 
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
@@ -30,6 +33,7 @@ export const useGroupTrend = (systemId: Ref<number>, groupId: Ref<number>) => {
           in_time_bucket: dateRange.timeBucket.value,
         }),
       select,
+      enabled: computed(() => !!groupId.value), // Only run if both systemId and groupId are truthy
       staleTime: 1000 * 60 * 5, // Cache for 5 minutes
     })
   }

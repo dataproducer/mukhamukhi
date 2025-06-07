@@ -2,9 +2,10 @@
 import { computed } from 'vue'
 import DateRange from '@/features/date-range/DateRange.vue'
 import { formatValue } from '@/utils/number'
-// import { FleetTrend } from '@/features/charts'
+
 import { useFleetSummary, useFleetList, useFleetTrends } from '@/api'
 const { trends, isLoading: isTrendsLoading } = useFleetTrends()
+import { SwitchView } from '@/features/switch-view'
 
 import {
   MainCell,
@@ -67,6 +68,7 @@ const headers = computed(() => {
 <template>
   <NavBar>
     <DateRange />
+    <SwitchView :views="{ 'table-view': 'table', 'trend-view': 'trend' }" />
   </NavBar>
   <FlexLayout class="contained flex-grow gap-9 pt-8">
     <div class="w-full flex gap-4">

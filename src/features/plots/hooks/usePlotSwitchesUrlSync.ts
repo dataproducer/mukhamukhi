@@ -1,0 +1,27 @@
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+export function usePlotSwitchesUrlSync() {
+  const route = useRoute()
+  const router = useRouter()
+
+  const overlayStringCurrent = computed({
+    get() {
+      return route.query.stringCurrent === '1'
+    },
+    set(val: boolean) {
+      router.replace({ query: { ...route.query, stringCurrent: val ? '1' : '0' } })
+    },
+  })
+
+  const singlePointHover = computed({
+    get() {
+      return route.query.singlePointHover === '1'
+    },
+    set(val: boolean) {
+      router.replace({ query: { ...route.query, singlePointHover: val ? '1' : '0' } })
+    },
+  })
+
+  return { overlayStringCurrent, singlePointHover }
+}

@@ -27,17 +27,21 @@ const fetchPbuSummary = async (params: {
   return response.data
 }
 
-export const usePbuSummary = (string_id: Ref<number>, in_pbu_position: Ref<number>) => {
+export const usePbuSummary = (
+  string_id: Ref<number | undefined>,
+  in_pbu_position: Ref<number | undefined>,
+) => {
   const dateRange = useDateRange()
 
   const { data, isLoading, error } = useQuery<PbuSummary[], unknown, PbuSummary>({
     queryKey: ['get_pbu_summary', dateRange.dateRange, in_pbu_position],
+    enabled: !!string_id.value && in_pbu_position.value !== undefined,
     queryFn: () =>
       fetchPbuSummary({
         in_start_date: dateRange.dateRange.value.startDate,
         in_end_date: dateRange.dateRange.value.endDate,
-        in_string_id: string_id.value,
-        in_pbu_position: in_pbu_position.value,
+        in_string_id: string_id?.value || 0,
+        in_pbu_position: in_pbu_position?.value || 0,
       }),
     select: (data): PbuSummary => {
       return data[0]

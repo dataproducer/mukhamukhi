@@ -15,12 +15,16 @@ import type {
   CurrentTrendResponse,
 } from '../types'
 
-export const usePbuTrends = (pbuPosition: Ref<number>, stringId: Ref<number>) => {
+export const usePbuTrends = (
+  pbuPosition: Ref<number | undefined>,
+  stringId: Ref<number | undefined>,
+) => {
   const dateRange = useDateRange()
 
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
     return useQuery<T[], unknown, TrendItem[]>({
       queryKey: [endpoint, pbuPosition, stringId, dateRange.timeBucket, dateRange.dateRange],
+      enabled: !!pbuPosition.value && !!stringId.value,
       queryFn: () =>
         fetchTrend<T>(endpoint, {
           in_pbu_position: pbuPosition.value,

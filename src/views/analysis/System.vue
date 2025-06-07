@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 
 import DateRange from '@/features/date-range/DateRange.vue'
 
@@ -8,6 +7,8 @@ import { useSystemSummary, useGroupList, useSystemTrends } from '@/api'
 
 import { FullTableTrend } from '@/features/full-table-trend'
 import { type Header } from '@/components/DataTable'
+
+import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
 
 import {
   MainCell,
@@ -26,9 +27,8 @@ import {
   SocCard,
   NameplateEnergyCard,
 } from '@/features/cards'
-const route = useRoute()
-
-const systemId = computed(() => Number(route.params.systemId))
+const store = useBreadcrumbsStore()
+const systemId = computed(() => store.levelIds.system)
 
 const { data: summary, isLoading: isSummaryLoading } = useSystemSummary(systemId)
 const { data: list } = useGroupList(systemId)
@@ -110,7 +110,8 @@ const { trends, isLoading: isTrendsLoading } = useSystemTrends(systemId)
       <template #parent_name="{ rowData }">
         <MainCell
           :label="rowData.parent_name"
-          :id="`path/${rowData.is_leaf ? 'leaf/' : ''}${rowData.group_id}`"
+          :id="rowData.group_id"
+          :url="`/analysis/groups/${rowData.group_id}`"
         />
       </template>
 

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/vue-query'
 import { useDateRange } from '@/features/date-range/useDateRange'
 import { type Ref } from 'vue'
+import { computed } from 'vue'
 import api from '../api'
 
 export type StringListItem = {
@@ -22,14 +23,15 @@ const fetchStringList = async (params: {
   return response.data
 }
 
-export const useStringList = (groupId: Ref<number>) => {
+export const useStringList = (groupId: Ref<number | undefined>) => {
   const dateRange = useDateRange()
 
   const { data, isLoading, error } = useQuery<StringListItem[], unknown, StringListItem[]>({
     queryKey: ['get_string_list', dateRange.dateRange, groupId],
+    enabled: computed(() => !!groupId.value),
     queryFn: () =>
       fetchStringList({
-        in_group_id: groupId.value,
+        in_group_id: groupId?.value || 0,
         in_start_date: dateRange.dateRange.value.startDate,
         in_end_date: dateRange.dateRange.value.endDate,
       }),

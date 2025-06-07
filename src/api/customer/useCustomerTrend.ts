@@ -14,15 +14,16 @@ import type {
   Trends,
 } from '../types'
 
-export const useCustomerTrends = (customerId: Ref<number>) => {
+export const useCustomerTrends = (customerId: Ref<number | undefined>) => {
   const dateRange = useDateRange()
 
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
     return useQuery<T[], unknown, TrendItem[]>({
       queryKey: [endpoint, customerId, dateRange.timeBucket, dateRange.dateRange],
+      enabled: computed(() => !!customerId.value), // Only run if customerId is truthy
       queryFn: () =>
         fetchTrend<T>(endpoint, {
-          in_customer_id: customerId.value,
+          in_customer_id: customerId.value || 0,
           in_start_date: dateRange.dateRange.value.startDate,
           in_end_date: dateRange.dateRange.value.endDate,
           in_time_bucket: dateRange.timeBucket.value,

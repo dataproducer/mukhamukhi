@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/vue-query'
 import { useDateRange } from '@/features/date-range/useDateRange'
-import { type Ref } from 'vue'
+import { computed, type Ref } from 'vue'
 import api from '../api'
 
 export type GroupSummary = {
@@ -36,16 +36,17 @@ const fetchGroupSummary = async (params: {
   return response.data
 }
 
-export const useGroupSummary = (group_id: Ref<number>) => {
+export const useGroupSummary = (group_id: Ref<number | undefined>) => {
   const dateRange = useDateRange()
 
   const { data, isLoading, error } = useQuery<GroupSummary[], unknown, GroupSummary>({
     queryKey: ['get_group_summary', dateRange.dateRange, group_id],
+    enabled: computed(() => !!group_id.value), // Only run if group_id is defined
     queryFn: () =>
       fetchGroupSummary({
         in_start_date: dateRange.dateRange.value.startDate,
         in_end_date: dateRange.dateRange.value.endDate,
-        in_group_id: group_id.value,
+        in_group_id: group_id.value || 0,
       }),
     select: (data): GroupSummary => {
       return data[0]

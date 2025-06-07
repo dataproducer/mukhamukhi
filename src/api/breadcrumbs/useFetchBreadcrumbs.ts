@@ -1,9 +1,10 @@
-import { type Ref, computed, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoute } from 'vue-router'
 import api from '../api'
 
 export type Breadcrumb = { label: string; url: string }
+export type BreadcrumbLevel = '' | 'customer' | 'system' | 'groups' | 'group' | 'string' | 'pbu'
 type ApiBreadcrumb = {
   id: number
   name: string
@@ -30,100 +31,131 @@ type ApiBreadcrumb = {
     ]
   }
 }
-
-export type BreadcrumbLevel = '' | 'customer' | 'system' | 'groups' | 'group' | 'string' | 'pbu'
 type ApiResponse = ApiBreadcrumb[]
 
-const levels = ['', 'customer', 'system', 'groups', 'group', 'string', 'pbu'] as const
+const levels: BreadcrumbLevel[] = ['', 'customer', 'system', 'groups', 'group', 'string', 'pbu']
 
-const fetchBreadcrumbs = async (params: {
-  in_level: BreadcrumbLevel
-  in_id: number
-  in_pos?: number
-}): Promise<ApiResponse> => {
-  const response = await api.get<ApiResponse>('/rpc/get_breadcrumbs', { params })
-  return response.data
+function inferLevelAndIdFromRoute(route: ReturnType<typeof useRoute>) {
+  const segments = route.path.split('/').filter(Boolean)
+  const analysisIdx = segments.indexOf('analysis')
+  const level = segments[analysisIdx + 1] as BreadcrumbLevel
+  const id = Number(segments[analysisIdx + 2]) || 0
+  const pos = segments[analysisIdx + 3] ? Number(segments[analysisIdx + 3]) : undefined
+  return { level, id, pos }
+}
+
+function computeLevelIdsFromApi(data: ApiBreadcrumb | undefined) {
+  // Returns an object: { customer, system, groups, group, string, pbu }
+  const ids: Record<BreadcrumbLevel, number | undefined> = {
+    '': undefined,
+    customer: undefined,
+    system: undefined,
+    groups: undefined,
+    group: undefined,
+    string: undefined,
+    pbu: undefined,
+  }
+  if (!data) return ids
+  ids.customer = data.id
+  if (data.systems) {
+    ids.system = data.systems.id
+    if (data.systems.groups) {
+      ids.groups = undefined // Not a single id, but could be set to first group if needed
+      const lastGroup = data.systems.groups[data.systems.groups.length - 1]
+      if (lastGroup) {
+        ids.group = lastGroup.id
+        if (lastGroup.strings) {
+          ids.string = lastGroup.strings[0]?.id
+        }
+        if (lastGroup.pbus) {
+          ids.pbu = lastGroup.pbus.id
+        }
+      }
+    }
+  }
+  return ids
 }
 
 export const useFetchBreadcrumbs = (
-  level: Ref<BreadcrumbLevel>,
-  id?: Ref<number>,
   base: Breadcrumb = { label: 'Analysis Home', url: '/analysis' },
 ) => {
   const route = useRoute()
-  const lastBreadcrumbs = ref<Breadcrumb[]>([]) // Cache for the last breadcrumbs
-  const in_id = computed(
-    () => (level.value === 'pbu' ? Number(route.params.stringId) : id?.value) || 0,
-  )
-  const in_pos = computed(() => Number(route.params.pbuId) || undefined)
+  const { level, id, pos } = inferLevelAndIdFromRoute(route)
+
+  const in_level = ref<BreadcrumbLevel>(level)
+  const in_id = ref<number>(id)
+  const in_pos = ref<number | undefined>(pos)
+
   const {
-    data: breadcrumbsData,
+    data: apiData,
     isLoading: isBreadcrumbsLoading,
     error: breadcrumbsError,
   } = useQuery<ApiBreadcrumb[], unknown, ApiBreadcrumb>({
-    queryKey: ['get_breadcrumbs', level, in_id, in_pos],
+    queryKey: ['get_breadcrumbs', in_level, in_id, in_pos],
     queryFn: () => {
-      return fetchBreadcrumbs({
-        in_level: level.value,
-        in_id: in_id.value,
-        in_pos: in_pos.value,
-      })
+      return api
+        .get<ApiResponse>('/rpc/get_breadcrumbs', {
+          params: {
+            in_level: in_level.value,
+            in_id: in_id.value,
+            in_pos: in_pos.value,
+          },
+        })
+        .then((r) => r.data)
     },
-    select: (data) => {
-      return data[0]
-    },
-
+    select: (data) => data[0],
     staleTime: 1000 * 60 * 5, // 5 minutes
     refetchOnMount: false,
     refetchOnWindowFocus: false,
   })
 
+  const levelIds = computed(() => computeLevelIdsFromApi(apiData.value))
+
   const breadcrumbs = computed(() => {
-    const ret = [base]
-
-    if (!breadcrumbsData.value) {
-      const stored = (lastBreadcrumbs.value || []).slice(0, levels.indexOf(level.value) + 1)
-      return stored.length ? stored : ret
+    // Always start with the provided base breadcrumb
+    const ret: Breadcrumb[] = [base]
+    if (!apiData.value) return ret
+    // Build flat URLs: {level}/{id}
+    if (levelIds.value.customer) {
+      ret.push({ label: apiData.value.name, url: `customer/${levelIds.value.customer}` })
     }
-
-    let url = base.url
-    if (breadcrumbsData.value.name) {
-      url = `${url}/customer/${breadcrumbsData.value.id}`
-      ret.push({ label: breadcrumbsData.value.name, url: url })
+    if (levelIds.value.system) {
+      ret.push({ label: apiData.value.systems?.name || '', url: `system/${levelIds.value.system}` })
     }
-    if (breadcrumbsData.value.systems) {
-      url = `${url}/system/${breadcrumbsData.value.systems.id}`
-      ret.push({ label: breadcrumbsData.value.systems.name, url: url })
-    }
-
-    if (breadcrumbsData.value.systems?.groups) {
-      url = `${url}/path`
-      for (const group of breadcrumbsData.value.systems.groups) {
-        url = `${url}${group.is_leaf ? '/leaf' : ''}/${group.id}`
-        ret.push({ label: group.type + ' #' + group.name, url: url })
+    if (apiData.value.systems?.groups) {
+      for (const group of apiData.value.systems.groups) {
+        ret.push({
+          label: group.type + ' #' + group.name,
+          url: `${group.is_leaf ? 'leaf' : 'group'}/${group.id}`,
+        })
       }
-
-      const lastGroup =
-        breadcrumbsData.value.systems.groups[breadcrumbsData.value.systems.groups.length - 1]
-
+      const lastGroup = apiData.value.systems.groups[apiData.value.systems.groups.length - 1]
       if (lastGroup.strings) {
-        url = `${url}/string/${lastGroup.strings[0].id}`
-        ret.push({ label: 'String #' + lastGroup.strings[0].num.toString(), url: url })
+        ret.push({
+          label: 'String #' + lastGroup.strings[0].num.toString(),
+          url: `string/${lastGroup.strings[0].id}`,
+        })
       }
       if (lastGroup.pbus) {
-        url = `${url}/pby/${lastGroup.pbus.id}`
-        ret.push({ label: 'PBU #' + lastGroup.pbus.num.toString(), url: url })
+        ret.push({
+          label: 'PBU #' + lastGroup.pbus.num.toString(),
+          url: `pbu/${lastGroup.pbus.id}`,
+        })
       }
     }
-
-    lastBreadcrumbs.value = ret
-    return ret
+    // Prepend '/analysis/' to all except the base, and ensure base.url is used for the first breadcrumb
+    return ret.map((b, i) =>
+      i === 0 ? { ...b, url: base.url } : { ...b, url: `${base.url}/${b.url}` },
+    )
   })
 
   const isLoading = computed(() => isBreadcrumbsLoading.value)
   const error = computed(() => breadcrumbsError.value)
   return {
-    level,
+    level: in_level,
+    id: in_id,
+    pos: in_pos,
+    levelIds,
     breadcrumbs,
     isLoading,
     error,

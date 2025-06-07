@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+
 import { formatValue } from '@/utils/number'
 
 import { useDateRange } from '@/features/date-range'
@@ -9,6 +9,8 @@ import DateRange from '@/features/date-range/DateRange.vue'
 import { useCustomerSummary, useSystemsList, useCustomerTrends } from '@/api'
 
 import { FullTableTrend } from '@/features/full-table-trend'
+
+import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
 
 import {
   MainCell,
@@ -28,10 +30,11 @@ import {
   NameplateEnergyCard,
 } from '@/features/cards'
 
-const route = useRoute()
-const parentPath = computed(() => route.path.replace(/\/$/, ''))
+// const route = useRoute()
+const store = useBreadcrumbsStore()
+const customerId = computed(() => store.levelIds.customer)
 
-const customerId = computed(() => Number(route.params.customerId))
+// const customerId = computed(() => Number(route.params.customerId))
 
 const { data: summary, isLoading: isSummaryLoading } = useCustomerSummary(customerId)
 const { data: list } = useSystemsList(customerId)
@@ -113,7 +116,7 @@ const { trends, isLoading: isTrendsLoading } = useCustomerTrends(customerId)
         <MainCell
           :label="rowData.system_name"
           :id="rowData.system_id"
-          :url="`${parentPath}/system/${rowData.system_id}`"
+          :url="`/analysis/system/${rowData.system_id}`"
         />
       </template>
       <template #totalEnergy="{ rowData }">

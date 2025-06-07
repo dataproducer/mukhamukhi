@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/vue-query'
 import { useDateRange } from '@/features/date-range/useDateRange'
-import { type Ref } from 'vue'
+import { type Ref, computed } from 'vue'
 import api from '../api'
 
 export type CustomerSummary = {
@@ -41,7 +41,7 @@ const fetchCustomerSummary = async (params: {
   return response.data
 }
 
-export const useCustomerSummary = (customer_id: Ref<number>) => {
+export const useCustomerSummary = (customer_id: Ref<number | undefined>) => {
   const dateRange = useDateRange()
 
   const { data, isLoading, error } = useQuery<CustomerSummary[], unknown, CustomerSummary>({
@@ -50,11 +50,12 @@ export const useCustomerSummary = (customer_id: Ref<number>) => {
       fetchCustomerSummary({
         in_start_date: dateRange.dateRange.value.startDate,
         in_end_date: dateRange.dateRange.value.endDate,
-        in_customer_id: customer_id.value,
+        in_customer_id: customer_id.value || 0,
       }),
     select: (data): CustomerSummary => {
       return data[0]
     },
+    enabled: computed(() => !!customer_id.value), // Only run if customer_id is truthy
     staleTime: 1000 * 60 * 5, // 5 minutes
     refetchOnMount: false,
     refetchOnWindowFocus: false,

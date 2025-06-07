@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/vue-query'
 import { useDateRange } from '@/features/date-range/useDateRange'
-import { type Ref } from 'vue'
+import { type Ref, computed } from 'vue'
 import api from '../api'
 
 export type SystemSummary = {
@@ -48,7 +48,7 @@ const fetchSystemSummary = async (params: {
   return response.data
 }
 
-export const useSystemSummary = (system_id: Ref<number>) => {
+export const useSystemSummary = (system_id: Ref<number | undefined>) => {
   const dateRange = useDateRange()
 
   const { data, isLoading, error } = useQuery<SystemSummary[], unknown, SystemSummary>({
@@ -62,6 +62,7 @@ export const useSystemSummary = (system_id: Ref<number>) => {
     select: (data): SystemSummary => {
       return data[0]
     },
+    enabled: computed(() => !!system_id.value), // Only run if system_id is truthy
     staleTime: 1000 * 60 * 5, // 5 minutes
     refetchOnMount: false,
     refetchOnWindowFocus: false,

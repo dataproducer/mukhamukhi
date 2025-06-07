@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/vue-query'
 import { useDateRange } from '@/features/date-range/useDateRange'
-import type { Ref } from 'vue'
+import { computed, type Ref } from 'vue'
 import api from '../api'
 
 export type GroupList = {
@@ -33,14 +33,17 @@ const fetchGroupList = async (params: {
   return response.data
 }
 
-export const useGroupList = (systemId: Ref<number>, groupId?: Ref<number>) => {
+export const useGroupList = (
+  systemId: Ref<number | undefined>,
+  groupId?: Ref<number | undefined>,
+) => {
   const dateRange = useDateRange()
 
   const { data, isLoading, error } = useQuery<GroupList[], unknown, GroupList[]>({
     queryKey: ['get_group_list', dateRange.dateRange, systemId, groupId],
     queryFn: () =>
       fetchGroupList({
-        in_system_id: systemId.value,
+        in_system_id: systemId.value || 0,
         in_group_id: groupId?.value || 0,
         in_start_date: dateRange.dateRange.value.startDate,
         in_end_date: dateRange.dateRange.value.endDate,
@@ -49,6 +52,7 @@ export const useGroupList = (systemId: Ref<number>, groupId?: Ref<number>) => {
     staleTime: 1000 * 60 * 5, // 5 minutes
     refetchOnMount: false,
     refetchOnWindowFocus: false,
+    enabled: computed(() => !!systemId.value), // Only run if systemId is defined
   })
 
   return {
