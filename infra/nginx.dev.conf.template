@@ -24,6 +24,11 @@ server {
     listen 80;
     server_name _;
 
+    # Simulate K8s behavior - redirect root to landing
+    location = / {
+        return 302 /landing;
+    }
+
     # API requests
     location /api/ {
         proxy_pass http://host.docker.internal:${API_PORT}/;
