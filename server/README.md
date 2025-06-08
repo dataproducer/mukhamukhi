@@ -36,6 +36,7 @@ LOG_LEVEL=error # For production (minimal logging)
 
 - `GET /health` - Health check endpoint
 - `GET /logout` - OAuth2/Cognito logout with redirect
+- `GET /landing` - Landing page (redirects to `/overview` if authenticated)
 - `GET /*` - Serves Vue.js static files
 
 ## Authentication Flow
@@ -50,6 +51,10 @@ LOG_LEVEL=error # For production (minimal logging)
    - Extracts `name` field from token payload
    - Sets `auth_name` cookie for frontend use
    - Clears cookie if no valid token present
+
+### Landing Page Behavior
+- When auth layer redirects all traffic to `/landing` (e.g., from root `/`), authenticated users are automatically redirected to `/overview`
+- Unauthenticated users see the landing page normally
 
 ### Unauthenticated Access
 When `_oauth2_proxy` cookie is not present:

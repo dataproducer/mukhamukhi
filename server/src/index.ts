@@ -7,6 +7,13 @@ import { logout } from './logout';
 import { logger } from './logger';
 import { config } from './config';
 
+// Extend Express Request type
+declare module 'express-serve-static-core' {
+  interface Request {
+    isAuthenticated?: boolean;
+  }
+}
+
 const app = express();
 const PORT = config.port;
 
@@ -14,6 +21,12 @@ const PORT = config.port;
 const AUTH_HEADER_NAME = config.authHeader;
 
 app.use(cookieParser());
+
+// Authentication check middleware
+app.use((req: Request, res: Response, next: NextFunction) => {
+  req.isAuthenticated = !!req.cookies['_oauth2_proxy'];
+  next();
+});
 
 const distPath = path.join(__dirname, '../dist');
 
@@ -23,11 +36,20 @@ app.get('/health', healthCheck(distPath));
 // Logout endpoint
 app.get('/logout', logout);
 
+// Landing page redirect for authenticated users
+app.get('/landing', (req: Request, res: Response, next: NextFunction) => {
+  if (req.isAuthenticated) {
+    logger.info('Authenticated user accessing /landing, redirecting to /overview');
+    return res.redirect('/overview');
+  }
+  next();
+});
+
 app.use((req: Request, res: Response, next: NextFunction) => {
   logger.http(`Receiving request for path "${req.path}"`);
   
-  // Check for _oauth2_proxy cookie first
-  if (!req.cookies['_oauth2_proxy']) {
+  // Check authentication status
+  if (!req.isAuthenticated) {
     logger.debug(`No _oauth2_proxy cookie found. Redirecting to /landing`);
     
     // Allow access to landing page and health check
@@ -39,7 +61,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     return res.redirect('/landing');
   }
 
-  // Process JWT from header if _oauth2_proxy exists
+  // Process JWT from header if authenticated
   const authHeader = req.headers[AUTH_HEADER_NAME.toLowerCase()];
   
   if (!authHeader) {
