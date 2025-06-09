@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, nextTick, onMounted, watch } from 'vue'
+import { computed, ref, nextTick, onMounted, watch, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { useStringPlot, type } from '@/api/string/useStringPlot'
 import Plotly from 'plotly.js-dist'
 import type { Data } from 'plotly.js'
 import {
@@ -10,11 +11,42 @@ import {
   usePlotSwitchesUrlSync,
 } from './hooks'
 
+// const trace: Partial<Plotly.PlotData> = {
+//   x: [/* array of x-values: numbers, strings, or Date objects */],
+//   y: [/* array of y-values: numbers or null */],
+//   type: 'scatter', // could also be 'bar', 'box', etc.
+//   mode: 'lines', // or 'markers', 'lines+markers', etc.
+//   name: 'Label for legend',
+//   line: {
+//     color: '#hex',    // optional
+//     width: number,    // optional
+//     shape: 'linear' | 'spline' | 'hv' | 'vh' | 'hvh' | 'vhv', // optional
+//   },
+//   visible: true | false | 'legendonly',
+//   hoverinfo: 'x+y+name' | 'none' | etc., // optional
+//   showlegend: true | false, // optional
+//   // ... other style or data options
+// }
+
+const route = useRoute()
+const stringId = computed(
+  () =>
+    Number(
+      Array.isArray(route.params.stringId) ? route.params.stringId[0] : route.params.stringId,
+    ) || 0,
+)
+
 // RANGE OPTIONS
 const { start, end } = usePlotDateUrlSync()
 
 // MEASURES OPTIONS
 const measures = usePlotMeasuresUrlSync()
+
+const {
+  stringCurrent,
+  measure: measure1,
+  isLoading,
+} = useStringPlot(stringId, measures.measure1 as Ref)
 
 // CHART OPTIONS
 const { overlayStringCurrent, singlePointHover } = usePlotSwitchesUrlSync()
@@ -23,70 +55,6 @@ const pbus = computed(() =>
   Array.from({ length: 28 }, (_, i) => ({ label: `${i + 1}`, id: i + 1 })),
 )
 
-// const { trends, isLoading } = useStringDetailedTrends(stringId)
-
-// const getTraces = (data: TrendGroupData[]) => {
-//   if (!data) return []
-//   const traces = []
-//   for (const metric of props.metrics) {
-//     for (const group of data) {
-//       const isVisible =
-//         trendStore.selectedMetrics.includes(metric) &&
-//         trendStore.selectedGroups.includes(group.groupId)
-
-//       traces.push({
-//         type: 'scatter3d',
-//         mode: 'lines',
-//         name: `${group.groupName} - ${metric}`,
-//         x: group.values.map((v) => v.date),
-//         y: Array(group.values.length).fill(group.groupName),
-//         z: group.values.map((v) => v[metric as keyof TrendDataPoint]),
-//         line: {
-//           width: 4,
-//           color: metric.includes('avg') ? greenery : metric.includes('min') ? forest : pear,
-//         },
-//         opacity: isVisible ? 1 : 0.001,
-//         showlegend: true,
-//       })
-//     }
-//   }
-//   return traces as Partial<Plotly.PlotData>[]
-// }
-
-// const plotChart = () => {
-//   Plotly.newPlot('plotly-container', getTraces(props.series), layout.value, {
-//     displayModeBar: false,
-//   }).then(() => {
-//     const el = document.getElementById('plotly-container') as Plotly.PlotlyHTMLElement
-//     if (el) {
-//       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//       el.on('plotly_relayout', (eventData: any) => {
-//         if (eventData['scene.camera']) {
-//           savedCamera = eventData['scene.camera']
-//         }
-//       })
-//     }
-//   })
-// }
-
-// Simulate data: 29 series, hourly over 6,000 hours
-const hours = [...Array(100).keys()].map((i) => new Date(Date.now() + i * 3600000))
-const plotlyData: Array<{ name: string; values: [number, number | null][] }> = Array.from(
-  { length: 29 },
-  (_, i) => ({
-    name: `Element ${i + 1}`,
-    values: hours.flatMap((h) =>
-      Math.random() < 0.4
-        ? [] // simulate missing point
-        : [[h.getTime(), Math.random() < 0.1 ? null : Math.random() * 100]],
-    ),
-  }),
-)
-
-// Generate random data for String Current (29th element)
-const stringCurrentData = hours.map((h) => [h.getTime(), Math.random() * 100])
-
-// Track PBU status (on/off) locally
 const { pbuStatus } = usePlotPbusUrlSync(pbus.value.length)
 const selectPBUMode = ref<boolean | null>(null)
 const handlePBUSelection = (pbuId: number, start?: boolean) => {
@@ -106,61 +74,35 @@ const renderPlotly = async () => {
   if (!el) return
   const traces: Data[] = []
 
-  // Always create all PBU traces
-  plotlyData.forEach((d, i) => {
-    const cleaned = d.values.filter(
-      (v) =>
-        Array.isArray(v) &&
-        v.length === 2 &&
-        typeof v[0] === 'number' &&
-        typeof v[1] === 'number' &&
-        !isNaN(v[1]),
-    ) as [number, number][]
-    let points = cleaned
-    if (points.length === 1) {
-      const [x, y] = points[0]
-      points = [
-        [x - 3600000, y],
-        [x, y],
-      ]
-    }
-    traces.push({
-      x: points.map((v) => new Date(v[0])),
-      y: points.map((v) => v[1]),
-      type: 'scatter',
-      mode: 'lines',
-      name: d.name,
-      line: { color: pbuPalette[i], width: 2 },
-      visible: pbuStatus.value[i + 1] ? true : 'legendonly',
-    })
-  })
-
-  // Always create String Current trace
-  const cleaned = stringCurrentData.filter(
-    (v) =>
-      Array.isArray(v) &&
-      v.length === 2 &&
-      typeof v[0] === 'number' &&
-      typeof v[1] === 'number' &&
-      !isNaN(v[1]),
-  ) as [number, number][]
-  let points = cleaned
-  if (points.length === 1) {
-    const [x, y] = points[0]
-    points = [
-      [x - 3600000, y],
-      [x, y],
-    ]
-  }
   traces.push({
-    x: points.map((v) => new Date(v[0])),
-    y: points.map((v) => v[1]),
+    x: stringCurrent.value!.x.map((ts: string) => new Date(ts)),
+    y: stringCurrent.value!.y,
     type: 'scatter',
     mode: 'lines',
-    name: 'String Current',
-    line: { color: 'black', width: 2 },
-    visible: overlayStringCurrent.value ? true : 'legendonly',
+    name: `String Current}`,
+    line: { color: '#000', width: 3 },
+    visible: overlayStringCurrent.value,
+    hoverinfo: 'x+y+name',
+    showlegend: false,
   })
+
+  measure1.value.forEach((trace, pos) => {
+    traces.push({
+      x: trace.x.map((ts: string) => new Date(ts)),
+      y: trace.y,
+      type: 'scatter',
+      mode: 'lines',
+      name: `PBU ${trace.id}`,
+      line: { color: pbuPalette[pos] || '#000', width: 2 },
+      visible: pbuStatus.value[pos],
+      hoverinfo: 'x+y+name',
+      showlegend: false,
+    })
+
+    // x: stringCurrent?.value.x.map((ts: string) => new Date(ts)) || [],
+    // y: stringCurrent?.value.y,
+  })
+  console.log(traces)
 
   Plotly.react(
     el,
@@ -182,13 +124,12 @@ const renderPlotly = async () => {
   )
 }
 
-onMounted(() => {
-  renderPlotly()
-})
+// onMounted(() => {
+//   renderPlotly()
+// })
 
-watch([start, end, singlePointHover, overlayStringCurrent], () => {
-  console.log('start, end', start, end)
-  renderPlotly()
+watch([start, end, singlePointHover, overlayStringCurrent, measure1, isLoading], () => {
+  if (!isLoading.value && measure1) renderPlotly()
 })
 
 const pbuPalette = [
@@ -233,7 +174,7 @@ const pbuPalette = [
         <li
           v-for="pbu in pbus"
           :key="pbu.id"
-          class="flex cursor-pointer select-none items-center gap-3 transition-opacity"
+          class="whitespace- flex cursor-pointer select-none items-center gap-3 transition-opacity"
           :class="pbuStatus[pbu.id] ? 'opacity-100' : 'opacity-30'"
           @mousedown="handlePBUSelection(pbu.id, true)"
           @mouseenter="handlePBUSelection(pbu.id)"

@@ -17,6 +17,9 @@ import {
   usePlotSwitchesUrlSync,
 } from '@/features/plots/hooks'
 
+const router = useRouter()
+const route = useRoute()
+
 const { view } = useSwitchView()
 
 const isSidebarOpen = ref(true)
@@ -52,7 +55,13 @@ const availableMeasures2 = computed(() => {
 const { overlayStringCurrent, singlePointHover } = usePlotSwitchesUrlSync()
 
 const store = useBreadcrumbsStore()
-const stringId = computed(() => store.levelIds.string)
+const stringId = computed(
+  () =>
+    Number(
+      Array.isArray(route.params.stringId) ? route.params.stringId[0] : route.params.stringId,
+    ) || 0,
+)
+
 const groupId = computed(() => store.levelIds.group)
 const pbuId = computed(() => store.levelIds.pbu)
 
@@ -68,9 +77,6 @@ const strings = computed(
 const pbus = computed(() =>
   Array.from({ length: 28 }, (_, i) => ({ label: `${i + 1}`, id: i + 1 })),
 )
-
-const router = useRouter()
-const route = useRoute()
 
 const handleButtonClick = (value: number, level: string) => {
   const updatedParams = { ...route.params }

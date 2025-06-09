@@ -35,53 +35,54 @@ const { setFilter, filteredRecords, resetFilter } = useDataTable(
 </script>
 <template>
   <FlexLayout class="flex-grow gap-4">
-    <transition name="fade" mode="out-in">
-      <div class="min-h-[169px] w-full flex gap-4 overflow-hidden" v-if="view !== 'plot'">
-        <TempCard
-          :temp="summary?.avg_temp"
-          :min="summary?.min_temp"
-          :max="summary?.max_temp"
-          :isLoading="isSummaryLoading"
-          class="w-[20%] flex-1"
-        />
-        <GlobalEnergyCard
-          :charging="summary?.avg_charge_energy"
-          :discharging="summary?.avg_discharge_energy"
-          :globalRuntime="summary?.avg_run_time_hours"
-          :isLoading="isSummaryLoading"
-          class="w-[20%] flex-1"
-        />
-        <PowerCard
-          :power="summary?.string_power"
-          :active="summary?.count_active_string"
-          :inactive="summary?.count_inactive_string"
-          :isLoading="isSummaryLoading"
-          class="w-[20%] flex-1"
-        />
-        <SocCard
-          :average="summary?.avg_soc"
-          :min="summary?.min_soc"
-          :max="summary?.max_soc"
-          :isLoading="isSummaryLoading"
-          class="w-[20%] flex-1"
-        />
-        <EventsCard
-          :events="summary?.count_event"
-          :faults="summary?.count_fault_event"
-          :warnings="summary?.count_warning_event"
-          :isLoading="isSummaryLoading"
-          class="w-[20%] flex-1"
-        />
-      </div>
-    </transition>
+    <!-- <transition name="fade" mode="out-in"> -->
+    <div class="min-h-[169px] w-full flex gap-4 overflow-hidden" v-if="view !== 'plot'">
+      <TempCard
+        :temp="summary?.avg_temp"
+        :min="summary?.min_temp"
+        :max="summary?.max_temp"
+        :isLoading="isSummaryLoading"
+        class="w-[20%] flex-1"
+      />
+      <GlobalEnergyCard
+        :charging="summary?.avg_charge_energy"
+        :discharging="summary?.avg_discharge_energy"
+        :globalRuntime="summary?.avg_run_time_hours"
+        :isLoading="isSummaryLoading"
+        class="w-[20%] flex-1"
+      />
+      <PowerCard
+        :power="summary?.string_power"
+        :active="summary?.count_active_string"
+        :inactive="summary?.count_inactive_string"
+        :isLoading="isSummaryLoading"
+        class="w-[20%] flex-1"
+      />
+      <SocCard
+        :average="summary?.avg_soc"
+        :min="summary?.min_soc"
+        :max="summary?.max_soc"
+        :isLoading="isSummaryLoading"
+        class="w-[20%] flex-1"
+      />
+      <EventsCard
+        :events="summary?.count_event"
+        :faults="summary?.count_fault_event"
+        :warnings="summary?.count_warning_event"
+        :isLoading="isSummaryLoading"
+        class="w-[20%] flex-1"
+      />
+    </div>
+    <!-- </transition> -->
+
     <div class="w-full flex flex-grow flex-col overflow-hidden">
-      <div class="h-10 flex flex-none items-center justify-between">
+      <div class="h-10 flex flex-none items-center justify-between" v-if="view !== 'plot'">
         <slot name="filter" :setFilter="setFilter" :resetFilter="resetFilter">
           <transition name="fade" mode="out-in">
             <div v-if="view === 'table'">
               <DataTableFilter @filter="setFilter" @reset="resetFilter" v-if="view === 'table'" />
             </div>
-            <div v-else>
+            <div v-else-if="view === 'trend'">
               <GroupsAndMetrics />
             </div>
           </transition>
@@ -114,8 +115,9 @@ const { setFilter, filteredRecords, resetFilter } = useDataTable(
           </DataTable>
         </div>
       </div>
+      <!-- string trend-->
       <StringTrend v-if="view === 'trend'" />
-
+      <!-- string plot-->
       <StringPlot v-if="view === 'plot'" />
     </div>
   </FlexLayout>
