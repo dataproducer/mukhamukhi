@@ -114,6 +114,7 @@ graph LR
 #### Components and Authentication Flow
 
 - **Nginx Reverse Proxy**: Acts as the entry point, routing requests based on path:
+  - Redirects root `/` to `/landing` to simulate K8s authentication layer behavior
   - Routes `/api/*` requests to the SSH tunnel container that connects to the remote API
   - Routes all other requests to the Express server
   - Simulates OAuth2 authentication by setting `_oauth2_proxy` cookie when `API_BEARER_TOKEN` is configured
