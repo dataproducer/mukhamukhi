@@ -6,6 +6,7 @@ export const useSwitchView = (initialView?: 'table') => {
   const router = useRouter()
 
   const setView = (value: string) => {
+    const view = value
     // if (value === 'plot') {
     //   return router.push({
     //     path: '/plot',
@@ -14,6 +15,8 @@ export const useSwitchView = (initialView?: 'table') => {
     //     },
     //   })
     // }
+    // hack
+
     // If we're currently in /plot and have a "from", decode and redirect back
     if (route.path === '/plot' && typeof route.query.from === 'string') {
       const url = new URL(decodeURIComponent(route.query.from), window.location.origin)
@@ -31,11 +34,14 @@ export const useSwitchView = (initialView?: 'table') => {
     router.push({
       query: {
         ...route.query,
-        view: value,
+        view,
       },
     })
   }
-  if (initialView) setView(initialView)
+
+  if (route.query.view === 'plot' && !['string', 'pbu'].includes(route.name as string)) {
+    setView(initialView || 'table')
+  }
 
   const view = computed(() => {
     if (route.path === '/plot') return 'plot'

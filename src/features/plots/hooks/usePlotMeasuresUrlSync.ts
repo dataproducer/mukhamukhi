@@ -2,7 +2,6 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const availableMeasures = [
-  { label: 'No Measure', value: null },
   { label: 'Temperature', value: 'temp' },
   { label: 'SoC', value: 'soc' },
   { label: 'Voltage', value: 'voltage' },

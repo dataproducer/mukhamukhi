@@ -45,7 +45,7 @@ const { view } = useSwitchView()
           </div>
           <div v-else>&nbsp;</div>
         </transition>
-        <SwitchView :views="{ 'table-view': 'table', 'trend-view': 'trend' }" />
+        <!-- <SwitchView :views="{ 'table-view': 'table', 'trend-view': 'trend' }" /> -->
       </slot>
     </div>
 
