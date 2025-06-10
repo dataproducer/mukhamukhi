@@ -120,7 +120,7 @@ const headers = computed(() => {
         <MainCell
           :label="rowData.system_name"
           :id="rowData.system_id"
-          :url="`${parentPath}/customer/${rowData.customer_id}/system/${rowData.system_id}`"
+          :url="`${parentPath}/system/${rowData.system_id}`"
         />
       </template>
       <template #totalEnergy="{ rowData }">

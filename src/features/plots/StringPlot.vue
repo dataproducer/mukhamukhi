@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, nextTick, onMounted, watch, type Ref } from 'vue'
+import { computed, ref, nextTick, onMounted, onUnmounted, watch, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { useStringPlot, type } from '@/api/string/useStringPlot'
+import { useStringPlot } from '@/api/string/useStringPlot'
 import Plotly from 'plotly.js-dist'
 import type { Data } from 'plotly.js'
 import {
@@ -45,8 +45,14 @@ const measures = usePlotMeasuresUrlSync()
 const {
   stringCurrent,
   measure: measure1,
-  isLoading,
+  isLoading: isLoading1,
 } = useStringPlot(stringId, measures.measure1 as Ref)
+
+const { measure: measure2, isLoading: isLoading2 } = useStringPlot(
+  stringId,
+  measures.measure2 as Ref,
+)
+const isLoading = computed(() => isLoading1.value || (measures.measure2 && isLoading2.value))
 
 // CHART OPTIONS
 const { overlayStringCurrent, singlePointHover } = usePlotSwitchesUrlSync()
@@ -67,16 +73,40 @@ window.addEventListener('mouseup', () => {
   selectPBUMode.value = null
 })
 
+const plotlyContainerRef = ref<HTMLDivElement | null>(null)
+let resizeObserver: ResizeObserver | null = null
+
+onMounted(() => {
+  if (plotlyContainerRef.value) {
+    resizeObserver = new ResizeObserver(() => {
+      if (plotlyContainerRef.value) {
+        Plotly.Plots.resize(plotlyContainerRef.value)
+      }
+    })
+    resizeObserver.observe(plotlyContainerRef.value)
+  }
+})
+
+onUnmounted(() => {
+  if (resizeObserver && plotlyContainerRef.value) {
+    resizeObserver.unobserve(plotlyContainerRef.value)
+    resizeObserver.disconnect()
+    resizeObserver = null
+  }
+})
+
 // Update renderPlotly to use pbuStatus
+let prevHasY2 = false
 const renderPlotly = async () => {
   await nextTick()
-  const el = document.getElementById('plotly-container')
+  const el = plotlyContainerRef.value
   if (!el) return
   const traces: Data[] = []
 
+  // Always add stringCurrent and measure1 traces
   traces.push({
-    x: stringCurrent.value!.x.map((ts: string) => new Date(ts)),
-    y: stringCurrent.value!.y,
+    x: stringCurrent.value?.x?.map((ts: string) => new Date(ts)) || [],
+    y: stringCurrent.value?.y || [],
     type: 'scatter',
     mode: 'lines',
     name: `String Current}`,
@@ -86,49 +116,88 @@ const renderPlotly = async () => {
     showlegend: false,
   })
 
-  measure1.value.forEach((trace, pos) => {
+  type PlotTrace = { x: string[]; y: number[]; id?: number }
+
+  measure1.value?.forEach((trace: PlotTrace, pos: number) => {
     traces.push({
       x: trace.x.map((ts: string) => new Date(ts)),
       y: trace.y,
       type: 'scatter',
       mode: 'lines',
-      name: `PBU ${trace.id}`,
+      name: `PBU ${trace.id ?? pos + 1}`,
       line: { color: pbuPalette[pos] || '#000', width: 2 },
       visible: pbuStatus.value[pos],
       hoverinfo: 'x+y+name',
       showlegend: false,
     })
-
-    // x: stringCurrent?.value.x.map((ts: string) => new Date(ts)) || [],
-    // y: stringCurrent?.value.y,
   })
-  console.log(traces)
 
-  Plotly.react(
-    el,
-    traces,
-    {
-      margin: { t: 30 },
-      showlegend: false,
-      xaxis: { type: 'date' },
-      yaxis: { fixedrange: false },
-      transition: { duration: 0, easing: 'linear' },
-      hovermode: singlePointHover.value ? 'closest' : 'x unified',
+  // Only add measure2 traces and yaxis2 if measure2 is present and has data
+  let hasY2 = false
+  if (measures.measure2.value && Array.isArray(measure2.value) && measure2.value.length > 0) {
+    measure2.value.forEach((trace, pos) => {
+      if (
+        trace &&
+        Array.isArray(trace.x) &&
+        trace.x.length > 0 &&
+        Array.isArray(trace.y) &&
+        trace.y.length > 0
+      ) {
+        traces.push({
+          x: trace.x.map((ts: string) => new Date(ts)),
+          y: trace.y,
+          type: 'scatter',
+          mode: 'lines',
+          name: `PBU ${trace.id ?? pos + 1}`,
+          line: { color: pbuPalette[pos] || '#000', width: 2, dash: 'dot' },
+          visible: pbuStatus.value[pos],
+          hoverinfo: 'x+y+name',
+          showlegend: false,
+          yaxis: 'y2',
+        })
+        hasY2 = true
+      }
+    })
+  }
+
+  // Build layout, only add yaxis2 if measure2 is present and at least one y2 trace is added
+  const layout: Partial<Plotly.Layout> = {
+    margin: { t: 30 },
+    showlegend: false,
+    xaxis: { type: 'date' },
+    yaxis: {
+      fixedrange: false,
+      // Add a solid line sample before the measure name
+      title: { text: `${measures.measure1.value || 'Measure 1'} ━━` },
     },
-    {
-      responsive: true,
-      displayModeBar: false,
-      displaylogo: false,
-      showTips: false,
-    },
-  )
+    transition: { duration: 0, easing: 'linear' },
+    hovermode: singlePointHover.value ? 'closest' : 'x unified',
+  }
+  if (hasY2) {
+    layout.yaxis2 = {
+      fixedrange: false,
+      // Add a dotted line sample before the measure name
+      title: { text: `${measures.measure2.value || 'Measure 2'} ⋯⋯` },
+      overlaying: 'y',
+      side: 'right',
+    }
+  }
+
+  // Force full redraw if toggling from no y2 to y2
+  if (hasY2 && !prevHasY2) {
+    Plotly.purge(el)
+  }
+  prevHasY2 = hasY2
+
+  Plotly.react(el, traces, layout, {
+    responsive: true,
+    displayModeBar: false,
+    displaylogo: false,
+    showTips: false,
+  })
 }
 
-// onMounted(() => {
-//   renderPlotly()
-// })
-
-watch([start, end, singlePointHover, overlayStringCurrent, measure1, isLoading], () => {
+watch([start, end, singlePointHover, overlayStringCurrent, measure1, measure2, isLoading], () => {
   if (!isLoading.value && measure1) renderPlotly()
 })
 
@@ -166,8 +235,8 @@ const pbuPalette = [
 <template>
   <!-- Main Content -->
   <main class="flex flex-1 overflow-auto bg-white">
-    <div class="flex-grow">
-      <div id="plotly-container" class="h-full w-full"></div>
+    <div class="flex-grow overflow-hidden">
+      <div id="plotly-container" class="h-full w-full" ref="plotlyContainerRef"></div>
     </div>
     <div>
       <ul class="bordered flex flex-col gap-.5 p-4">

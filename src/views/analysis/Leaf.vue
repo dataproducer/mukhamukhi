@@ -48,7 +48,10 @@ const availableMeasures1 = computed(() => {
 })
 
 const availableMeasures2 = computed(() => {
-  return availableMeasures.filter((m) => m.value === null || m.value !== measure1.value)
+  return [
+    { label: 'No Measure', value: null },
+    ...availableMeasures.filter((m) => m.value === null || m.value !== measure1.value),
+  ]
 })
 
 // CHART OPTIONS
@@ -188,7 +191,7 @@ const rangeButtonClass =
       </span>
     </button>
 
-    <FlexLayout class="contained flex-grow gap-4 pt-8" horizontal>
+    <FlexLayout class="ml-8 flex-grow gap-4" horizontal>
       <RouterView />
     </FlexLayout>
   </div>

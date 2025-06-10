@@ -46,14 +46,14 @@ export const useStringPlot = (
   }))
 
   const simple = useQuery({
-    queryKey: ['string', stringId, 'simple', start, end],
+    queryKey: ['string', stringId, 'simple', start, end, measure],
     queryFn: () => fetchStringCurrent(params.value),
-    enabled: computed(() => !!end.value && !!start.value),
+    enabled: computed(() => !!end.value && !!start.value && !!measure.value),
     staleTime: 1000 * 60 * 5,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
     select: (data: (BaseTrendResponse & { avg_current: number })[]) => {
-      const ret = { x: [], y: [] }
+      const ret: { x: string[]; y: number[] } = { x: [], y: [] }
       for (const item of data) {
         ret.x.push(item.bucket)
         ret.y.push(item.avg_current)
@@ -73,9 +73,9 @@ export const useStringPlot = (
   const currentMeasureItem = computed(() => measureMap[measure.value!])
 
   const detailed = useQuery({
-    queryKey: ['string', stringId, 'detailed', start, end],
+    queryKey: ['string', stringId, 'detailed', start, end, measure],
     queryFn: () => fetchDetailed(`rpc/${currentMeasureItem.value.endpoint}`, params.value),
-    enabled: computed(() => !!end.value && !!start.value),
+    enabled: computed(() => !!end.value && !!start.value && !!measure.value),
     staleTime: 1000 * 60 * 5,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
