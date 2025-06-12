@@ -112,19 +112,7 @@ const renderPlotly = async () => {
   const traces: Data[] = []
 
   // Always add stringCurrent and measure1 traces
-  traces.push({
-    x: stringCurrent.value?.x?.map((ts: string) => new Date(ts)) || [],
-    y: stringCurrent.value?.y || [],
-    type: 'scatter',
-    mode: 'lines+markers',
-    marker: { size: 3 },
-    name: `String ${labels[measures.measure1.value]}`,
-    line: { color: '#000', width: 3 },
-    visible: overlayStringCurrent.value,
-    hoverinfo: 'x+y+name',
-    showlegend: false,
-  })
-
+  // First, add all PBU traces
   type PlotTrace = { x: string[]; y: number[]; id?: number }
 
   measure1.value?.forEach((trace: PlotTrace, pos: number) => {
@@ -147,6 +135,20 @@ const renderPlotly = async () => {
       hoverinfo: 'x+y+name',
       showlegend: false,
     })
+  })
+
+  // Then, add stringCurrent trace so it renders above
+  traces.push({
+    x: stringCurrent.value?.x?.map((ts: string) => new Date(ts)) || [],
+    y: stringCurrent.value?.y || [],
+    type: 'scatter',
+    mode: 'lines+markers',
+    marker: { size: 3 },
+    name: `String ${labels[measures.measure1.value]}`,
+    line: { color: '#000', width: 3 },
+    visible: overlayStringCurrent.value,
+    hoverinfo: 'x+y+name',
+    showlegend: false,
   })
 
   // Only add measure2 traces and yaxis2 if measure2 is present and has data
