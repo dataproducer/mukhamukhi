@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { FullTableTrend } from '@/features/full-table-trend'
 import DateRange from '@/features/date-range/DateRange.vue'
+import { SwitchView } from '@/features/switch-view'
 
 import { useGroupSummary, useGroupTrend, useGroupList } from '@/api'
 import { GroupCard, TempCard, PowerCard, GlobalEnergyCard, SocCard } from '@/features/cards'
@@ -55,7 +56,10 @@ const headers = computed(() => [
 ])
 </script>
 <template>
-  <NavBar> <DateRange /> </NavBar>
+  <NavBar>
+    <DateRange />
+    <SwitchView :views="{ 'table-view': 'table', 'trend-view': 'trend' }"
+  /></NavBar>
   <FlexLayout class="contained flex-grow gap-9 pt-8">
     <div class="w-full flex gap-4 overflow-hidden">
       <GroupCard

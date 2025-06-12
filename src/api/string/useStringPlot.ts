@@ -125,14 +125,14 @@ export const useStringPlot = (
   const queryClient = useQueryClient()
 
   const cancel = () => {
-    console.log('Cancelling queries for string plot')
-    queryClient.cancelQueries()
-    // queryClient.cancelQueries({
-    //   queryKey: ['string', stringId.value, 'simple', start.value, end.value, measure.value],
-    // })
-    // queryClient.cancelQueries({
-    //   queryKey: ['string', stringId.value, 'detailed', start.value, end.value, measure.value],
-    // })
+    // console.log('Cancelling queries for string plot')
+    // queryClient.cancelQueries()
+    queryClient.cancelQueries({
+      queryKey: ['string', stringId.value, 'simple', start.value, end.value, measure.value],
+    })
+    queryClient.cancelQueries({
+      queryKey: ['string', stringId.value, 'detailed', start.value, end.value, measure.value],
+    })
   }
 
   return {
