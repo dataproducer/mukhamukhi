@@ -17,6 +17,14 @@ import {
   usePlotSwitchesUrlSync,
 } from '@/features/plots/hooks'
 
+const labels = {
+  temp: 'Temperature',
+  soc: 'SoC',
+  voltage: 'Voltage',
+  current: 'Current',
+  power: 'Power',
+}
+
 const router = useRouter()
 const route = useRoute()
 
@@ -47,12 +55,12 @@ const availableMeasures1 = computed(() => {
   return availableMeasures.filter((m) => m.value === null || m.value !== measure2.value)
 })
 
-const availableMeasures2 = computed(() => {
-  return [
-    { label: 'No Measure', value: null },
-    ...availableMeasures.filter((m) => m.value === null || m.value !== measure1.value),
-  ]
-})
+// const availableMeasures2 = computed(() => {
+//   return [
+//     { label: 'No Measure', value: null },
+//     ...availableMeasures.filter((m) => m.value === null || m.value !== measure1.value),
+//   ]
+// })
 
 // CHART OPTIONS
 const { overlayStringCurrent, singlePointHover } = usePlotSwitchesUrlSync()
@@ -64,9 +72,11 @@ const stringId = computed(
       Array.isArray(route.params.stringId) ? route.params.stringId[0] : route.params.stringId,
     ) || 0,
 )
+const pbuId = computed(
+  () => Number(Array.isArray(route.params.pbuId) ? route.params.pbuId[0] : route.params.pbuId) || 0,
+)
 
 const groupId = computed(() => store.levelIds.group)
-const pbuId = computed(() => store.levelIds.pbu)
 
 const { data: stringList } = useStringList(groupId)
 
@@ -81,20 +91,28 @@ const pbus = computed(() =>
   Array.from({ length: 28 }, (_, i) => ({ label: `${i + 1}`, id: i + 1 })),
 )
 
-const handleButtonClick = (value: number, level: string) => {
+const parentMap = {
+  pbu: 'string',
+  string: 'group',
+} as const
+
+type Level = keyof typeof parentMap
+
+const handleButtonClick = (value: number, level: Level) => {
   const updatedParams = { ...route.params }
   const parameter = level === 'string' ? 'stringId' : 'pbuId'
 
-  // Check if the current level and value match the clicked button
   if (route.name === level && route.params[parameter] === value.toString()) {
-    // Go up one level by removing the current parameter and navigating to the parent
-    const parentLevel = 'group' // Adjust this logic if needed for other levels
+    const parentLevel = parentMap[level]
     const parentId = store.levelIds[parentLevel]
     if (parentId) {
-      router.push({ name: parentLevel, params: { groupId: parentId }, query: route.query })
+      router.push({
+        name: parentLevel,
+        params: { [`${parentLevel}Id`]: parentId },
+        query: route.query,
+      })
     }
   } else {
-    // Update the current parameter
     updatedParams[parameter] = value.toString()
     router.push({ name: level, params: updatedParams, query: route.query })
   }
@@ -116,10 +134,11 @@ const rangeButtonClass =
           <ChevronIcon class="w-3 text-foreground -rotate-90" />
         </button>
         <DateRangePicker
-          :maxRange="15"
+          :maxRange="2"
           v-model:start="start"
           v-model:end="end"
           :maxDate="new Date()"
+          :single48h="true"
         />
         <button
           @click="dateRangeShift(dateRangeLength)"
@@ -131,12 +150,14 @@ const rangeButtonClass =
       </div>
       <div class="flex gap-2">
         <Select :options="availableMeasures1" v-model="measure1" label="Measure 1" />
-        <Select :options="availableMeasures2" v-model="measure2" label="Measure 2" />
+        <!-- <Select :options="availableMeasures2" v-model="measure2" label="Measure 2" /> -->
       </div>
 
       <div class="flex gap-4">
-        <Switch v-model:checked="overlayStringCurrent"> Overlay String Current</Switch>
         <Switch v-model:checked="singlePointHover"> Single Point Hover</Switch>
+        <Switch v-model:checked="overlayStringCurrent">
+          Overlay String {{ labels[measure1] }}</Switch
+        >
       </div>
     </div>
     <SwitchView

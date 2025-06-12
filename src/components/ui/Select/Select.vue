@@ -53,7 +53,7 @@ const normalizedOptions = computed(() =>
           <ChevronIcon class="rotate h-3.5 w-3.5" />
         </SelectScrollUpButton>
 
-        <SelectViewport class="p-[5px]">
+        <SelectViewport class="p-0">
           <SelectLabel
             v-if="label"
             class="mb-1 border-b border-border px-[25px] pb-1 text-foreground font-bold leading-[25px]"
@@ -64,7 +64,7 @@ const normalizedOptions = computed(() =>
             <SelectItem
               v-for="(option, index) in normalizedOptions"
               :key="index"
-              class="relative h-[25px] flex select-none items-center rounded-[3px] bg-background pl-[25px] pr-[35px] text-foreground leading-none data-[disabled]:pointer-events-none data-[highlighted]:bg-eos-greenery data-[state=checked]:(bg-clover text-white) hover:bg-gray-100 data-[highlighted]:text-white data-[disabled]:opacity-50 data-[highlighted]:outline-none dark:hover:bg-gray-800"
+              class="data-[highlighted]:not([data-state=checked]):cursor-pointer relative h-[25px] flex select-none items-center rounded-[3px] bg-background text-foreground leading-none data-[disabled]:pointer-events-none data-[highlighted]:bg-eos-greenery data-[state=checked]:(bg-clover text-white) hover:bg-gray-100 data-[highlighted]:text-black data-[disabled]:opacity-50 data-[highlighted]:outline-none dark:hover:bg-gray-800 data-[highlighted]:data-[state=checked]:(bg-clover text-white)"
               :value="option.value as string"
             >
               <SelectItemIndicator

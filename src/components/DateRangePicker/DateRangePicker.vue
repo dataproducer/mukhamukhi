@@ -8,6 +8,7 @@ const props = defineProps<{
   maxRange?: number
   minDate?: Date
   maxDate?: Date
+  single48h?: boolean // new prop
 }>()
 
 const start = defineModel<Date | null>('start')
@@ -63,6 +64,15 @@ const selectedRangeText = computed(() => {
 function selectDate(day: number) {
   const selected = calendarMonth.value.set('date', day).toDate()
   if ((props.minDate && selected < props.minDate) || (props.maxDate && selected > props.maxDate)) {
+    return
+  }
+
+  if (props.single48h) {
+    start.value = selected
+    end.value = dayjs(selected).add(1, 'day').toDate() // now only +1 day
+    isSelectingStart.value = true
+    isOpen.value = false
+    emit('change', start.value, end.value)
     return
   }
 
