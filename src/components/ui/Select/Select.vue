@@ -64,7 +64,7 @@ const normalizedOptions = computed(() =>
             <SelectItem
               v-for="(option, index) in normalizedOptions"
               :key="index"
-              class="data-[highlighted]:not([data-state=checked]):cursor-pointer relative h-[25px] flex select-none items-center rounded-[3px] bg-background text-foreground leading-none data-[disabled]:pointer-events-none data-[highlighted]:bg-eos-greenery data-[state=checked]:(bg-clover text-white) hover:bg-gray-100 data-[highlighted]:text-black data-[disabled]:opacity-50 data-[highlighted]:outline-none dark:hover:bg-gray-800 data-[highlighted]:data-[state=checked]:(bg-clover text-white)"
+              class="relative h-[25px] flex select-none items-center rounded-[3px] bg-background pl-[25px] pr-[35px] text-foreground leading-none data-[disabled]:pointer-events-none data-[highlighted]:bg-eos-greenery data-[state=checked]:(bg-clover text-white) hover:bg-gray-100 data-[highlighted]:text-black data-[disabled]:opacity-50 data-[highlighted]:outline-none dark:hover:bg-gray-800 data-[highlighted]:data-[state=checked]:(bg-clover text-white)"
               :value="option.value as string"
             >
               <SelectItemIndicator
