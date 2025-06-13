@@ -129,7 +129,7 @@ const renderPlotly = async () => {
       mode: 'lines+markers',
       connectgaps: false,
       name: `PBU ${trace.id ?? pos + 1}`,
-      line: { color: pbuPalette[pos] || '#000', width: 3 },
+      line: { color: pbuPalette[pos] || '#000', width: 1 },
       marker: { size: 3 },
       visible: pbuStatus.value[pos + 1],
       hoverinfo: 'x+y+name',
@@ -145,7 +145,7 @@ const renderPlotly = async () => {
     mode: 'lines+markers',
     marker: { size: 3 },
     name: `String ${labels[measures.measure1.value]}`,
-    line: { color: '#000', width: 3 },
+    line: { color: '#000', width: 2 },
     visible: overlayStringCurrent.value,
     hoverinfo: 'x+y+name',
     showlegend: false,
@@ -169,8 +169,8 @@ const renderPlotly = async () => {
           mode: 'lines+markers',
           connectgaps: false,
           name: `PBU ${trace.id ?? pos + 1}`,
-          line: { color: pbuPalette[pos] || '#000', width: 2, dash: 'dot' },
-          marker: { size: 6 },
+          line: { color: pbuPalette[pos] || '#000', width: 1, dash: 'dot' },
+          marker: { size: 3 },
           visible: pbuStatus.value[pos],
           hoverinfo: 'x+y+name',
           showlegend: false,
@@ -325,7 +325,7 @@ const pbuPalette = [
   <main class="flex flex-1 overflow-auto bg-white">
     <div class="relative flex-grow overflow-hidden">
       <div class="absolute right-2 top-2 z-20 flex gap-2">
-        <button @click="handleZoom('in')" class="rounded bg-eos-greenery px-2 py-1 text-white">
+        <!-- <button @click="handleZoom('in')" class="rounded bg-eos-greenery px-2 py-1 text-white">
           +
         </button>
         <button
@@ -343,9 +343,9 @@ const pbuPalette = [
           class="rounded bg-eos-greenery px-2 py-1 text-white disabled:opacity-50"
         >
           −
-        </button>
+        </button> -->
         <button @click="handleZoomReset" class="rounded bg-eos-greenery px-2 py-1 text-white">
-          Reset
+          Reset Zoom
         </button>
       </div>
       <!-- {{ stringCurrent?.y }} -->
