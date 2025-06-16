@@ -156,8 +156,9 @@ const rangeButtonClass =
       <div class="flex gap-4">
         <Switch v-model:checked="singlePointHover"> Single Point Hover</Switch>
         <Switch v-model:checked="overlayStringCurrent">
-          Overlay String {{ labels[measure1] }}</Switch
-        >
+          <!-- Overlay String {{ labels[measure1] }} -->
+          Overlay String Current
+        </Switch>
       </div>
     </div>
     <SwitchView
