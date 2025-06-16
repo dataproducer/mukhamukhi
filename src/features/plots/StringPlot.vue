@@ -103,8 +103,6 @@ onUnmounted(() => {
   }
 })
 
-// Update renderPlotly to use pbuStatus
-const prevHasY2 = false
 const renderPlotly = async () => {
   await nextTick()
   const el = plotlyContainerRef.value
@@ -114,6 +112,24 @@ const renderPlotly = async () => {
   // Always add stringCurrent and measure1 traces
   // First, add all PBU traces
   type PlotTrace = { x: string[]; y: number[]; id?: number }
+
+  const layout: Partial<Plotly.Layout> = {
+    margin: { t: 10, b: 40 },
+    showlegend: false,
+    xaxis: {
+      type: 'date',
+      tickformat: '%H:%M\n%b %d',
+      tickangle: -45,
+      automargin: true,
+    },
+    yaxis: {
+      fixedrange: false,
+      title: { text: `${labels[measures.measure1.value] || 'Measure 1'}` },
+      rangemode: 'tozero',
+    },
+    transition: { duration: 0, easing: 'linear' },
+    hovermode: singlePointHover.value ? 'closest' : 'x unified',
+  }
 
   measure1.value?.forEach((trace: PlotTrace, pos: number) => {
     const cleanedTrace = {
@@ -136,24 +152,6 @@ const renderPlotly = async () => {
       showlegend: false,
     })
   })
-
-  // Build layout, only add yaxis2 if stringCurrent trace is present
-  const layout: Partial<Plotly.Layout> = {
-    margin: { t: 10, b: 40 },
-    showlegend: false,
-    xaxis: {
-      type: 'date',
-      tickformat: '%H:%M\n%b %d',
-      tickangle: -45,
-      automargin: true,
-    },
-    yaxis: {
-      fixedrange: false,
-      title: { text: `${labels[measures.measure1.value] || 'Measure 1'}` },
-    },
-    transition: { duration: 0, easing: 'linear' },
-    hovermode: singlePointHover.value ? 'closest' : 'x unified',
-  }
 
   if (overlayStringCurrent.value) {
     traces.push({
