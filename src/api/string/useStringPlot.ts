@@ -80,7 +80,7 @@ export const useStringPlot = (
   const simple = useQuery({
     queryKey: ['string', stringId, 'simple', start, end],
     queryFn: ({ signal }) =>
-      fetchDetailed(`rpc/${measureMap['current'].endpoint}`, params.value, signal),
+      fetchDetailed(`rpc/${measureMap['current'].simpleEndpoint}`, params.value, signal),
     enabled: computed(() => !!end.value && !!start.value && !!measure.value),
     staleTime: 1000 * 60 * 5,
     refetchOnMount: false,

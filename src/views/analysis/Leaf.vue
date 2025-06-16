@@ -162,7 +162,7 @@ const rangeButtonClass =
     </div>
     <SwitchView
       :views="{
-        ...(stringId ? { 'plot-view': 'plot' } : {}),
+        ...(stringId && !pbuId ? { 'plot-view': 'plot' } : {}),
         'trend-view': 'trend',
         'table-view': 'table',
       }"
