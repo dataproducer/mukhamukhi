@@ -69,7 +69,7 @@ function selectDate(day: number) {
 
   if (props.single48h) {
     start.value = selected
-    end.value = dayjs(selected).add(1, 'day').toDate() // now only +1 day
+    end.value = dayjs(selected).add(24, 'hour').toDate() // now only +24 hours
     isSelectingStart.value = true
     isOpen.value = false
     emit('change', start.value, end.value)

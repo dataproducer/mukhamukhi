@@ -104,7 +104,7 @@ onUnmounted(() => {
 })
 
 // Update renderPlotly to use pbuStatus
-let prevHasY2 = false
+const prevHasY2 = false
 const renderPlotly = async () => {
   await nextTick()
   const el = plotlyContainerRef.value
@@ -125,7 +125,7 @@ const renderPlotly = async () => {
     traces.push({
       x: cleanedTrace.x,
       y: cleanedTrace.y,
-      type: 'scatter',
+      type: 'scattergl',
       mode: 'lines+markers',
       connectgaps: false,
       name: `PBU ${trace.id ?? pos + 1}`,
@@ -137,51 +137,7 @@ const renderPlotly = async () => {
     })
   })
 
-  // Then, add stringCurrent trace so it renders above
-  traces.push({
-    x: stringCurrent.value?.x?.map((ts: string) => new Date(ts)) || [],
-    y: stringCurrent.value?.y || [],
-    type: 'scatter',
-    mode: 'lines+markers',
-    marker: { size: 3 },
-    name: `String ${labels[measures.measure1.value]}`,
-    line: { color: '#000', width: 2 },
-    visible: overlayStringCurrent.value,
-    hoverinfo: 'x+y+name',
-    showlegend: false,
-  })
-
-  // Only add measure2 traces and yaxis2 if measure2 is present and has data
-  let hasY2 = false
-  if (measures.measure2.value && Array.isArray(measure2.value) && measure2.value.length > 0) {
-    measure2.value.forEach((trace, pos) => {
-      if (
-        trace &&
-        Array.isArray(trace.x) &&
-        trace.x.length > 0 &&
-        Array.isArray(trace.y) &&
-        trace.y.length > 0
-      ) {
-        traces.push({
-          x: trace.x.map((ts: string) => new Date(ts)),
-          y: trace.y,
-          type: 'scatter',
-          mode: 'lines+markers',
-          connectgaps: false,
-          name: `PBU ${trace.id ?? pos + 1}`,
-          line: { color: pbuPalette[pos] || '#000', width: 1, dash: 'dot' },
-          marker: { size: 3 },
-          visible: pbuStatus.value[pos],
-          hoverinfo: 'x+y+name',
-          showlegend: false,
-          yaxis: 'y2',
-        })
-        hasY2 = true
-      }
-    })
-  }
-
-  // Build layout, only add yaxis2 if measure2 is present and at least one y2 trace is added
+  // Build layout, only add yaxis2 if stringCurrent trace is present
   const layout: Partial<Plotly.Layout> = {
     margin: { t: 10, b: 40 },
     showlegend: false,
@@ -193,35 +149,43 @@ const renderPlotly = async () => {
     },
     yaxis: {
       fixedrange: false,
-      // Add a solid line sample before the measure name
       title: { text: `${labels[measures.measure1.value] || 'Measure 1'}` },
     },
     transition: { duration: 0, easing: 'linear' },
     hovermode: singlePointHover.value ? 'closest' : 'x unified',
   }
-  if (currentZoomRange.value.start && currentZoomRange.value.end) {
-    if (!layout.xaxis) layout.xaxis = {}
-    layout.xaxis.range = [currentZoomRange.value.start, currentZoomRange.value.end]
-  }
-  if (hasY2) {
+
+  if (overlayStringCurrent.value) {
+    traces.push({
+      x: stringCurrent.value?.x.map((ts: string) => new Date(ts)) || [],
+      y: stringCurrent.value?.y || [],
+      type: 'scattergl',
+      mode: 'lines+markers',
+      marker: { size: 3 },
+      name: `String ${labels[measures.measure1.value]}`,
+      line: { color: '#000', width: 2 },
+      visible: true,
+      hoverinfo: 'x+y+name',
+      showlegend: false,
+      yaxis: 'y2',
+    })
     layout.yaxis2 = {
       fixedrange: false,
-      // Add a dotted line sample before the measure name
-      title: { text: `${measures.measure2.value || 'Measure 2'} ⋯⋯` },
+      title: { text: 'String Current ⋯⋯' },
       overlaying: 'y',
       side: 'right',
     }
   }
 
-  // Force full redraw if toggling from no y2 to y2
-  if (hasY2 && !prevHasY2) {
-    Plotly.purge(el)
-  }
-  prevHasY2 = hasY2
+  // if (hasStringCurrent) {
+
+  // } else {
+  //   delete layout.yaxis2
+  // }
 
   Plotly.react(el, traces, layout, {
     responsive: true,
-    displayModeBar: false,
+    displayModeBar: true,
     displaylogo: false,
     showTips: false,
   })
@@ -272,18 +236,18 @@ const handleZoom = (direction: 'in' | 'out') => {
   currentZoomRange.value = { start: new Date(newStart), end: new Date(newEnd) }
 }
 
-const handleZoomReset = () => {
-  const el = plotlyContainerRef.value
-  if (!el) return
-  const xValues = stringCurrent.value?.x?.map((ts: string) => new Date(ts)) || []
-  if (xValues.length) {
-    const sorted = xValues.sort((a, b) => a.getTime() - b.getTime())
-    const start = sorted[0]
-    const end = sorted[sorted.length - 1]
-    Plotly.relayout(el, { 'xaxis.range': [start, end] })
-    currentZoomRange.value = { start, end }
-  }
-}
+// const handleZoomReset = () => {
+//   const el = plotlyContainerRef.value
+//   if (!el) return
+//   const xValues = stringCurrent.value?.x?.map((ts: string) => new Date(ts)) || []
+//   if (xValues.length) {
+//     const sorted = xValues.sort((a, b) => a.getTime() - b.getTime())
+//     const start = sorted[0]
+//     const end = sorted[sorted.length - 1]
+//     Plotly.relayout(el, { 'xaxis.range': [start, end] })
+//     currentZoomRange.value = { start, end }
+//   }
+// }
 
 window.addEventListener('mouseup', () => {
   selectPBUMode.value = null
@@ -344,9 +308,9 @@ const pbuPalette = [
         >
           −
         </button> -->
-        <button @click="handleZoomReset" class="rounded bg-eos-greenery px-2 py-1 text-white">
+        <!-- <button @click="handleZoomReset" class="rounded bg-eos-greenery px-2 py-1 text-white">
           Reset Zoom
-        </button>
+        </button> -->
       </div>
       <!-- {{ stringCurrent?.y }} -->
       <div id="plotly-container" class="h-full w-full" ref="plotlyContainerRef"></div>

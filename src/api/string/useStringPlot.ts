@@ -78,15 +78,15 @@ export const useStringPlot = (
   const currentMeasureItem = computed(() => measureMap[measure.value!])
 
   const simple = useQuery({
-    queryKey: ['string', stringId, 'simple', start, end, measure],
+    queryKey: ['string', stringId, 'simple', start, end],
     queryFn: ({ signal }) =>
-      fetchDetailed(`rpc/${currentMeasureItem.value.simpleEndpoint}`, params.value, signal),
+      fetchDetailed(`rpc/${measureMap['current'].endpoint}`, params.value, signal),
     enabled: computed(() => !!end.value && !!start.value && !!measure.value),
     staleTime: 1000 * 60 * 5,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
     select: (data: (BaseTrendResponse & Record<string, number>)[]) => {
-      const field = currentMeasureItem.value.field
+      const field = measureMap['current'].field
       const ret: { x: string[]; y: number[] } = { x: [], y: [] }
       for (const item of data) {
         ret.x.push(item.bucket)
