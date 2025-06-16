@@ -1,4 +1,4 @@
-import { computed, type Ref, onUnmounted } from 'vue'
+import { computed, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 
@@ -7,15 +7,15 @@ import type { BaseTrendResponse } from '@/api/trends/types'
 
 export type TrendKey = 'temp' | 'soc' | 'current' | 'voltage' | 'power'
 
-const fetchStringCurrent = async (params: {
-  in_start_date: string
-  in_end_date: string
-  in_string_id: number
-  in_time_bucket: string
-}) => {
-  const response = await api.get('/rpc/get_string_current_trend', { params })
-  return response.data
-}
+// const fetchStringCurrent = async (params: {
+//   in_start_date: string
+//   in_end_date: string
+//   in_string_id: number
+//   in_time_bucket: string
+// }) => {
+//   const response = await api.get('/rpc/get_string_current_trend', { params })
+//   return response.data
+// }
 
 const fetchDetailed = async (
   endpoint: string,

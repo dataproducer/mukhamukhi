@@ -17,13 +17,13 @@ import {
   usePlotSwitchesUrlSync,
 } from '@/features/plots/hooks'
 
-const labels = {
-  temp: 'Temperature',
-  soc: 'SoC',
-  voltage: 'Voltage',
-  current: 'Current',
-  power: 'Power',
-}
+// const labels = {
+//   temp: 'Temperature',
+//   soc: 'SoC',
+//   voltage: 'Voltage',
+//   current: 'Current',
+//   power: 'Power',
+// }
 
 const router = useRouter()
 const route = useRoute()
@@ -164,8 +164,8 @@ const rangeButtonClass =
     <SwitchView
       :views="{
         ...(stringId && !pbuId ? { 'plot-view': 'plot' } : {}),
+        ...(!pbuId ? { 'table-view': 'table' } : {}),
         'trend-view': 'trend',
-        'table-view': 'table',
       }"
     />
   </NavBar>

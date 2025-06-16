@@ -46,6 +46,7 @@ declare module 'vue' {
     NavBar: typeof import('./components/NavBar/NavBar.vue')['default']
     OverviewChartMap: typeof import('./components/charts/MapboxChart/OverviewChartMap.vue')['default']
     PercentageChart: typeof import('./components/charts/PercentageChart/PercentageChart.vue')['default']
+    'Plot View': typeof import('./components/ui/Icon/icons/Plot View.vue')['default']
     PlotlyVsEcharts: typeof import('./components/charts/PlotlyVsEcharts.vue')['default']
     PlotViewIcon: typeof import('./components/ui/Icon/icons/PlotViewIcon.vue')['default']
     RadialChart: typeof import('./components/charts/RadialChart/RadialChart.vue')['default']
@@ -67,5 +68,6 @@ declare module 'vue' {
     TrendViewIcon: typeof import('./components/ui/Icon/icons/TrendViewIcon.vue')['default']
     UiTooltip: typeof import('./components/ui/tooltip/UiTooltip.vue')['default']
     VerdantIcon: typeof import('./components/ui/Icon/icons/VerdantIcon.vue')['default']
+    View: typeof import('./components/ui/Icon/icons/Plot View.vue')['default']
   }
 }

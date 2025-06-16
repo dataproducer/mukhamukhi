@@ -30,6 +30,7 @@ export function usePlotPbusUrlSync(pbuCount: number) {
   watch(
     () =>
       Object.entries(pbuStatus.value)
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         .filter(([_, v]) => v)
         .map(([id]) => Number(id)),
     (enabledPbus) => {

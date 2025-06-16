@@ -7,15 +7,6 @@ export const useSwitchView = (initialView?: 'table') => {
 
   const setView = (value: string) => {
     const view = value
-    // if (value === 'plot') {
-    //   return router.push({
-    //     path: '/plot',
-    //     query: {
-    //       from: encodeURIComponent(route.fullPath), // or route.fullPath directly if no special chars
-    //     },
-    //   })
-    // }
-    // hack
 
     // If we're currently in /plot and have a "from", decode and redirect back
     if (route.path === '/plot' && typeof route.query.from === 'string') {
@@ -39,7 +30,7 @@ export const useSwitchView = (initialView?: 'table') => {
     })
   }
 
-  if (route.query.view === 'plot' && !['string', 'pbu'].includes(route.name as string)) {
+  if (route.query.view === 'plot' && !['string'].includes(route.name as string)) {
     setView(initialView || 'table')
   }
 

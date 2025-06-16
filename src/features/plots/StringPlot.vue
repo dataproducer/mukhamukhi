@@ -188,7 +188,7 @@ const renderPlotly = async () => {
     showTips: false,
   })
 
-  // @ts-ignore
+  // @ts-expect-error Plotly types are not fully compatible with Vue
   const xValues = traces.flatMap((t) => t.x as Date[])
   const allX = xValues.filter(Boolean).sort((a, b) => a.getTime() - b.getTime())
   if (allX.length) {
@@ -205,34 +205,34 @@ watch(
   { immediate: true },
 )
 
-const zoomFactor = 0.2
+// const zoomFactor = 0.2
 
-const handleZoom = (direction: 'in' | 'out') => {
-  const el = plotlyContainerRef.value
-  if (!el || !currentZoomRange.value.start || !currentZoomRange.value.end) return
+// const handleZoom = (direction: 'in' | 'out') => {
+//   const el = plotlyContainerRef.value
+//   if (!el || !currentZoomRange.value.start || !currentZoomRange.value.end) return
 
-  const fullX =
-    stringCurrent.value?.x?.map((ts: string) => new Date(ts).getTime()).sort((a, b) => a - b) || []
-  if (!fullX.length) return
+//   const fullX =
+//     stringCurrent.value?.x?.map((ts: string) => new Date(ts).getTime()).sort((a, b) => a - b) || []
+//   if (!fullX.length) return
 
-  const fullStart = fullX[0]
-  const fullEnd = fullX[fullX.length - 1]
+//   const fullStart = fullX[0]
+//   const fullEnd = fullX[fullX.length - 1]
 
-  const start = currentZoomRange.value.start.getTime()
-  const end = currentZoomRange.value.end.getTime()
-  const center = (start + end) / 2
-  const range = end - start
-  const delta = range * zoomFactor * (direction === 'in' ? 1 : -1)
+//   const start = currentZoomRange.value.start.getTime()
+//   const end = currentZoomRange.value.end.getTime()
+//   const center = (start + end) / 2
+//   const range = end - start
+//   const delta = range * zoomFactor * (direction === 'in' ? 1 : -1)
 
-  let newStart = center - (range - delta) / 2
-  let newEnd = center + (range - delta) / 2
+//   let newStart = center - (range - delta) / 2
+//   let newEnd = center + (range - delta) / 2
 
-  newStart = Math.max(fullStart, newStart)
-  newEnd = Math.min(fullEnd, newEnd)
+//   newStart = Math.max(fullStart, newStart)
+//   newEnd = Math.min(fullEnd, newEnd)
 
-  Plotly.relayout(el, { 'xaxis.range': [new Date(newStart), new Date(newEnd)] })
-  currentZoomRange.value = { start: new Date(newStart), end: new Date(newEnd) }
-}
+//   Plotly.relayout(el, { 'xaxis.range': [new Date(newStart), new Date(newEnd)] })
+//   currentZoomRange.value = { start: new Date(newStart), end: new Date(newEnd) }
+// }
 
 // const handleZoomReset = () => {
 //   const el = plotlyContainerRef.value
