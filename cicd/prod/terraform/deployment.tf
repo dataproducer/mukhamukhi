@@ -46,6 +46,56 @@ resource "kubernetes_deployment" "bms" {
               memory = var.memory_request
             }
           }
+          
+          env {
+            name = "OAUTH2_PROXY_URL"
+            value_from {
+              config_map_key_ref {
+                name = "bms-config"
+                key  = "OAUTH2_PROXY_URL"
+              }
+            }
+          }
+
+          env {
+            name = "COGNITO_DOMAIN"
+            value_from {
+              config_map_key_ref {
+                name = "bms-config"
+                key  = "COGNITO_DOMAIN"
+              }
+            }
+          }
+
+          env {
+            name = "COGNITO_CLIENT_ID"
+            value_from {
+              config_map_key_ref {
+                name = "bms-config"
+                key  = "COGNITO_CLIENT_ID"
+              }
+            }
+          }
+
+          env {
+            name = "FINAL_LOGOUT_URI"
+            value_from {
+              config_map_key_ref {
+                name = "bms-config"
+                key  = "FINAL_LOGOUT_URI"
+              }
+            }
+          }
+
+          env {
+            name = "LOG_LEVEL"
+            value_from {
+              config_map_key_ref {
+                name = "bms-config"
+                key  = "LOG_LEVEL"
+              }
+            }
+          }          
         }
       }
     }
