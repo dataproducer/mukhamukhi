@@ -68,7 +68,7 @@ const headers = computed(() => {
 <template>
   <NavBar>
     <DateRange />
-    <SwitchView :views="{ 'table-view': 'table', 'trend-view': 'trend' }" />
+    <SwitchView :views="['table', `trend`]" />
   </NavBar>
   <FlexLayout class="contained flex-grow gap-9 pt-8">
     <div class="w-full flex gap-4">

@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 
 import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
 import DateRange from '@/features/date-range/DateRange.vue'
-import { SwitchView, useSwitchView } from '@/features/switch-view'
+import { SwitchView, useSwitchView, type View } from '@/features/switch-view'
 
 import { useStringList, type StringListItem } from '@/api'
 
@@ -162,11 +162,13 @@ const rangeButtonClass =
       </div>
     </div>
     <SwitchView
-      :views="{
-        ...(stringId && !pbuId ? { 'plot-view': 'plot' } : {}),
-        ...(!pbuId ? { 'table-view': 'table' } : {}),
-        'trend-view': 'trend',
-      }"
+      :views="
+        [
+          ...(!pbuId ? ['table', 'trend'] : []),
+          'trend',
+          ...(stringId && !pbuId ? ['plot'] : []),
+        ] as View[]
+      "
     />
   </NavBar>
   <div class="contained h-full w-full flex overflow-hidden pt-8">

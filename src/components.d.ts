@@ -68,6 +68,5 @@ declare module 'vue' {
     TrendViewIcon: typeof import('./components/ui/Icon/icons/TrendViewIcon.vue')['default']
     UiTooltip: typeof import('./components/ui/tooltip/UiTooltip.vue')['default']
     VerdantIcon: typeof import('./components/ui/Icon/icons/VerdantIcon.vue')['default']
-    View: typeof import('./components/ui/Icon/icons/Plot View.vue')['default']
   }
 }

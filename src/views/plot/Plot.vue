@@ -288,10 +288,7 @@ const rangeButtonClass =
         <Switch v-model:checked="overlayStringCurrent"> Overlay String Current</Switch>
         <Switch v-model:checked="singlePointHover"> Single Point Hover</Switch>
       </div>
-      <SwitchView
-        class="ml-auto"
-        :views="{ 'table-view': 'table', 'trend-view': 'trend', 'plot-view': 'plot' }"
-      />
+      <SwitchView class="ml-auto" :views="['table', 'trend', 'plot']" />
     </NavBar>
     <FlexLayout class="contained flex-grow gap-4 pt-8">
       <div class="h-full w-full flex overflow-hidden">

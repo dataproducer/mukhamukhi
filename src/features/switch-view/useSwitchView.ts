@@ -1,6 +1,9 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+export const VIEWS = ['table', 'trend', 'plot'] as const
+export type View = (typeof VIEWS)[number]
+
 export const useSwitchView = (initialView?: 'table') => {
   const route = useRoute()
   const router = useRouter()
