@@ -9,3 +9,8 @@ target_port = 8080
 service_type = "ClusterIP"
 auth_signin_url = "https://oauth2-proxy.analytics.eose.com/oauth2/start?rd=https://$host$escaped_request_uri"
 auth_url = "https://oauth2-proxy.analytics.eose.com/oauth2/auth"
+oauth2_proxy_url  = "https://oauth2-proxy.analytics.eose.com"
+cognito_domain    = "https://eos-bms.auth.us-east-1.amazoncognito.com"
+cognito_client_id = "53ngl5cckuejpg4oc8cveikfqn"
+final_logout_uri  = "https://bms.analytics.eose.com"
+log_level = "http"
