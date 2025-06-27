@@ -113,7 +113,7 @@ const { trends, isLoading: isTrendsLoading } = useSystemTrends(systemId)
         <MainCell
           :label="rowData.parent_name"
           :id="rowData.group_id"
-          :url="`/analysis/groups/${rowData.group_id}`"
+          :url="`/analysis/${rowData.is_leaf ? 'group' : 'groups'}/${rowData.group_id}`"
         />
       </template>
 
