@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api'
+import { e } from 'unocss'
 
 export type Breadcrumb = { label: string; url: string }
 export type BreadcrumbLevel = '' | 'customer' | 'system' | 'groups' | 'group' | 'string' | 'pbu'
@@ -109,10 +110,14 @@ export const useBreadcrumbsStore = defineStore('breadcrumbs', () => {
   }
 
   watch(
-    () => route.fullPath,
+    () => route.path,
     async () => {
       updateFromRoute()
-      if (level.value) await fetchBreadcrumbs()
+      if (level.value) {
+        await fetchBreadcrumbs()
+      } else {
+        apiData.value = null
+      }
     },
     { immediate: true },
   )

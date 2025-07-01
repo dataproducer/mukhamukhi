@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/vue-query'
 import { useDateRange } from '@/features/date-range/useDateRange'
-import { type Ref } from 'vue'
+import { type Ref, computed } from 'vue'
 import api from '../api'
 
 export type PbuListItem = {
@@ -40,7 +40,7 @@ export const usePbuList = (stringId: Ref<number | undefined>) => {
     staleTime: 1000 * 60 * 5, // 5 minutes
     refetchOnMount: false,
     refetchOnWindowFocus: false,
-    // enabled: false,
+    enabled: computed(() => !!stringId.value),
   })
 
   return {

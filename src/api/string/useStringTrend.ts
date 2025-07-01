@@ -15,7 +15,7 @@ import type {
   Trends,
 } from '../types'
 
-export const useStringTrends = (stringId: Ref<number>) => {
+export const useStringTrends = (stringId: Ref<number | undefined>) => {
   const dateRange = useDateRange()
 
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
@@ -30,6 +30,7 @@ export const useStringTrends = (stringId: Ref<number>) => {
         }),
       select,
       staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+      enabled: computed(() => !!stringId.value),
     })
   }
 
@@ -54,9 +55,7 @@ export const useStringTrends = (stringId: Ref<number>) => {
   const powerQuery = createQuery<VoltageTrendResponse>('get_string_voltage_trend', (data) =>
     data.map((item) => ({
       date: item.bucket,
-      current: item.avg_current,
-      power: item.sum_power,
-      voltage: item.sum_voltage,
+      sum: item.sum_voltage,
     })),
   )
   const durationQuery = createQuery<DurationTrendResponse>('get_string_duration_trend', (data) =>
@@ -68,7 +67,9 @@ export const useStringTrends = (stringId: Ref<number>) => {
   const dischargeQuery = createQuery<DischargeTrendResponse>('get_string_discharge_trend', (data) =>
     data.map((item) => ({
       date: item.bucket,
-      total: item.total_energy_discharged,
+      //
+      // @ts-expect-error sum_discharge_energy exists in API response but isn’t on DischargeTrendResponse
+      total: item.sum_discharge_energy,
       // min: item.min_discharge,
       // max: item.max_discharge,
     })),
@@ -96,10 +97,12 @@ export const useStringTrends = (stringId: Ref<number>) => {
     trends: {
       soc: computed(() => mapForChart('SoC', socQuery.data.value || [])),
       temp: computed(() => mapForChart('temp', temperatureQuery.data.value || [])),
-      power: computed(() => mapForChart('power', powerQuery.data.value || [])),
+      power: computed(() => mapForChart('power', dischargeQuery.data.value || [], ['total'])),
+      voltage: computed(() => mapForChart('voltage', powerQuery.data.value || [], ['sum'])),
       duration: computed(() => mapForChart('duration', durationQuery.data.value || [])),
       discharge: computed(() => mapForChart('discharge', dischargeQuery.data.value || [])),
     } as Trends,
+
     isLoading,
     error,
   }

@@ -58,8 +58,9 @@ export type TrendItem = {
   max?: number | null
   total?: number | null
   count?: number | null
+  sum?: number | null
 }
-export const trendItemKeys = ['avg', 'min', 'max', 'total', 'count'] as const
+export const trendItemKeys = ['avg', 'min', 'max', 'total', 'count', 'sum'] as const
 export type TrendItemKey = (typeof trendItemKeys)[number]
 
 export type SelectTrend<T extends TrendResponse> = (data: T[]) => TrendItem[]

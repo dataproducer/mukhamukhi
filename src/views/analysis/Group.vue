@@ -104,7 +104,7 @@ const headers = [
         <TrendChart
           class="h-full"
           :data="trends"
-          :metrics="
+          :measurements="
             dateRange.intervalValue.value !== 6
               ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
               : ['temp', 'soc']

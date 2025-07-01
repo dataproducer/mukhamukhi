@@ -10,6 +10,7 @@ import {
   DataTablePagination,
   useDataTable,
 } from '@/components/DataTable'
+import type { filter } from 'd3'
 
 const props = withDefaults(
   defineProps<{
@@ -28,7 +29,6 @@ const props = withDefaults(
 )
 
 const { setFilter, filteredRecords, resetFilter } = useDataTable<T>(computed(() => props.data))
-
 const instance = getCurrentInstance()
 const slots = instance?.slots || {}
 </script>

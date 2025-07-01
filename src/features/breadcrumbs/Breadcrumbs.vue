@@ -6,8 +6,6 @@ import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
 const route = useRoute()
 const breadcrumbsStore = useBreadcrumbsStore()
 
-// Update and fetch breadcrumbs when route changes
-
 const totalBreadcrumbs = computed(() =>
   breadcrumbsStore.breadcrumbs.map((b) => ({ ...b, class: [] })),
 )
@@ -23,6 +21,7 @@ const queryString = computed(() =>
       <li class="w-5">
         <router-link to="/"><HomeIcon class="h-5 text-foreground" /></router-link>
       </li>
+
       <li v-for="(breadcrumb, index) in totalBreadcrumbs" :key="index" class="relative inline-flex">
         <ChevronIcon class="w-3 rotate-90 text-border" />
 

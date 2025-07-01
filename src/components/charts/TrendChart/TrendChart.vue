@@ -28,12 +28,13 @@ const router = useRouter()
 const props = withDefaults(
   defineProps<{
     data: Trends
-    metrics?: TrendTypes[]
-    labelAliases?: Record<string, Record<string, string>>
+    measurements?: TrendTypes[]
+    measurementLabels?: Partial<Record<TrendTypes, string>>
+    metricLabels?: Record<string, Record<string, string>>
     isLoading: boolean
   }>(),
   {
-    metrics: () => [
+    measurements: () => [
       'temp',
       'runtime',
       'soc',
@@ -46,7 +47,7 @@ const props = withDefaults(
   },
 )
 
-const metricsLabels = {
+const defaultMeasurementLabels = {
   temp: 'Temperature (°C)',
   power: 'Power (kW)',
   soc: 'SoC',
@@ -90,77 +91,87 @@ const setCurrentTrend = (trend: TrendTypes) => {
   })
 }
 
-const chartOptions = computed(() => ({
-  chart: {
-    type: 'line',
-    animations: {
-      enabled: false,
-      easing: 'linear',
-    },
-    toolbar: {
-      show: false,
-    },
-  },
-  xaxis: {
-    type: 'datetime',
-    labels: {
-      formatter: (val: number, timestamp: number, ctx: ApexLabelFormatterCtx) => {
-        const full = ctx.i === 0 || ctx.i === ctx.w.globals.seriesX.length - 1
-        return labelFormatter(val, full)
+const chartOptions = computed(() => {
+  return {
+    chart: {
+      type: 'line',
+      animations: {
+        enabled: false,
+        easing: 'linear',
+      },
+      toolbar: {
+        show: false,
       },
     },
-  },
-  yaxis: {
-    decimalsInFloat: 0, // Remove decimals
-    labels: {
-      formatter: (val: number) => val?.toLocaleString(), // Add commas for thousands
+    xaxis: {
+      type: 'datetime',
+      labels: {
+        formatter: (val: number, timestamp: number, ctx: ApexLabelFormatterCtx) => {
+          const full = ctx.i === 0 || ctx.i === ctx.w.globals.seriesX.length - 1
+          return labelFormatter(val, full)
+        },
+      },
     },
-  },
-  stroke: {
-    curve: 'straight',
-    width: 2,
-  },
-  colors: selectedReferences.value.map((ref) => ref?.color),
-  markers: {
-    size: 3,
-    strokeWidth: 0,
-    hover: { sizeOffset: 2 },
-  },
-  tooltip: {
-    shared: true, // Show all values at a given time
-    custom: function ({ series, seriesIndex, dataPointIndex, w }: ApexLabelFormatterCtx) {
-      const timestamp = w.globals.seriesX[seriesIndex][dataPointIndex]
-      const associatedData = extraData.value[timestamp] || 'No additional info'
-      const seriesTooltip = series
-        .map((s, idx) => `<div>${w.globals.seriesNames[idx]}: ${s[dataPointIndex]}</div>`)
-        .join('')
-      const full =
-        dataPointIndex === 0 ||
-        dataPointIndex === series[seriesIndex].length - 1 ||
-        timestamp % (1000 * 60 * 60 * 24) === 0
-      return `
-        <div style="padding: 8px; border-radius: 4px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);">
-          <div style="font-weight: bold; margin-bottom: 8px;">${labelFormatter(timestamp, full)}</div>
-          ${seriesTooltip}
-          <!-- <div style="margin-top: 8px; font-style: italic;">Extra Data: ${associatedData}</div> -->
-        </div>
-      `
+    yaxis: {
+      decimalsInFloat: 0, // Remove decimals
+      labels: {
+        formatter: (val: number) => val?.toLocaleString(), // Add commas for thousands
+      },
+      title: {
+        text:
+          props.measurementLabels?.[selectedMetric.value] ||
+          defaultMeasurementLabels[selectedMetric.value],
+        style: { fontSize: '12px' },
+      },
     },
-  },
-  legend: { show: false },
-}))
+    stroke: {
+      curve: 'straight',
+      width: 2,
+    },
+    colors: selectedReferences.value.map((ref) => ref?.color),
+    markers: {
+      size: 3,
+      strokeWidth: 0,
+      hover: { sizeOffset: 2 },
+    },
+    tooltip: {
+      shared: true, // Show all values at a given time
+      custom: function ({ series, seriesIndex, dataPointIndex, w }: ApexLabelFormatterCtx) {
+        const timestamp = w.globals.seriesX[seriesIndex][dataPointIndex]
+        const associatedData = extraData.value[timestamp] || 'No additional info'
+        const seriesTooltip = series
+          .map((s, idx) => `<div>${w.globals.seriesNames[idx]}: ${s[dataPointIndex]}</div>`)
+          .join('')
+        const full =
+          dataPointIndex === 0 ||
+          dataPointIndex === series[seriesIndex].length - 1 ||
+          timestamp % (1000 * 60 * 60 * 24) === 0
+        return `
+          <div style="padding: 8px; border-radius: 4px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);">
+            <div style="font-weight: bold; margin-bottom: 8px;">${labelFormatter(timestamp, full)}</div>
+            ${seriesTooltip}
+            <!-- <div style="margin-top: 8px; font-style: italic;">Extra Data: ${associatedData}</div> -->
+          </div>
+        `
+      },
+    },
+    legend: { show: false },
+  }
+})
 </script>
 <template>
   <div class="bordered none h-full flex flex-col p-4">
     <div class="flex gap-5">
       <Button
-        v-for="metric in metrics"
-        :key="metric"
-        @click="() => setCurrentTrend(metric)"
-        :variant="selectedMetric === metric ? undefined : 'outline'"
+        v-for="measurement in measurements"
+        :key="measurement"
+        @click="() => setCurrentTrend(measurement)"
+        :variant="selectedMetric === measurement ? undefined : 'outline'"
         class="capitalize"
       >
-        {{ metricsLabels[metric] }}
+        {{
+          measurementLabels?.[measurement] || defaultMeasurementLabels[measurement] || measurement
+        }}
       </Button>
     </div>
     <div id="chart" class="flex-grow pt-5">
@@ -181,7 +192,7 @@ const chartOptions = computed(() => ({
       >
         <span class="h-5 w-5 rounded-full" :style="{ backgroundColor: ref?.color }" />
         <span class="text-xs">{{
-          labelAliases?.[selectedMetric]?.[ref?.label || ''] || ref?.label
+          metricLabels?.[selectedMetric]?.[ref?.label || ''] || ref?.label
         }}</span>
       </li>
     </ul>

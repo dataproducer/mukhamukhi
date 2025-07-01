@@ -52,6 +52,9 @@ const sortBy = computed<SortItem>(() => {
 })
 
 const keyedItems = computed(() => {
+  if (!props.data || props.data.length === 0) {
+    return []
+  }
   return props.data.map((item, ndx) => {
     return {
       ...item,
@@ -116,16 +119,14 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
           v-for="header in resolvedHeaders"
           :key="header.key"
           @click="header.sortByKey !== null && sortTable(header.sortByKey ?? header.key)"
-          class="bg-gray-50 p-4 dark:(bg-[rgb(10,70,53)] bg-opacity-[.35] backdrop-blur-md)"
+          class="bg-gray-50 p-4 dark:(backdrop-blur-md bg-[rgb(10,70,53)] bg-opacity-[.35])"
           :class="{
             'cursor-pointer': header.sortByKey !== null,
             'hidden sm:table-cell': props.hideOnMobile?.includes(header.key),
           }"
         >
           <div class="flex items-center font-medium">
-
-            <div class="relative whitespace-nowrap text-xs text-foreground uppercase">
-
+            <div class="uppercase relative whitespace-nowrap text-xs text-foreground">
               <template v-if="header.label">
                 {{ header.label }}
               </template>
@@ -139,9 +140,7 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
               >
                 <Icon
                   name="chevron"
-
                   class="w-2 transform text-foreground"
-
                   :class="{ 'rotate-180': sortBy.order === 'desc' }"
                 />
               </div>
@@ -170,7 +169,6 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
             v-for="header in resolvedHeaders"
             :key="header.key"
             class="p-4 text-sm text-foreground"
-
             :class="{ 'hidden sm:table-cell': props.hideOnMobile?.includes(header.key) }"
           >
             <slot

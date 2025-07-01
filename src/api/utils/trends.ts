@@ -45,7 +45,6 @@ export const mapForChart = (name: string, data: TrendItem[], metrics?: string[])
     ...sortedData.reduce(
       (acc, item) => {
         const date = item.date
-
         trendItemKeys.forEach((key) => {
           if (metrics && !metrics.includes(key)) return
           if (item[key] === undefined) return

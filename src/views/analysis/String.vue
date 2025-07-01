@@ -2,16 +2,16 @@
 import { computed } from 'vue'
 import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
 import { useSwitchView } from '@/features/switch-view'
+import { FullDataTable } from '@/features/full-data-table'
 
 import { useStringSummary, usePbuList } from '@/api'
 
 import { MainCell, SocCell, TempCell, VoltageCell } from '@/features/full-data-table/'
 
-import { useDataTable } from '@/components/DataTable'
 import { TempCard, PowerCard, GlobalEnergyCard, SocCard, EventsCard } from '@/features/cards'
 
-import { StringTrend, GroupsAndMetrics } from '@/features/trends'
 import { StringPlot } from '@/features/plots'
+import { useStringTrends } from '@/api'
 
 const store = useBreadcrumbsStore()
 const stringId = computed(() => store.levelIds.string)
@@ -27,11 +27,9 @@ const headers = [
   { key: 'sum_voltage', label: 'Voltage', sortByKey: 'sum_voltage', colgroup: 'w-[15%]' },
   { key: 'avg_soc', label: 'SoC', sortByKey: 'avg_soc', colgroup: 'w-[15%]' },
 ]
-const { setFilter, filteredRecords, resetFilter } = useDataTable(
-  computed(() => pbuList.value || []),
-)
+// const { trends, isLoading: isTrendsLoading } = useStringDetailedTrends(stringId)
 
-// const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
+const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
 </script>
 <template>
   <FlexLayout class="flex-grow gap-4">
@@ -76,7 +74,7 @@ const { setFilter, filteredRecords, resetFilter } = useDataTable(
     <!-- </transition> -->
 
     <div class="w-full flex flex-grow flex-col overflow-hidden">
-      <div class="h-10 flex flex-none items-center justify-between" v-if="view !== 'plot'">
+      <!-- <div class="h-10 flex flex-none items-center justify-between" v-if="view !== 'plot'">
         <slot name="filter" :setFilter="setFilter" :resetFilter="resetFilter">
           <transition name="fade" mode="out-in">
             <div v-if="view === 'table'">
@@ -87,36 +85,54 @@ const { setFilter, filteredRecords, resetFilter } = useDataTable(
             </div>
           </transition>
         </slot>
-      </div>
+      </div> -->
 
-      <div v-if="view === 'table'" class="mt-6 flex-grow overflow-hidden">
-        <div class="h-full overflow-auto">
-          <DataTable
-            :data="filteredRecords"
-            :headers="headers"
-            item-key="customer_name"
-            class="border-[.5px] border-border"
-          >
-            <template #pbu_name="{ rowData }">
-              <MainCell :label="rowData.pbu_name" :id="`pbu/${rowData.pbu_pos}`" />
-            </template>
+      <FullDataTable
+        v-if="view === 'table' && pbuList !== undefined"
+        :data="pbuList"
+        :headers="headers"
+        item-key="pbu_pos"
+        class="border-[.5px] border-border"
+      >
+        <template #pbu_name="{ rowData }">
+          <MainCell
+            :label="rowData.pbu_name"
+            :id="rowData.pbu_pos"
+            :url="`/analysis/pbu/${stringId}/${rowData.pbu_pos}`"
+          />
+        </template>
 
-            <template #avg_soc="{ rowData }">
-              <SocCell :value="rowData.avg_soc" />
-            </template>
+        <template #avg_soc="{ rowData }">
+          <SocCell :value="rowData.avg_soc" />
+        </template>
 
-            <template #avg_temp="{ rowData }">
-              <TempCell :value="rowData.avg_temp" />
-            </template>
+        <template #avg_temp="{ rowData }">
+          <TempCell :value="rowData.avg_temp" />
+        </template>
 
-            <template #sum_voltage="{ rowData }">
-              <VoltageCell :value="rowData.sum_voltage" />
-            </template>
-          </DataTable>
-        </div>
-      </div>
+        <template #sum_voltage="{ rowData }">
+          <VoltageCell :value="rowData.sum_voltage" />
+        </template>
+      </FullDataTable>
+
       <!-- string trend-->
-      <StringTrend v-if="view === 'trend'" />
+
+      <TrendChart
+        v-if="view === 'trend'"
+        class="max-h-full flex-grow overflow-hidden"
+        :data="trends"
+        :is-loading="isTrendsLoading"
+        :measurements="['temp', 'soc', 'voltage', 'power']"
+        :measurement-labels="{ power: 'Power(W)' }"
+        :metric-labels="{
+          temp: { min: 'Temperature' },
+          soc: { min: 'SoC (%)' },
+          voltage: { min: 'Voltage (V)' },
+          current: { min: 'Temperature (°C)' },
+          power: { min: 'Power (W)' },
+        }"
+      />
+
       <!-- string plot-->
       <StringPlot v-if="view === 'plot'" />
     </div>

@@ -40,7 +40,7 @@ export const trendFetchers = {
 
 type TrendKey = keyof typeof trendFetchers
 
-export const useStringDetailedTrends = (stringId: Ref<number>) => {
+export const useStringDetailedTrends = (stringId: Ref<number | undefined>) => {
   const route = useRoute()
   const dateRange = useDateRange()
   const currentTrend = computed<TrendKey>(() => {
@@ -50,7 +50,7 @@ export const useStringDetailedTrends = (stringId: Ref<number>) => {
 
   const fetcher = computed(() => trendFetchers[currentTrend.value])
   const params = computed(() => ({
-    in_string_id: stringId.value,
+    in_string_id: stringId.value || 0,
     in_start_date: dateRange.dateRange.value.startDate,
     in_end_date: dateRange.dateRange.value.endDate,
     in_time_bucket: dateRange.timeBucket.value,
@@ -66,7 +66,7 @@ export const useStringDetailedTrends = (stringId: Ref<number>) => {
       dateRange.timeBucket,
     ],
     queryFn: () => fetcher.value.simple(params.value),
-    enabled: true,
+    enabled: !!stringId.value,
     staleTime: 1000 * 60 * 5,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
@@ -82,7 +82,7 @@ export const useStringDetailedTrends = (stringId: Ref<number>) => {
       dateRange.timeBucket,
     ],
     queryFn: () => fetcher.value.detailed(params.value),
-    enabled: true,
+    enabled: !!stringId.value,
     staleTime: 1000 * 60 * 5,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
