@@ -10,7 +10,6 @@ import {
   DataTablePagination,
   useDataTable,
 } from '@/components/DataTable'
-import type { filter } from 'd3'
 
 const props = withDefaults(
   defineProps<{

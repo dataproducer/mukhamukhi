@@ -7,6 +7,7 @@ import type {
   SocTrendResponse,
   TemperatureTrendResponse,
   VoltageTrendResponse,
+  PowerTrendResponse,
   DurationTrendResponse,
   DischargeTrendResponse,
   TrendResponse,
@@ -52,10 +53,16 @@ export const useStringTrends = (stringId: Ref<number | undefined>) => {
         max: item.max_temp,
       })),
   )
-  const powerQuery = createQuery<VoltageTrendResponse>('get_string_voltage_trend', (data) =>
+  const voltageQuery = createQuery<VoltageTrendResponse>('get_string_voltage_trend', (data) =>
     data.map((item) => ({
       date: item.bucket,
       sum: item.sum_voltage,
+    })),
+  )
+  const powerQuery = createQuery<PowerTrendResponse>('get_string_power_trend', (data) =>
+    data.map((item) => ({
+      date: item.bucket,
+      sum: item.sum_power,
     })),
   )
   const durationQuery = createQuery<DurationTrendResponse>('get_string_duration_trend', (data) =>
@@ -97,8 +104,8 @@ export const useStringTrends = (stringId: Ref<number | undefined>) => {
     trends: {
       soc: computed(() => mapForChart('SoC', socQuery.data.value || [])),
       temp: computed(() => mapForChart('temp', temperatureQuery.data.value || [])),
-      power: computed(() => mapForChart('power', dischargeQuery.data.value || [], ['total'])),
-      voltage: computed(() => mapForChart('voltage', powerQuery.data.value || [], ['sum'])),
+      power: computed(() => mapForChart('power', powerQuery.data.value || [], ['sum'])),
+      voltage: computed(() => mapForChart('voltage', voltageQuery.data.value || [], ['sum'])),
       duration: computed(() => mapForChart('duration', durationQuery.data.value || [])),
       discharge: computed(() => mapForChart('discharge', dischargeQuery.data.value || [])),
     } as Trends,
