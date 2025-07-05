@@ -7,7 +7,7 @@ export function usePlotUrlSync(pbuCount: number) {
   const router = useRouter()
 
   // --- Measures ---
-  const availableMeasures = ['temp', 'soc', 'voltage', 'current', 'power'] as const
+  const availableMeasures = ['temp', 'soc', 'voltage', 'power'] as const
   type Measure = (typeof availableMeasures)[number]
 
   function isValidMeasure(val: unknown): val is Measure {

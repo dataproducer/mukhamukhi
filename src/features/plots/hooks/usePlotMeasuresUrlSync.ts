@@ -5,13 +5,23 @@ const availableMeasures = [
   { label: 'Temperature', value: 'temp' },
   { label: 'SoC', value: 'soc' },
   { label: 'Voltage', value: 'voltage' },
-  { label: 'Current', value: 'current' },
   { label: 'Power', value: 'power' },
 ] as const
 export type Measure = (typeof availableMeasures)[number]['value']
 
+const overlayOptions = [
+  { label: 'Select String Overlay', value: null },
+  { label: 'String Current', value: 'current' },
+  { label: 'String Power', value: 'power' },
+] as const
+export type Overlay = (typeof overlayOptions)[number]['value']
+
 function isValidMeasure(val: unknown): val is Measure {
   return availableMeasures.some((m) => m.value === val)
+}
+
+function isValidOverlay(val: unknown): val is Overlay {
+  return overlayOptions.some((m) => m.value === val)
 }
 
 export function usePlotMeasuresUrlSync() {
@@ -27,17 +37,17 @@ export function usePlotMeasuresUrlSync() {
     },
   })
 
-  const measure2 = computed<Measure | null>({
+  const overlay = computed<Overlay>({
     get() {
-      return isValidMeasure(route.query.measure2) ? (route.query.measure2 as Measure) : null
+      return isValidOverlay(route.query.overlay) ? (route.query.overlay as Overlay) : null
     },
-    set(val: Measure | null) {
+    set(val: Overlay) {
       const newQuery = { ...route.query }
-      if (val) newQuery.measure2 = val
-      else delete newQuery.measure2
+      if (val) newQuery.overlay = val
+      else delete newQuery.overlay
       router.replace({ query: newQuery })
     },
   })
 
-  return { measure1, measure2, availableMeasures }
+  return { measure1, overlay, availableMeasures, overlayOptions }
 }

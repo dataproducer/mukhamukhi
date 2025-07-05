@@ -49,11 +49,23 @@ function dateRangeShift(days: number) {
 }
 
 // MEASURES OPTIONS
-const { measure1, measure2, availableMeasures } = usePlotMeasuresUrlSync()
+const { measure1, overlay, availableMeasures, overlayOptions } = usePlotMeasuresUrlSync()
+
+console.log('availableMeasures:', availableMeasures)
 
 const availableMeasures1 = computed(() => {
-  return availableMeasures.filter((m) => m.value === null || m.value !== measure2.value)
+  const filtered = availableMeasures.filter((m) => m.value === null || m.value !== overlay.value)
+  console.log('availableMeasures1 (filtered):', filtered)
+  return filtered
 })
+
+const overlayOptionsForSelect = computed(
+  () =>
+    overlayOptions.map((option) => ({
+      label: option.label,
+      value: option.value,
+    })) as { label: string; value: string | null }[],
+)
 
 // const availableMeasures2 = computed(() => {
 //   return [
@@ -63,7 +75,7 @@ const availableMeasures1 = computed(() => {
 // })
 
 // CHART OPTIONS
-const { overlayStringCurrent, singlePointHover } = usePlotSwitchesUrlSync()
+const { singlePointHover, showDots } = usePlotSwitchesUrlSync()
 
 const store = useBreadcrumbsStore()
 const stringId = computed(
@@ -150,15 +162,12 @@ const rangeButtonClass =
       </div>
       <div class="flex gap-2">
         <Select :options="availableMeasures1" v-model="measure1" label="Measure 1" />
-        <!-- <Select :options="availableMeasures2" v-model="measure2" label="Measure 2" /> -->
+        <Select :options="overlayOptionsForSelect" v-model="overlay" label="Overlay" />
       </div>
 
       <div class="flex gap-4">
+        <Switch v-model:checked="showDots"> Show Dots</Switch>
         <Switch v-model:checked="singlePointHover"> Single Point Hover</Switch>
-        <Switch v-model:checked="overlayStringCurrent">
-          <!-- Overlay String {{ labels[measure1] }} -->
-          Overlay String Current
-        </Switch>
       </div>
     </div>
     <SwitchView

@@ -6,7 +6,6 @@ const availableMeasures = [
   { label: 'Temperature', value: 'temp' },
   { label: 'SoC', value: 'soc' },
   { label: 'Voltage', value: 'voltage' },
-  { label: 'Current', value: 'current' },
   { label: 'Power', value: 'power' },
 ] as const
 export type Measure = (typeof availableMeasures)[number]['value']

@@ -33,7 +33,6 @@ const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
 </script>
 <template>
   <FlexLayout class="flex-grow gap-4">
-    <!-- <transition name="fade" mode="out-in"> -->
     <div class="min-h-[169px] w-full flex gap-4 overflow-hidden" v-if="view !== 'plot'">
       <TempCard
         :temp="summary?.avg_temp"
@@ -71,22 +70,7 @@ const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
         class="w-[20%] flex-1"
       />
     </div>
-    <!-- </transition> -->
-
     <div class="w-full flex flex-grow flex-col overflow-hidden">
-      <!-- <div class="h-10 flex flex-none items-center justify-between" v-if="view !== 'plot'">
-        <slot name="filter" :setFilter="setFilter" :resetFilter="resetFilter">
-          <transition name="fade" mode="out-in">
-            <div v-if="view === 'table'">
-              <DataTableFilter @filter="setFilter" @reset="resetFilter" v-if="view === 'table'" />
-            </div>
-            <div v-else-if="view === 'trend'">
-              <GroupsAndMetrics />
-            </div>
-          </transition>
-        </slot>
-      </div> -->
-
       <FullDataTable
         v-if="view === 'table' && pbuList !== undefined"
         :data="pbuList"

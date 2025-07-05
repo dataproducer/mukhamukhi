@@ -36,21 +36,22 @@ const { start, end } = usePlotDateUrlSync()
 // MEASURES OPTIONS
 const measures = usePlotMeasuresUrlSync()
 
-const {
-  stringCurrent,
-  measure: measure1,
-  isLoading: isLoading1,
-} = useStringPlot(stringId, measures.measure1 as Ref)
+const { measure: measure1, isLoading: isLoading1 } = useStringPlot(
+  stringId,
+  measures.measure1 as Ref,
+)
 
+// API call for overlay data
 const {
-  measure: measure2,
-  isLoading: isLoading2,
-  cancelQuery,
-} = useStringPlot(stringId, measures.measure2 as Ref)
-const isLoading = computed(() => isLoading1.value || (measures.measure2 && isLoading2.value))
+  stringCurrent: stringCurrentOverlay,
+  isLoading: isLoadingOverlay,
+  cancelQuery: cancelQueryOverlay,
+} = useStringPlot(stringId, computed(() => measures.overlay.value) as Ref)
+
+const isLoading = computed(() => isLoading1.value || (measures.overlay && isLoadingOverlay.value))
 
 // CHART OPTIONS
-const { overlayStringCurrent, singlePointHover, showDots } = usePlotSwitchesUrlSync()
+const { singlePointHover, showDots } = usePlotSwitchesUrlSync()
 
 const pbus = computed(() =>
   Array.from({ length: 28 }, (_, i) => ({ label: `${i + 1}`, id: i + 1 })),
@@ -75,7 +76,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  cancelQuery()
+  cancelQueryOverlay()
   if (resizeObserver && plotlyContainerRef.value) {
     resizeObserver.unobserve(plotlyContainerRef.value)
     resizeObserver.disconnect()
@@ -133,14 +134,15 @@ const renderPlotly = async () => {
     })
   })
 
-  if (overlayStringCurrent.value) {
+  // Handle Measure 2 overlay based on selection
+  if (measures.overlay.value === 'current') {
     traces.push({
-      x: stringCurrent.value?.x.map((ts: string) => new Date(ts)) || [],
-      y: stringCurrent.value?.y || [],
+      x: stringCurrentOverlay.value?.x.map((ts: string) => new Date(ts)) || [],
+      y: stringCurrentOverlay.value?.y || [],
       type: 'scattergl',
       mode: showDots.value ? 'lines+markers' : 'lines',
       marker: { size: 3 },
-      name: `String ${labels[measures.measure1.value]}`,
+      name: 'String Current',
       line: { color: '#000', width: 2 },
       visible: true,
       hoverinfo: 'x+y+name',
@@ -149,7 +151,27 @@ const renderPlotly = async () => {
     })
     layout.yaxis2 = {
       fixedrange: false,
-      title: { text: 'String Current ⋯⋯' },
+      title: { text: 'String Current (A)' },
+      overlaying: 'y',
+      side: 'right',
+    }
+  } else if (measures.overlay.value === 'power') {
+    traces.push({
+      x: stringCurrentOverlay.value?.x.map((ts: string) => new Date(ts)) || [],
+      y: stringCurrentOverlay.value?.y.map((val) => (val || 0) / 1000) || [], // Convert to KW
+      type: 'scattergl',
+      mode: showDots.value ? 'lines+markers' : 'lines',
+      marker: { size: 3 },
+      name: 'String Power',
+      line: { color: '#000', width: 2 },
+      visible: true,
+      hoverinfo: 'x+y+name',
+      showlegend: false,
+      yaxis: 'y2',
+    })
+    layout.yaxis2 = {
+      fixedrange: false,
+      title: { text: 'String Power (KW)' },
       overlaying: 'y',
       side: 'right',
     }
@@ -177,7 +199,7 @@ const renderPlotly = async () => {
 }
 
 watch(
-  [start, end, singlePointHover, overlayStringCurrent, measure1, measure2, isLoading],
+  [start, end, singlePointHover, showDots, measure1, measures.overlay, isLoading],
   () => {
     if (!isLoading.value && measure1) renderPlotly()
     currentZoomRange.value = { start: null, end: null }
