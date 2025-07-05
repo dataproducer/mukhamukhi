@@ -257,3 +257,35 @@ button {
   scrollbar-width: thin;
   scrollbar-color: #cdde00 transparent;
 }
+
+/* keep every group on the same row */
+.js-plotly-plot .modebar {
+  left: 4px !important; /* anchor to the left edge           */
+  right: auto !important; /* cancel Plotly’s default right:2px */
+  justify-content: flex-start; /* keep buttons flush-left   */
+  /* optional – keep one row */
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow: visible !important;
+  padding-left: 40px;
+}
+
+/* make each inner “group” flex as well, just in case */
+.js-plotly-plot .modebar-group {
+  display: flex !important;
+}
+.js-plotly-plot .plotly [data-title]::before,
+.js-plotly-plot .plotly [data-title]::after {
+  left: 4px; /* anchor near the button’s left edge   */
+  transform: none; /* remove Plotly’s 50% centering shift  */
+  margin-right: 0; /* <-- cancel Plotly’s -18 px offset    */
+  right: auto !important; /* cancel Plotly’s right:12px            */
+}
+
+/* Tooltip arrow */
+.js-plotly-plot .modebar-btn::before {
+  left: 14px; /* ½ the button width keeps the arrow centred */
+  right: auto; /* stop using “right: 12px”                    */
+  transform: none;
+  margin-right: 0;
+}

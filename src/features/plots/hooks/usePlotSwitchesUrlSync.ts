@@ -23,5 +23,17 @@ export function usePlotSwitchesUrlSync() {
     },
   })
 
-  return { overlayStringCurrent, singlePointHover }
+  const showDots = computed({
+    get() {
+      // default OFF – absence of the param means false
+      return route.query.showDots === '1'
+    },
+    set(val: boolean) {
+      router.replace({
+        query: { ...route.query, showDots: val ? '1' : '0' },
+      })
+    },
+  })
+
+  return { overlayStringCurrent, singlePointHover, showDots }
 }

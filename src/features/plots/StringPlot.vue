@@ -11,22 +11,8 @@ import {
   usePlotSwitchesUrlSync,
 } from './hooks'
 
-// const trace: Partial<Plotly.PlotData> = {
-//   x: [/* array of x-values: numbers, strings, or Date objects */],
-//   y: [/* array of y-values: numbers or null */],
-//   type: 'scatter', // could also be 'bar', 'box', etc.
-//   mode: 'lines', // or 'markers', 'lines+markers', etc.
-//   name: 'Label for legend',
-//   line: {
-//     color: '#hex',    // optional
-//     width: number,    // optional
-//     shape: 'linear' | 'spline' | 'hv' | 'vh' | 'hvh' | 'vhv', // optional
-//   },
-//   visible: true | false | 'legendonly',
-//   hoverinfo: 'x+y+name' | 'none' | etc., // optional
-//   showlegend: true | false, // optional
-//   // ... other style or data options
-// }
+import PbuListItem from './components/PbuListItem.vue'
+import PlotInfoModal from './components/PlotInfoModal.vue'
 
 const labels = {
   temp: 'Temperature',
@@ -64,7 +50,7 @@ const {
 const isLoading = computed(() => isLoading1.value || (measures.measure2 && isLoading2.value))
 
 // CHART OPTIONS
-const { overlayStringCurrent, singlePointHover } = usePlotSwitchesUrlSync()
+const { overlayStringCurrent, singlePointHover, showDots } = usePlotSwitchesUrlSync()
 
 const pbus = computed(() =>
   Array.from({ length: 28 }, (_, i) => ({ label: `${i + 1}`, id: i + 1 })),
@@ -72,12 +58,6 @@ const pbus = computed(() =>
 
 const { pbuStatus } = usePlotPbusUrlSync(pbus.value.length)
 const selectPBUMode = ref<boolean | null>(null)
-const handlePBUSelection = (pbuId: number, start?: boolean) => {
-  if (start) selectPBUMode.value = !pbuStatus.value[pbuId]
-  if (selectPBUMode.value === null) return
-  pbuStatus.value[pbuId] = selectPBUMode.value
-  renderPlotly()
-}
 
 const plotlyContainerRef = ref<HTMLDivElement | null>(null)
 const currentZoomRange = ref<{ start: Date | null; end: Date | null }>({ start: null, end: null })
@@ -142,7 +122,7 @@ const renderPlotly = async () => {
       x: cleanedTrace.x,
       y: cleanedTrace.y,
       type: 'scattergl',
-      mode: 'lines+markers',
+      mode: showDots.value ? 'lines+markers' : 'lines',
       connectgaps: false,
       name: `PBU ${trace.id ?? pos + 1}`,
       line: { color: pbuPalette[pos] || '#000', width: 1 },
@@ -158,7 +138,7 @@ const renderPlotly = async () => {
       x: stringCurrent.value?.x.map((ts: string) => new Date(ts)) || [],
       y: stringCurrent.value?.y || [],
       type: 'scattergl',
-      mode: 'lines+markers',
+      mode: showDots.value ? 'lines+markers' : 'lines',
       marker: { size: 3 },
       name: `String ${labels[measures.measure1.value]}`,
       line: { color: '#000', width: 2 },
@@ -205,48 +185,30 @@ watch(
   { immediate: true },
 )
 
-// const zoomFactor = 0.2
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function selectStart(id: number, _: MouseEvent) {
+  // Toggle immediately and set drag‑select mode
+  selectPBUMode.value = !pbuStatus.value[id]
+  pbuStatus.value[id] = selectPBUMode.value
+  renderPlotly()
+}
 
-// const handleZoom = (direction: 'in' | 'out') => {
-//   const el = plotlyContainerRef.value
-//   if (!el || !currentZoomRange.value.start || !currentZoomRange.value.end) return
+function selectHover(id: number) {
+  if (selectPBUMode.value === null) return
+  pbuStatus.value[id] = selectPBUMode.value
+  renderPlotly()
+}
 
-//   const fullX =
-//     stringCurrent.value?.x?.map((ts: string) => new Date(ts).getTime()).sort((a, b) => a - b) || []
-//   if (!fullX.length) return
+function isolate(id: number) {
+  Object.keys(pbuStatus.value).forEach((k) => (pbuStatus.value[+k] = false))
+  pbuStatus.value[id] = true
+  renderPlotly()
+}
 
-//   const fullStart = fullX[0]
-//   const fullEnd = fullX[fullX.length - 1]
-
-//   const start = currentZoomRange.value.start.getTime()
-//   const end = currentZoomRange.value.end.getTime()
-//   const center = (start + end) / 2
-//   const range = end - start
-//   const delta = range * zoomFactor * (direction === 'in' ? 1 : -1)
-
-//   let newStart = center - (range - delta) / 2
-//   let newEnd = center + (range - delta) / 2
-
-//   newStart = Math.max(fullStart, newStart)
-//   newEnd = Math.min(fullEnd, newEnd)
-
-//   Plotly.relayout(el, { 'xaxis.range': [new Date(newStart), new Date(newEnd)] })
-//   currentZoomRange.value = { start: new Date(newStart), end: new Date(newEnd) }
-// }
-
-// const handleZoomReset = () => {
-//   const el = plotlyContainerRef.value
-//   if (!el) return
-//   const xValues = stringCurrent.value?.x?.map((ts: string) => new Date(ts)) || []
-//   if (xValues.length) {
-//     const sorted = xValues.sort((a, b) => a.getTime() - b.getTime())
-//     const start = sorted[0]
-//     const end = sorted[sorted.length - 1]
-//     Plotly.relayout(el, { 'xaxis.range': [start, end] })
-//     currentZoomRange.value = { start, end }
-//   }
-// }
-
+function showAll() {
+  Object.keys(pbuStatus.value).forEach((k) => (pbuStatus.value[+k] = true))
+  renderPlotly()
+}
 window.addEventListener('mouseup', () => {
   selectPBUMode.value = null
 })
@@ -286,31 +248,6 @@ const pbuPalette = [
   <!-- Main Content -->
   <main class="flex flex-1 overflow-auto bg-white">
     <div class="relative flex-grow overflow-hidden">
-      <div class="absolute right-2 top-2 z-20 flex gap-2">
-        <!-- <button @click="handleZoom('in')" class="rounded bg-eos-greenery px-2 py-1 text-white">
-          +
-        </button>
-        <button
-          @click="handleZoom('out')"
-          :disabled="
-            !currentZoomRange.start ||
-            !currentZoomRange.end ||
-            (currentZoomRange.start.getTime() <=
-              (stringCurrent?.x?.map((ts) => new Date(ts).getTime())[0] ?? 0) &&
-              currentZoomRange.end.getTime() >=
-                (stringCurrent?.x?.map((ts) => new Date(ts).getTime())[
-                  stringCurrent?.x?.length - 1 || 0
-                ] ?? 0))
-          "
-          class="rounded bg-eos-greenery px-2 py-1 text-white disabled:opacity-50"
-        >
-          −
-        </button> -->
-        <!-- <button @click="handleZoomReset" class="rounded bg-eos-greenery px-2 py-1 text-white">
-          Reset Zoom
-        </button> -->
-      </div>
-      <!-- {{ stringCurrent?.y }} -->
       <div id="plotly-container" class="h-full w-full" ref="plotlyContainerRef"></div>
       <transition name="fade">
         <div
@@ -337,22 +274,24 @@ const pbuPalette = [
         </div>
       </transition>
     </div>
-    <div>
+    <div class="relative">
+      <div class="absolute top-2 z-20 flex gap-2 -left-10">
+        <PlotInfoModal ref="plotInfoModal" />
+      </div>
+
       <ul class="bordered flex flex-col gap-.5 p-4">
-        <li
+        <PbuListItem
           v-for="pbu in pbus"
           :key="pbu.id"
-          class="whitespace- flex cursor-pointer select-none items-center gap-3 transition-opacity"
-          :class="pbuStatus[pbu.id] ? 'opacity-100' : 'opacity-30'"
-          @mousedown="handlePBUSelection(pbu.id, true)"
-          @mouseenter="handlePBUSelection(pbu.id)"
-        >
-          <div
-            class="h-2 w-10 rounded"
-            :style="{ backgroundColor: pbuPalette[Number(pbu.label) - 1] }"
-          ></div>
-          <div whitespace-nowrap>PBU {{ pbu.label }}</div>
-        </li>
+          :id="pbu.id"
+          :label="pbu.label"
+          :isActive="pbuStatus[pbu.id]"
+          :color="pbuPalette[pbu.id - 1]"
+          @select-start="selectStart"
+          @select-hover="selectHover"
+          @isolate="isolate"
+          @show-all="showAll"
+        />
       </ul>
     </div>
   </main>
