@@ -145,13 +145,7 @@ const rangeButtonClass =
         >
           <ChevronIcon class="w-3 text-foreground -rotate-90" />
         </button>
-        <DateRangePicker
-          :maxRange="2"
-          v-model:start="start"
-          v-model:end="end"
-          :maxDate="new Date()"
-          :single48h="true"
-        />
+        <DateRangePicker :maxRange="1" :maxDate="new Date()" :oneClickSelect="true" />
         <button
           @click="dateRangeShift(dateRangeLength)"
           :class="rangeButtonClass"

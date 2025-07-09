@@ -41,8 +41,8 @@ export const useStringPlot = (
 
   const params = computed(() => ({
     in_string_id: stringId.value ?? 0,
-    in_start_date: new Date(start.value).toISOString(),
-    in_end_date: new Date(end.value).toISOString(),
+    in_start_date: new Date(start.value + 'T00:00:00').toISOString(),
+    in_end_date: new Date(end.value + 'T23:59:59').toISOString(),
     in_time_bucket: 'minute',
   }))
 

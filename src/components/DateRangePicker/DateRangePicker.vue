@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, watchEffect, watch } from 'vue'
+import { ref, computed, watchEffect, watch, nextTick } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { PopoverRoot, PopoverTrigger, PopoverContent } from 'radix-vue'
 import dayjs from 'dayjs'
 
@@ -8,11 +9,33 @@ const props = defineProps<{
   maxRange?: number
   minDate?: Date
   maxDate?: Date
-  single48h?: boolean // new prop
+  oneClickSelect?: boolean // new prop
 }>()
 
-const start = defineModel<Date | null>('start')
-const end = defineModel<Date | null>('end')
+const route = useRoute()
+const router = useRouter()
+
+function parseDate(val: unknown): Date | null {
+  if (typeof val === 'string') {
+    // Expecting YYYY-MM-DD stored in local time
+    const parsed = dayjs(val, 'YYYY-MM-DD', true)
+    if (parsed.isValid()) return parsed.toDate()
+
+    // Fallback for ISO strings or other formats
+    const fallback = dayjs(val)
+    return fallback.isValid() ? fallback.toDate() : null
+  }
+  return null
+}
+
+// Default to last 7 days if params are missing
+const defaultEnd = new Date()
+const defaultStart = new Date(defaultEnd)
+defaultStart.setDate(defaultEnd.getDate() - 6)
+
+const start = ref<Date | null>(parseDate(route.query.start) || defaultStart)
+const end = ref<Date | null>(parseDate(route.query.end) || defaultEnd)
+
 // Clamp start and end to minDate/maxDate if needed, and keep logical order
 watchEffect(() => {
   // Clamp start and end to minDate/maxDate
@@ -32,17 +55,65 @@ watchEffect(() => {
   if (start.value && end.value && start.value > end.value) {
     start.value = end.value
   }
+
+  // Clamp by maxRange if provided
+  if (props.maxRange && start.value) {
+    // If end is missing or exceeds the allowed range, adjust it
+    const maxEnd =
+      props.maxRange === 1
+        ? dayjs(start.value) // same day
+        : props.oneClickSelect
+          ? dayjs(start.value).add(24, 'hour')
+          : dayjs(start.value)
+              .add(props.maxRange - 1, 'day')
+              .endOf('day')
+
+    if (!end.value || dayjs(end.value).isAfter(maxEnd)) {
+      end.value = maxEnd.toDate()
+    }
+  }
 })
+
+function toDateParam(d: Date | null): string {
+  return d ? d.toISOString().slice(0, 10) : ''
+}
+
+// Ensure "start" and "end" are always present in the URL once the component mounts
+nextTick(() => {
+  if (!route.query.start || !route.query.end) {
+    const newQuery = { ...route.query }
+    newQuery.start = toDateParam(start.value)
+    newQuery.end = toDateParam(end.value)
+    router.replace({ query: newQuery })
+  }
+})
+
+// Keep query params in sync with local refs
+watch([start, end], ([s, e]) => {
+  const newQuery = { ...route.query, start: toDateParam(s), end: toDateParam(e) }
+  router.replace({ query: newQuery })
+})
+
+// React to external changes in the query params
+watch(
+  () => [route.query.start, route.query.end],
+  ([qs, qe]) => {
+    const parsedStart = parseDate(qs)
+    const parsedEnd = parseDate(qe)
+    if (parsedStart && (!start.value || parsedStart.getTime() !== start.value.getTime())) {
+      start.value = parsedStart
+    }
+    if (parsedEnd && (!end.value || parsedEnd.getTime() !== end.value.getTime())) {
+      end.value = parsedEnd
+    }
+  },
+)
 
 // Keep calendarMonth in sync with current selection
 watch([start, end], ([s, e]) => {
   if (s) calendarMonth.value = dayjs(s)
   else if (e) calendarMonth.value = dayjs(e)
 })
-
-const emit = defineEmits<{
-  (e: 'change', start: Date, end: Date): void
-}>()
 
 // State
 const isOpen = ref(false)
@@ -56,7 +127,16 @@ const firstDayOfMonth = computed(() => calendarMonth.value.startOf('month').day(
 
 // Label
 const selectedRangeText = computed(() => {
-  if (!start.value || !end.value) return 'Select date range'
+  if (!start.value) return 'Select date'
+
+  // If the component is limited to selecting a single day, show only that day
+  if (props.maxRange === 1) {
+    return dayjs(start.value).format('MMM D, YYYY')
+  }
+
+  // Fall-back to the range representation
+  if (!end.value) return dayjs(start.value).format('MMM D, YYYY')
+
   return `${dayjs(start.value).format('MMM D')} – ${dayjs(end.value).format('MMM D, YYYY')}`
 })
 
@@ -67,12 +147,16 @@ function selectDate(day: number) {
     return
   }
 
-  if (props.single48h) {
+  if (props.oneClickSelect) {
     start.value = selected
-    end.value = dayjs(selected).add(24, 'hour').toDate() // now only +24 hours
+    // If only a single day is allowed, keep start and end on the same date
+    if (props.maxRange === 1) {
+      end.value = selected
+    } else {
+      end.value = dayjs(selected).add(24, 'hour').toDate()
+    }
     isSelectingStart.value = true
     isOpen.value = false
-    emit('change', start.value, end.value)
     return
   }
 
@@ -91,7 +175,6 @@ function selectDate(day: number) {
       }
       isSelectingStart.value = true
       isOpen.value = false // closes the popover
-      emit('change', start.value, end.value)
     }
   }
 }
@@ -137,18 +220,13 @@ function nextMonth() {
 //     isSelectingStart.value = true
 //   }
 // })
-
-watchEffect(() => {
-  if (!start.value) console.warn('Missing v-model:start')
-  if (!end.value) console.warn('Missing v-model:end')
-})
 </script>
 
 <template>
   <PopoverRoot v-model:open="isOpen">
     <PopoverTrigger as-child>
       <button
-        class="w-47 border rounded bg-background px-3 py-2 text-center text-sm text-foreground transition-colors focus:shadow-[0_0_0_1px] focus:shadow-[var(--border)] focus:outline-none"
+        class="bordered w-47 rounded bg-background px-3 py-2 text-center text-sm text-foreground transition-colors focus:shadow-[0_0_0_1px] focus:shadow-[var(--border)] focus:outline-none"
       >
         {{ selectedRangeText }}
       </button>
