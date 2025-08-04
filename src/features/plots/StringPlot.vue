@@ -201,7 +201,7 @@ const renderPlotly = async () => {
 watch(
   [start, end, singlePointHover, showDots, measure1, measures.overlay, isLoading],
   () => {
-    if (!isLoading.value && measure1) renderPlotly()
+    if (!isLoading.value && measure1.value) renderPlotly()
     currentZoomRange.value = { start: null, end: null }
   },
   { immediate: true },

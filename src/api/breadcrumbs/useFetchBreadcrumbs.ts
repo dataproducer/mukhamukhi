@@ -33,8 +33,6 @@ type ApiBreadcrumb = {
 }
 type ApiResponse = ApiBreadcrumb[]
 
-const levels: BreadcrumbLevel[] = ['', 'customer', 'system', 'groups', 'group', 'string', 'pbu']
-
 function inferLevelAndIdFromRoute(route: ReturnType<typeof useRoute>) {
   const segments = route.path.split('/').filter(Boolean)
   const analysisIdx = segments.indexOf('analysis')

@@ -51,11 +51,8 @@ function dateRangeShift(days: number) {
 // MEASURES OPTIONS
 const { measure1, overlay, availableMeasures, overlayOptions } = usePlotMeasuresUrlSync()
 
-console.log('availableMeasures:', availableMeasures)
-
 const availableMeasures1 = computed(() => {
   const filtered = availableMeasures.filter((m) => m.value === null || m.value !== overlay.value)
-  console.log('availableMeasures1 (filtered):', filtered)
   return filtered
 })
 

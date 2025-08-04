@@ -29,7 +29,7 @@ const transform = computed(() => {
 <template>
   <transition name="fade" mode="out-in">
     <span
-      class="border-box skeleton aspect-square h-4 flex rounded-full p-[2px]"
+      class="skeleton border-box aspect-square h-4 flex rounded-full p-[2px]"
       :class="[size]"
       v-if="isLoading"
       >&nbsp;</span

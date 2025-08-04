@@ -75,7 +75,7 @@ export const useStringPlot = (
       },
     }
 
-  const currentMeasureItem = computed(() => measureMap[measure.value!])
+  const currentMeasureItem = computed(() => (measure.value ? measureMap[measure.value] : null))
 
   const simple = useQuery({
     queryKey: ['string', stringId, 'simple', start, end],
@@ -99,8 +99,10 @@ export const useStringPlot = (
   const detailed = useQuery({
     queryKey: ['string', stringId, 'detailed', start, end, measure],
     queryFn: ({ signal }) =>
-      fetchDetailed(`rpc/${currentMeasureItem.value.endpoint}`, params.value, signal),
-    enabled: computed(() => !!end.value && !!start.value && !!measure.value),
+      fetchDetailed(`rpc/${currentMeasureItem.value!.endpoint}`, params.value, signal),
+    enabled: computed(
+      () => !!end.value && !!start.value && !!measure.value && !!currentMeasureItem.value,
+    ),
     staleTime: 1000 * 60 * 5,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
@@ -110,7 +112,7 @@ export const useStringPlot = (
       const reduced = data.reduce((acc: any, item: any) => {
         const pos = item['pbu_pos'] - 1
         const x = item.bucket
-        const y = item[currentMeasureItem.value.field]
+        const y = item[currentMeasureItem.value!.field]
         const name = item['pbu_name']
         if (!acc[pos]) acc[pos] = { x: [], y: [], name }
         acc[pos].x.push(x)

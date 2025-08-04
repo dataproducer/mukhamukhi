@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends DataItem">
 import { computed, getCurrentInstance } from 'vue'
-import { SwitchView, useSwitchView } from '@/features/switch-view'
+import { useSwitchView } from '@/features/switch-view'
 
 import {
   type DataItem,

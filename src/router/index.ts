@@ -65,22 +65,6 @@ const routes = [
             name: 'string',
             component: () => import('@/views/analysis/String.vue'),
             meta: { layout: 'Leaf' },
-            // children: [
-            //   {
-            //     path: ':view?',
-            //     name: 'stringView',
-            //     component: (route) => {
-            //       switch (route.params.view) {
-            //         case 'trend':
-            //           return import('@/views/analysis/features/Trend.vue')
-            //         case 'plot':
-            //           return import('@/views/analysis/features/Plot.vue')
-            //         default:
-            //           return import('@/views/analysis/features/Table.vue')
-            //       }
-            //     },
-            //   },
-            // ],
           },
           {
             path: 'pbu/:stringId/:pbuId',
@@ -94,11 +78,6 @@ const routes = [
         path: '/intelligence',
         name: 'intelligence',
         component: IntelligenceLayout,
-      },
-      {
-        path: 'plot',
-        name: 'plot',
-        component: () => import('@/views/plot/Plot.vue'),
       },
       {
         path: '/:pathMatch(.*)*',
