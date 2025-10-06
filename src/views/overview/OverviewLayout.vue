@@ -295,11 +295,7 @@ const selectSystem = (id: number) => {
         <div class="flex flex-none items-center justify-between text-foreground">
           <h3 class="text-xl">Global Energy</h3>
           <RouterLink
-            :to="
-              selectedSystem
-                ? `/analysis/customer/${selectedSystem?.customer_id}/system/${selectedSystem?.system_id}`
-                : '/analysis'
-            "
+            :to="selectedSystem ? `/analysis/system/${selectedSystem?.system_id}` : '/analysis'"
             class="ml-auto text-xs"
             >View Report</RouterLink
           >
@@ -345,9 +341,7 @@ const selectSystem = (id: number) => {
             <InfoIcon class="fill-titanium" />
           </div>
         </UiTooltip>
-        <RouterLink
-          :to="`/analysis/customer/${selectedSystem?.customer_id}/system/${selectedSystem?.system_id}`"
-          class="ml-auto text-xs"
+        <RouterLink :to="`/analysis/system/${selectedSystem?.system_id}`" class="ml-auto text-xs"
           >View Report</RouterLink
         >
       </div>
