@@ -35,7 +35,7 @@ export const trendLabels: Record<Trend, string> = {
   soc: 'SoC',
   dischargeRuntime: 'Discharge Runtime (H)',
   dischargeDuration: 'Discharge Duration (H)',
-  energyDischarged: 'Energy discharged (MWh)',
+  energyDischarged: 'Energy discharged (kWh)',
   voltage: 'Voltage (V)',
   current: 'Current (A)',
   power: 'Power (kW)',

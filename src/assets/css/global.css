@@ -129,6 +129,16 @@ body {
   margin: 0;
 }
 
+/* Skeleton helper: make all descendant content transparent while preserving layout */
+.skeleton-contents * {
+  opacity: 0 !important;
+}
+
+/* Prevent text color bleed-through during skeleton state */
+.skeleton-contents {
+  color: transparent !important;
+}
+
 /* THEME */
 :root {
   /* EOS */

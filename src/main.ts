@@ -13,6 +13,7 @@ import 'uno.css'
 // import '@unocss/reset/eric-meyer.css'
 import '@unocss/reset/tailwind-compat.css'
 import '@/assets/css/global.css'
+import { vSkeleton } from '@/directives/skeleton'
 
 const app = createApp(App)
 
@@ -32,5 +33,6 @@ export const queryClient = new QueryClient({
 })
 app.use(VueQueryPlugin, { queryClient })
 app.directive('on-click-outside', vOnClickOutside)
+app.directive('skeleton', vSkeleton)
 
 app.mount('#app')

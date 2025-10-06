@@ -52,8 +52,8 @@ const defaultMeasurementLabels = {
   power: 'Power (kW)',
   soc: 'SoC',
   discharge_duration: 'Discharge Duration (h)',
-  energy_discharged: 'Energy Discharged (MWh)',
-  energy_charged: 'Energy Charged (MWh)',
+  energy_discharged: 'Energy Discharged (kWh)',
+  energy_charged: 'Energy Charged (kWh)',
   components: 'Components',
   runtime: 'Runtime (h)',
   discharge_run_time: 'Discharge Run Time (h)',
@@ -167,7 +167,6 @@ const chartOptions = computed(() => {
         :key="measurement"
         @click="() => setCurrentTrend(measurement)"
         :variant="selectedMetric === measurement ? undefined : 'outline'"
-        class="capitalize"
       >
         {{
           measurementLabels?.[measurement] || defaultMeasurementLabels[measurement] || measurement
