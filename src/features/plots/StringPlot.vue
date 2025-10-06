@@ -2,6 +2,7 @@
 import { computed, ref, nextTick, onMounted, onUnmounted, watch, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useStringPlot } from '@/api/string/useStringPlot'
+import { useDarkMode } from '@/composables/useDarkMode'
 import Plotly from 'plotly.js-dist'
 import type { Data } from 'plotly.js'
 import {
@@ -23,6 +24,7 @@ const labels = {
 }
 
 const route = useRoute()
+const { isDark } = useDarkMode()
 const stringId = computed(
   () =>
     Number(
@@ -97,16 +99,27 @@ const renderPlotly = async () => {
   const layout: Partial<Plotly.Layout> = {
     margin: { t: 10, b: 40 },
     showlegend: false,
+    plot_bgcolor: isDark.value ? '#353331' : '#ffffff',
+    paper_bgcolor: isDark.value ? '#353331' : '#ffffff',
+    font: {
+      color: isDark.value ? '#c9c9c9' : '#545454',
+    },
     xaxis: {
       type: 'date',
       tickformat: '%H:%M\n%b %d',
       tickangle: -45,
       automargin: true,
+      tickcolor: isDark.value ? '#c9c9c9' : '#545454',
+      gridcolor: isDark.value ? '#404040' : '#e5e5e5',
+      linecolor: isDark.value ? '#c9c9c9' : '#545454',
     },
     yaxis: {
       fixedrange: false,
       title: { text: `${labels[measures.measure1.value] || 'Measure 1'}` },
       rangemode: 'tozero',
+      tickcolor: isDark.value ? '#c9c9c9' : '#545454',
+      gridcolor: isDark.value ? '#404040' : '#e5e5e5',
+      linecolor: isDark.value ? '#c9c9c9' : '#545454',
     },
     transition: { duration: 0, easing: 'linear' },
     hovermode: singlePointHover.value ? 'closest' : 'x unified',
@@ -154,6 +167,9 @@ const renderPlotly = async () => {
       title: { text: 'String Current (A)' },
       overlaying: 'y',
       side: 'right',
+      tickcolor: isDark.value ? '#c9c9c9' : '#545454',
+      gridcolor: isDark.value ? '#404040' : '#e5e5e5',
+      linecolor: isDark.value ? '#c9c9c9' : '#545454',
     }
   } else if (measures.overlay.value === 'power') {
     traces.push({
@@ -174,6 +190,9 @@ const renderPlotly = async () => {
       title: { text: 'String Power (KW)' },
       overlaying: 'y',
       side: 'right',
+      tickcolor: isDark.value ? '#c9c9c9' : '#545454',
+      gridcolor: isDark.value ? '#404040' : '#e5e5e5',
+      linecolor: isDark.value ? '#c9c9c9' : '#545454',
     }
   }
 
@@ -199,7 +218,7 @@ const renderPlotly = async () => {
 }
 
 watch(
-  [start, end, singlePointHover, showDots, measure1, measures.overlay, isLoading],
+  [start, end, singlePointHover, showDots, measure1, measures.overlay, isLoading, isDark],
   () => {
     if (!isLoading.value && measure1.value) renderPlotly()
     currentZoomRange.value = { start: null, end: null }
@@ -301,7 +320,7 @@ const pbuPalette = [
         <PlotInfoModal ref="plotInfoModal" />
       </div>
 
-      <ul class="bordered flex flex-col gap-.5 p-4">
+      <ul class="bordered h-full flex flex-col gap-.5 bg-background p-4">
         <PbuListItem
           v-for="pbu in pbus"
           :key="pbu.id"

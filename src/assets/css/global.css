@@ -268,9 +268,12 @@ button {
   scrollbar-color: #cdde00 transparent;
 }
 
+.dark #plotly-container {
+  background-color: #353331 !important;
+}
 /* keep every group on the same row */
 .js-plotly-plot .modebar {
-  left: 4px !important; /* anchor to the left edge           */
+  left: 100px !important; /* anchor to the left edge           */
   right: auto !important; /* cancel Plotly’s default right:2px */
   justify-content: flex-start; /* keep buttons flush-left   */
   /* optional – keep one row */
@@ -295,7 +298,44 @@ button {
 /* Tooltip arrow */
 .js-plotly-plot .modebar-btn::before {
   left: 14px; /* ½ the button width keeps the arrow centred */
-  right: auto; /* stop using “right: 12px”                    */
+  right: auto; /* stop using "right: 12px"                    */
   transform: none;
   margin-right: 0;
+}
+
+/* Modebar button colors - Light mode */
+.js-plotly-plot .modebar-btn {
+  color: #545454 !important;
+  background-color: rgba(255, 255, 255, 0.8) !important;
+  border-color: transparent !important;
+  height: 24px !important;
+  width: 24px !important;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.js-plotly-plot .modebar-btn .icon path {
+  fill: #545454 !important;
+}
+
+.js-plotly-plot .modebar-btn:hover .icon path,
+.js-plotly-plot .modebar-btn.active .icon path {
+  fill: #7acc00 !important;
+}
+
+.dark .js-plotly-plot .modebar-btn {
+  color: #ffffff !important;
+  background-color: #353331 !important;
+  border-color: transparent !important;
+}
+
+.dark .js-plotly-plot .modebar-btn .icon path {
+  fill: #ffffff !important;
+}
+
+.dark .js-plotly-plot .modebar-btn:hover .icon path,
+.dark .js-plotly-plot .modebar-btn.active .icon path {
+  fill: #7acc00 !important;
 }

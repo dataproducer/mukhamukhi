@@ -64,7 +64,7 @@ const normalizedOptions = computed(() =>
             <SelectItem
               v-for="(option, index) in normalizedOptions"
               :key="index"
-              class="relative h-[25px] flex select-none items-center rounded-[3px] bg-background pl-[25px] pr-[35px] text-foreground leading-none data-[disabled]:pointer-events-none data-[highlighted]:bg-eos-greenery data-[state=checked]:(bg-clover text-white) hover:bg-gray-100 data-[highlighted]:text-black data-[disabled]:opacity-50 data-[highlighted]:outline-none dark:hover:bg-gray-800 data-[highlighted]:data-[state=checked]:(bg-clover text-white)"
+              class="relative h-[25px] flex select-none items-center rounded-[3px] bg-background pl-[25px] pr-[35px] text-foreground leading-none data-[disabled]:pointer-events-none data-[highlighted]:bg-eos-greenery data-[state=checked]:(bg-clover text-white) hover:bg-gray-100 data-[highlighted]:text-black data-[disabled]:opacity-50 data-[highlighted]:outline-none dark:data-[highlighted]:bg-eos-greenery dark:hover:bg-gray-700 data-[highlighted]:data-[state=checked]:(bg-clover text-white) dark:data-[highlighted]:text-black"
               :value="option.value as string"
             >
               <SelectItemIndicator
@@ -72,7 +72,7 @@ const normalizedOptions = computed(() =>
               >
                 <CheckIcon class="h-3.5 w-3.5" />
               </SelectItemIndicator>
-              <SelectItemText>
+              <SelectItemText class="dark:text-white">
                 {{ option.label }}
               </SelectItemText>
             </SelectItem>
