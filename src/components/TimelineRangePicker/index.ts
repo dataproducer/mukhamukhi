@@ -1,0 +1,5 @@
+export { default as ZoomableTimeline } from './ZoomableTimeline.vue'
+export { default as TimelineCanvas } from './TimelineCanvas.vue'
+export { default as TimelineControls } from './TimelineControls.vue'
+export { default as TimelineDetails } from './TimelineDetails.vue'
+export * from './types'

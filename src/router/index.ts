@@ -39,6 +39,7 @@ const routes = [
             name: 'fleet',
             component: () => import('@/views/analysis/Fleet.vue'),
           },
+
           {
             path: 'customer/:customerId',
             name: 'customer',
@@ -78,6 +79,11 @@ const routes = [
         path: '/intelligence',
         name: 'intelligence',
         component: IntelligenceLayout,
+      },
+      {
+        path: '/test',
+        name: 'timeline-test',
+        component: () => import('@/views/test.vue'),
       },
       {
         path: '/:pathMatch(.*)*',
