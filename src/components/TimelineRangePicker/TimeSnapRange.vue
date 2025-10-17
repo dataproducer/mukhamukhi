@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { ref, watch, onBeforeUnmount } from 'vue'
 import dayjs, { type Dayjs, type ManipulateType } from 'dayjs'
 import SnapWindow from './SnapWindow.vue'
+import TimeSnapTimeline from './TimeSnapTimeline.vue'
 
 const props = withDefaults(
   defineProps<{
     defaultStart?: Date | string
     defaultEnd?: Date | string
     zoneLabels?: string[]
+    minHours?: number
   }>(),
   {
     zoneLabels: () => ['1h', '1d', '1w', '1mo'],
+    minHours: 2,
   },
 )
 
@@ -61,7 +64,7 @@ watch(
   (next) => {
     const resolvedEnd = resolveEnd(next)
     const resolvedStart = resolveStart(props.defaultStart, resolvedEnd)
-    setRange(resolvedStart, resolvedEnd)
+    setRange(resolvedStart, resolvedEnd, { anchor: 'end' })
   },
 )
 
@@ -74,7 +77,7 @@ watch(
     const bounded = parsed.startOf('hour')
     const currentEndValue = dayjs(end.value)
     if (bounded.isAfter(currentEndValue)) return
-    setRange(bounded, currentEndValue)
+    setRange(bounded, currentEndValue, { anchor: 'end' })
   },
 )
 
@@ -89,14 +92,33 @@ const getInterval = (zone: number) => {
   }
 }
 
-const setRange = (nextStart: Dayjs, nextEnd: Dayjs) => {
+type Anchor = 'start' | 'end' | 'both'
+
+const setRange = (nextStart: Dayjs, nextEnd: Dayjs, opts?: { anchor?: Anchor }) => {
   const currentStartValue = dayjs(start.value)
   const currentEndValue = dayjs(end.value)
-  const normalizedStart = nextStart.startOf('hour')
-  const normalizedEnd = nextEnd.startOf('hour')
+  let normalizedStart = nextStart.startOf('hour')
+  let normalizedEnd = nextEnd.startOf('hour')
 
   if (normalizedEnd.isBefore(normalizedStart)) {
-    return
+    // If inverted, anchor determines which side to preserve
+    if (opts?.anchor === 'start') {
+      normalizedEnd = normalizedStart
+    } else {
+      normalizedStart = normalizedEnd
+    }
+  }
+
+  // Enforce minimum duration in hours
+  const minHours = Math.max(0, props.minHours ?? 0)
+  const diffHours = normalizedEnd.diff(normalizedStart, 'hour')
+  if (diffHours < minHours) {
+    if (opts?.anchor === 'start') {
+      normalizedEnd = normalizedStart.add(minHours, 'hour')
+    } else {
+      // default to anchoring end when moving start or unknown
+      normalizedStart = normalizedEnd.subtract(minHours, 'hour')
+    }
   }
 
   const changed =
@@ -109,75 +131,87 @@ const setRange = (nextStart: Dayjs, nextEnd: Dayjs) => {
   emitRange()
 }
 
-const handleShiftRange = (zone: number) => {
-  const interval = getInterval(zone)
-  if (!interval) return
-  const nextStart = dayjs(start.value).add(interval.amount, interval.unit)
-  const nextEnd = dayjs(end.value).add(interval.amount, interval.unit)
-  setRange(nextStart, nextEnd)
-}
+// Periodic updates while a non-zero zone is active
+const TICK_MS = 500
+const activeZones = ref<{ start: number; end: number }>({ start: 0, end: 0 })
+const intervalId = ref<number | null>(null)
 
-const handleStartZoneChange = (zone: number) => {
-  if (zone === 0) return
-  const interval = getInterval(zone)
-  if (!interval) return
-  const anchor = dayjs(end.value)
-  let nextStart = anchor.add(interval.amount, interval.unit).startOf('hour')
-  if (nextStart.isAfter(anchor)) {
-    nextStart = anchor
-  }
-  setRange(nextStart, anchor)
-}
+const applyZonesOnce = (startZone: number, endZone: number) => {
+  const startInterval = getInterval(startZone)
+  const endInterval = getInterval(endZone)
 
-const handleEndZoneChange = (zone: number) => {
-  if (zone === 0) return
-  const interval = getInterval(zone)
-  if (!interval) return
-  const anchor = dayjs(start.value)
-  let nextEnd = anchor.add(interval.amount, interval.unit).startOf('hour')
-  if (nextEnd.isBefore(anchor)) {
-    nextEnd = anchor
-  }
-  setRange(anchor, nextEnd)
-}
-
-const handleZoneChange = (startZone: number, endZone: number) => {
-  if (startZone !== 0 && startZone === endZone) {
-    handleShiftRange(startZone)
+  // If both zones are the same non-zero value, shift the whole range
+  if (startInterval && endInterval && startZone === endZone) {
+    const nextStart = dayjs(start.value).add(startInterval.amount, startInterval.unit)
+    const nextEnd = dayjs(end.value).add(endInterval.amount, endInterval.unit)
+    setRange(nextStart, nextEnd, { anchor: 'both' })
     return
   }
 
-  const startChanged = startZone !== 0
-  const endChanged = endZone !== 0
+  let nextStart = dayjs(start.value)
+  let nextEnd = dayjs(end.value)
+  let anchor: Anchor | undefined
 
-  if (startChanged) handleStartZoneChange(startZone)
-  if (endChanged) handleEndZoneChange(endZone)
+  if (startInterval) {
+    nextStart = nextStart.add(startInterval.amount, startInterval.unit)
+    anchor = 'end'
+  }
+
+  if (endInterval) {
+    nextEnd = nextEnd.add(endInterval.amount, endInterval.unit)
+    // only set anchor if it wasn't set by startInterval
+    if (!anchor) anchor = 'start'
+  }
+
+  if (startInterval || endInterval) {
+    setRange(nextStart, nextEnd, { anchor })
+  }
 }
 
-const formattedStart = computed(() => dayjs(start.value).format('YYYY-MM-DD HH:mm'))
-const formattedEnd = computed(() => dayjs(end.value).format('YYYY-MM-DD HH:mm'))
-const durationHours = computed(() => dayjs(end.value).diff(dayjs(start.value), 'hour'))
+const stopPeriodic = () => {
+  if (intervalId.value !== null) {
+    window.clearInterval(intervalId.value)
+    intervalId.value = null
+  }
+}
+
+const startPeriodicIfNeeded = () => {
+  if (intervalId.value !== null) return
+  intervalId.value = window.setInterval(() => {
+    const { start, end } = activeZones.value
+    if (start === 0 && end === 0) return
+    applyZonesOnce(start, end)
+  }, TICK_MS)
+}
+
+const handleZoneChange = (startZone: number, endZone: number) => {
+  // When both zones are zero, stop periodic updates
+  if (startZone === 0 && endZone === 0) {
+    activeZones.value = { start: 0, end: 0 }
+    stopPeriodic()
+    return
+  }
+
+  // Update active zones and ensure periodic updates are running
+  activeZones.value = { start: startZone, end: endZone }
+  // Apply immediately on stable selection, then keep ticking
+  applyZonesOnce(startZone, endZone)
+  startPeriodicIfNeeded()
+}
 
 emitRange()
+
+// Cleanup on unmount
+onBeforeUnmount(() => {
+  stopPeriodic()
+})
 </script>
 
 <template>
-  <div class="flex w-full flex-col gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-    <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-      <div class="flex flex-col gap-1">
-        <span class="text-xs uppercase tracking-wide text-slate-500">Start</span>
-        <span class="font-mono text-sm text-slate-900">{{ formattedStart }}</span>
-      </div>
-      <div class="flex flex-col gap-1">
-        <span class="text-xs uppercase tracking-wide text-slate-500">End</span>
-        <span class="font-mono text-sm text-slate-900">{{ formattedEnd }}</span>
-      </div>
-      <div class="flex flex-col gap-1 text-right">
-        <span class="text-xs uppercase tracking-wide text-slate-500">Duration</span>
-        <span class="font-mono text-sm text-slate-900">{{ durationHours }}h</span>
-      </div>
+  <div class="relative w-full flex-grow">
+    <TimeSnapTimeline :start="start" :end="end" />
+    <div class="absolute inset-0 flex items-end">
+      <SnapWindow :zone-labels="props.zoneLabels" @zone-change="handleZoneChange" />
     </div>
-
-    <SnapWindow :zone-labels="props.zoneLabels" @zone-change="handleZoneChange" />
   </div>
 </template>

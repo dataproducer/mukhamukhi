@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { useDebounceFn } from '@vueuse/core'
 import SnapHandle from './SnapHandle.vue'
 import { SNAP_ZONE_WIDTH } from './types'
 
@@ -8,12 +7,10 @@ const props = withDefaults(
   defineProps<{
     zoneWidth?: number
     zoneLabels?: string[]
-    debounceMs?: number
   }>(),
   {
     zoneWidth: SNAP_ZONE_WIDTH,
     zoneLabels: () => ['1h', '1d', '1w', '1mo'],
-    debounceMs: 300,
   },
 )
 
@@ -61,9 +58,35 @@ const paddingStyle = computed(() => {
   }
 })
 
-const emitZones = useDebounceFn((start: number, end: number) => {
+// Emission control: only emit when selection is stable
+const STABLE_DELAY_MS = 200
+let stableTimer: number | null = null
+
+const clearStableTimer = () => {
+  if (stableTimer !== null) {
+    window.clearTimeout(stableTimer)
+    stableTimer = null
+  }
+}
+
+const emitZones = (start: number, end: number) => {
   emit('zone-change', start, end)
-}, props.debounceMs)
+}
+
+const scheduleStableEmit = () => {
+  // If both zones are zero, emit immediately to signal stop
+  if (leftZone.value === 0 && rightZone.value === 0) {
+    clearStableTimer()
+    emitZones(0, 0)
+    return
+  }
+
+  clearStableTimer()
+  stableTimer = window.setTimeout(() => {
+    stableTimer = null
+    emitZones(leftZone.value, rightZone.value)
+  }, STABLE_DELAY_MS)
+}
 
 const buildLabel = (zone: number) => {
   if (zone === 0) return ''
@@ -98,7 +121,7 @@ const applyDelta = (delta: number) => {
     localZone.value = zone
     leftZone.value = zone
     rightZone.value = zone
-    emitZones(zone, zone)
+    scheduleStableEmit()
   }
 
   localOffset.value = nextOffset
@@ -119,6 +142,7 @@ const finishDrag = () => {
     localZone.value = 0
     leftZone.value = 0
     rightZone.value = 0
+    clearStableTimer()
     emitZones(0, 0)
   }
   localOffset.value = 0
@@ -172,25 +196,24 @@ const handlePointerLeave = () => {
 
 const handleLeftZoneChange = (zone: number) => {
   leftZone.value = zone
-  emitZones(zone, rightZone.value)
+  scheduleStableEmit()
 }
 
 const handleRightZoneChange = (zone: number) => {
   rightZone.value = zone
-  emitZones(leftZone.value, zone)
+  scheduleStableEmit()
 }
 
 onBeforeUnmount(() => {
   cleanupListeners()
-  // @ts-expect-error vueuse augments function with cancel
-  emitZones.cancel?.()
+  clearStableTimer()
 })
 </script>
 
 <template>
   <div class="relative w-full" :style="paddingStyle">
     <div
-      class="pointer-events-auto relative h-10 min-w-[200px] w-full flex cursor-grab items-stretch rounded bg-primary/20 text-primary transition-transform duration-200 ease-out"
+      class="pointer-events-auto relative h-7 min-w-[200px] w-full flex cursor-grab items-stretch rounded bg-primary/20 text-primary transition-transform duration-200 ease-out"
       :class="{
         'shadow-lg': hovered || displayDragging,
         'cursor-grabbing transition-none': displayDragging,

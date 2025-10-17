@@ -1,18 +1,15 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useDebounceFn } from '@vueuse/core'
 import { SNAP_ZONE_WIDTH } from './types'
 
 const props = withDefaults(
   defineProps<{
     zoneWidth?: number
     zoneLabels?: string[]
-    debounceMs?: number
   }>(),
   {
     zoneWidth: SNAP_ZONE_WIDTH,
     zoneLabels: () => ['1h', '1d', '1w', '1mo'],
-    debounceMs: 300,
   },
 )
 
@@ -32,7 +29,7 @@ const pointerId = ref<number | null>(null)
 const maxZone = computed(() => props.zoneLabels.length)
 const maxOffset = computed(() => maxZone.value * props.zoneWidth)
 const HANDLE_WIDTH = 12
-const HANDLE_HEIGHT = 40
+const HANDLE_HEIGHT = 28
 const LABEL_OFFSET = 12
 
 const baseCenterX = ref(0)
@@ -100,10 +97,10 @@ const buildLabel = (zone: number) => {
 
 const activeLabel = computed(() => buildLabel(displayZone.value))
 
-// Debounced emitter for zone changes (trailing)
-const emitZoneChange = useDebounceFn((zone: number) => {
+// Immediate emitter for zone changes
+const emitZoneChange = (zone: number) => {
   emit('zone-change', zone)
-}, props.debounceMs)
+}
 
 const clampOffset = (value: number) => {
   if (maxZone.value === 0) return 0
@@ -200,9 +197,6 @@ onBeforeUnmount(() => {
   cleanupListeners()
   resizeObserver?.disconnect()
   resizeObserver = null
-  // Cancel any pending debounced emits
-  // @ts-expect-error vueuse augments function with cancel
-  emitZoneChange.cancel?.()
 })
 
 onMounted(() => {
@@ -241,18 +235,14 @@ onMounted(() => {
       :style="handleStyle"
     >
       <div
-        class="touch-none relative h-10 w-3 cursor-ew-resize rounded bg-clover transition-opacity duration-200 ease-out"
+        class="touch-none relative h-7 w-3 cursor-ew-resize rounded bg-clover transition-opacity duration-200 ease-out"
         :class="handleOpacityClass"
         @pointerdown.stop="handlePointerDown"
         @pointerenter="handlePointerEnter"
         @pointerleave="handlePointerLeave"
       >
-        <div
-          class="pointer-events-none absolute bottom-[10px] left-1 top-[10px] w-px bg-white"
-        ></div>
-        <div
-          class="pointer-events-none absolute bottom-[10px] right-1 top-[10px] w-px bg-white"
-        ></div>
+        <div class="pointer-events-none absolute bottom-2 left-1 top-2 w-px bg-white"></div>
+        <div class="pointer-events-none absolute bottom-2 right-1 top-2 w-px bg-white"></div>
       </div>
     </div>
   </div>

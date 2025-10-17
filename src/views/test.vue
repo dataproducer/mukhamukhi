@@ -5,6 +5,7 @@ import SnapHandle from '@/components/TimelineRangePicker/SnapHandle.vue'
 import SnapWindow from '@/components/TimelineRangePicker/SnapWindow.vue'
 import TimeSnapRange from '@/components/TimelineRangePicker/TimeSnapRange.vue'
 import { SNAP_ZONE_WIDTH } from '@/components/TimelineRangePicker/types'
+import DateTimePicker from '@/components/DateTimePicker/DateTimePicker.vue'
 
 const SVG_WIDTH = 640
 const SVG_HEIGHT = 140
@@ -18,6 +19,8 @@ const windowEndZone = ref(0)
 const logs = ref<string[]>([])
 const rangeStart = ref<Date | null>(null)
 const rangeEnd = ref<Date | null>(null)
+// Demo state for DateTimePicker
+const dt = ref<string>('')
 
 const pushLog = (message: string) => {
   logs.value = [message, ...logs.value].slice(0, 12)
@@ -89,6 +92,13 @@ const handleRangeChange = ({ start: nextStart, end: nextEnd }: { start: Date; en
     </div>
 
     <div class="flex w-full max-w-3xl flex-col items-stretch gap-4">
+      <h2 class="text-xl font-semibold">DateTimePicker (demo)</h2>
+      <div class="flex items-center gap-3">
+        <DateTimePicker v-model="dt" />
+        <span class="text-xs text-gray-600 dark:text-gray-400">v-model:</span>
+        <span class="font-mono text-sm">{{ dt || '—' }}</span>
+      </div>
+
       <h2 class="text-xl font-semibold">TimeSnapRange</h2>
       <TimeSnapRange @change="handleRangeChange" />
 

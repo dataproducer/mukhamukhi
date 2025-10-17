@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import DateRange from '@/features/date-range/DateRange.vue'
+// import DateRange from '@/features/date-range/DateRange.vue'
 import { formatValue } from '@/utils/number'
+import DateInterval from '@/features/date-interval/DateInterval.vue'
 
 import { useFleetSummary, useFleetList, useFleetTrends } from '@/api'
 const { trends, isLoading: isTrendsLoading } = useFleetTrends()
@@ -67,7 +68,7 @@ const headers = computed(() => {
 </script>
 <template>
   <NavBar>
-    <DateRange />
+    <DateInterval />
     <SwitchView :views="['table', `trend`]" />
   </NavBar>
   <FlexLayout class="contained flex-grow gap-9 pt-8">
