@@ -18,7 +18,11 @@ const props = defineProps<{
       <div class="flex items-center gap-2">
         <div class="text-lg font-bold">{{ props.title || 'SoC' }}</div>
         <UiTooltip
-          tooltip-text="State of Charge - shows the current state of charge based on the most recent telemetry reading."
+          :tooltip-text="
+            props.title === 'SoH'
+              ? 'State of Health - shows the current state of health based on the most recent telemetry reading.'
+              : 'State of Charge - shows the current state of charge based on the most recent telemetry reading.'
+          "
           class="max-w-[300px]"
         >
           <InfoIcon class="h-5 w-5" />
