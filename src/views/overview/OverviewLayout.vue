@@ -245,7 +245,7 @@ const selectSystem = (id: number) => {
       :class="[isFull && 'translate-x-[-300px]']"
     > -->
     <div
-      class="z-1 grid grid-cols-2 ml-10 mt-4 w-[420px] gap-4 transition-all"
+      class="z-1 grid grid-cols-2 ml-10 mt-4 w-[480px] gap-4 transition-all"
       :class="[isFull && 'translate-x-[-460px]']"
     >
       <GroupCard
