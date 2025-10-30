@@ -59,9 +59,15 @@ const card = computed(() => {
 <template>
   <Card :isLoading="isLoading" :size="size">
     <template #title>
-      <CardTitle>
-        {{ card.title }}
-      </CardTitle>
+      <div class="flex items-center gap-2">
+        <div class="text-lg font-bold">{{ card.title }}</div>
+        <UiTooltip
+          tooltip-text="This is the current power based on the latest voltage and current reading."
+          class="max-w-[300px]"
+        >
+          <InfoIcon class="h-5 w-5" />
+        </UiTooltip>
+      </div>
     </template>
     <template #value>
       <CardValue>

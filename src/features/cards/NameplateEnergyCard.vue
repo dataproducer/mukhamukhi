@@ -25,11 +25,19 @@ defineProps<{
 <template>
   <Card :isLoading="isLoading">
     <template #title>
-      <CardTitle> Nameplate Energy </CardTitle>
+      <div class="flex items-center gap-2">
+        <div class="text-lg font-bold">Nameplate Energy</div>
+        <UiTooltip
+          tooltip-text="Show the rated capacity and current stored energy based on the latest SoC reading"
+          class="max-w-[300px]"
+        >
+          <InfoIcon class="h-5 w-5" />
+        </UiTooltip>
+      </div>
     </template>
     <template #value>
       <CardValue>
-        <template #default> {{ sum ? formatValue(sum, 0) : '' }} </template>
+        <template #default> {{ sum ? formatValue(sum, 2) : '' }} </template>
         <template #unit> MWh </template>
       </CardValue>
     </template>
@@ -38,7 +46,7 @@ defineProps<{
         <template #bullet><CardBullet color="bg-clover" dir="out" /></template>
         <template #default
           ><span class="whitespace-normal"
-            >{{ formatValue(total, 0) }} MWh total stored energy</span
+            >{{ formatValue(total, 2) }} MWh total stored energy</span
           ></template
         >
       </CardStat>

@@ -15,7 +15,15 @@ const props = defineProps<{
 <template>
   <Card :isLoading="isLoading">
     <template #title>
-      <CardTitle> {{ props.title || 'SoC' }} </CardTitle>
+      <div class="flex items-center gap-2">
+        <div class="text-lg font-bold">{{ props.title || 'SoC' }}</div>
+        <UiTooltip
+          tooltip-text="State of Charge - shows the current state of charge based on the most recent telemetry reading."
+          class="max-w-[300px]"
+        >
+          <InfoIcon class="h-5 w-5" />
+        </UiTooltip>
+      </div>
     </template>
     <template #value>
       <CardValue :color="color">
