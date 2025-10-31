@@ -26,7 +26,7 @@ export const logout = (req: Request, res: Response) => {
 
     // Build Cognito logout URL (following exact requirement format)
 
-    const logoutUri = cognitoDomain + '/landing'
+    const logoutUri = finalLogoutUri + '/landing'
 
     const cognitoLogout =
       `${cognitoDomain}/logout` + `?client_id=${cognitoClientId}` + `&logout_uri=${logoutUri}`
