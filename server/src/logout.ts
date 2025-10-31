@@ -29,7 +29,7 @@ export const logout = (req: Request, res: Response) => {
     const logoutUri = finalLogoutUri + '/landing'
 
     const cognitoLogout =
-      `${cognitoDomain.replace('/login', '')}/logout` +
+      `https://eos-app-dev.auth.us-east-1.amazoncognito.com/logout` +
       `?client_id=${cognitoClientId}` +
       `&logout_uri=${logoutUri}`
 
