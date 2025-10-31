@@ -29,7 +29,9 @@ export const logout = (req: Request, res: Response) => {
     const logoutUri = finalLogoutUri + '/landing'
 
     const cognitoLogout =
-      `${cognitoDomain}/logout` + `?client_id=${cognitoClientId}` + `&logout_uri=${logoutUri}`
+      `${cognitoDomain.replace('/login', '')}/logout` +
+      `?client_id=${cognitoClientId}` +
+      `&logout_uri=${logoutUri}`
 
     // Build OAuth2 Proxy logout URL with Cognito redirect
     // const logoutUrl = `${oauth2ProxyUrl}/oauth2/sign_out?rd=${encodeURIComponent(cognitoLogout)}`;
