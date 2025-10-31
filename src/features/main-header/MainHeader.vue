@@ -5,6 +5,8 @@ import { useDarkMode } from '@/composables/useDarkMode'
 import { useCookies } from 'vue3-cookies'
 import { getInitials } from '@/utils/text'
 
+const clientId = import.meta.env.COGNITO_CLIENT_ID
+const cognitoDomain = import.meta.env.COGNITO_DOMAIN
 const { cookies } = useCookies()
 
 const username = cookies.get('auth_name') || ''
@@ -18,9 +20,8 @@ const links = {
 }
 
 const handleLogout = () => {
-  // cookies.remove('auth_name')
-  // cookies.remove('auth_token')
-  window.location.href = '/logout'
+  const logoutUri = cognitoDomain + '/landing'
+  window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(logoutUri)}`
 }
 </script>
 <template>
