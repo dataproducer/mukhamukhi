@@ -35,11 +35,76 @@
         },
       }
     </script>
+    <style>
+      body {
+        background-image: url('background.jpg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        font-family: 'UniNeue', sans-serif;
+      }
+    </style>
   </head>
-  <body class="bg-white min-h-full flex items-center justify-center">
-    <div class="flex flex-col items-center justify-center text-center">
-      <img src="logo.png" alt="EOS Logo" class="w-24 h-24 mb-4" />
-      <a href="/overview" class="text-white bg-forest font-fold p-3 rounded">Welcome to EOS</a>
-    </div>
+  <body class="min-h-full bg-mist flex flex-col">
+    <!-- Header with Login CTA -->
+    <header class="w-full flex items-center justify-end px-6 py-4 bg-white h-[64px] shadow-md">
+      <a
+        href="/overview"
+        class="inline-flex items-center justify-center gap-2 rounded h-10 w-[150px] bg-clover text-white hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-forest"
+      >
+        <span>Login</span>
+        <span aria-hidden="true" class="text-xl">→</span>
+      </a>
+    </header>
+
+    <!-- Main content -->
+    <main class="px-6 flex-grow flex items-center justify-start">
+      <div class="bg-white rounded shadow w-[470px] mx-10 px-8 py-10">
+        <div class="flex items-center gap-3 mb-4">
+          <img src="downos-logo.png" alt="EOS Logo" class="h-10" />
+        </div>
+        <h2 class="text-xl font-semibold text-midnight mt-8">
+          The Dawn of a New American Energy Era
+        </h2>
+        <p class="leading-relaxed mt-3">
+          The software and controls platform for the next era of energy storage is here. Real‑time
+          intelligence, advanced controls, and AI‑enabled analytics – built for today, evolving for
+          tomorrow.
+        </p>
+        <h3 class="font-semibold text-midnight mt-5">
+          Powering the grid evolution. Making every electron count.
+        </h3>
+        <p class="leading-relaxed mt-3 font-light">
+          Today’s energy grid faces mounting challenges. From aging infrastructure and unpredictable
+          peaks to soaring energy demand from AI, data centers, and electrification, the need for
+          secure, reliable, American-made energy storage solutions has never been higher.
+        </p>
+        <p class="leading-relaxed mt-3 font-light">
+          DawnOS™ delivers the answer. Designed by Eos to maximize the value, reliability, and
+          safety of our proprietary Z3 zinc-based energy storage systems, the DawnOS platform puts
+          unparalleled control and intelligence at your fingertips. DawnOS builds on the world-class
+          Z3 battery system with fully integrated hardware and software solutions. Operate with
+          certainty, unlock more value, and stay ahead as energy evolves—making every electron
+          count.
+        </p>
+        <a
+          href="#learn-more"
+          class="inline-flex items-center justify-center rounded bg-clover text-white px-4 py-2 shadow hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-clover h-10 w-[150px] mt-10"
+          >Learn More</a
+        >
+      </div>
+    </main>
+
+    <!-- Footer links -->
+    <footer
+      class="w-full shadow-[rgba(0,0,0,0.5)_0px_10px_20px_0px] px-6 flex items-center justify-between text-xs text-midnight h-[64px] bg-white"
+    >
+      <span>©2025 Eos Energy Storage, Inc. All rights reserved.</span>
+      <div>
+        <a href="#privacy" class="hover:underline">Privacy Policy</a>
+        <span class="mx-2">|</span>
+        <a href="#terms" class="hover:underline">Terms of Use</a>
+      </div>
+    </footer>
   </body>
 </html>
