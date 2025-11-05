@@ -16,8 +16,7 @@ const emit = defineEmits<{
 }>()
 
 function handleClick(event: MouseEvent) {
-  if (event.detail === 1)
-    emit('toggle', props.id) // single‑click
+  if (event.detail === 1) emit('toggle', props.id) // single‑click
   else if (event.detail === 2) emit('isolate', props.id)
   else if (event.detail === 3) emit('show-all')
 }
@@ -32,6 +31,7 @@ function handleClick(event: MouseEvent) {
     @click="handleClick"
   >
     <div class="h-2 w-10 rounded" :style="{ backgroundColor: props.color }"></div>
-    <span>PBU {{ props.label }}</span>
+    <span>{{ props.label }}</span>
   </li>
 </template>
+

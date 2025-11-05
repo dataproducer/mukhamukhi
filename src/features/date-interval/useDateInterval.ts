@@ -19,7 +19,29 @@ function parseDate(val: unknown): Date | null {
   if (val == null) return null
   if (val instanceof Date) return isNaN(val.getTime()) ? null : val
   if (typeof val === 'string') {
-    // Try parsing local time format first (YYYY-MM-DDTHH:mm)
+    // Try parsing MM/DD/YY HH:mm format first (user input format)
+    const displayMatch = val.match(/^(\d{2})\/(\d{2})\/(\d{2})\s+(\d{2}):(\d{2})$/)
+    if (displayMatch) {
+      const [, month, day, year, hour, minute] = displayMatch
+      const mm = parseInt(month, 10)
+      const dd = parseInt(day, 10)
+      const yy = parseInt(year, 10)
+      const hh = parseInt(hour, 10)
+      const mi = parseInt(minute, 10)
+      const fullYear = 2000 + yy
+      const d = new Date(fullYear, mm - 1, dd, hh, mi)
+      // Validate the date is correct
+      if (
+        d.getFullYear() === fullYear &&
+        d.getMonth() === mm - 1 &&
+        d.getDate() === dd &&
+        !isNaN(d.getTime())
+      ) {
+        return d
+      }
+      return null
+    }
+    // Try parsing local time format (YYYY-MM-DDTHH:mm)
     const localMatch = val.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/)
     if (localMatch) {
       const [, year, month, day, hour, minute] = localMatch

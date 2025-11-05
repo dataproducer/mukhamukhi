@@ -1,9 +1,9 @@
 import { computed, type Ref } from 'vue'
-import { useRoute } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 
 import api from '../api'
 import type { BaseTrendResponse } from '@/api/trends/types'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 export type TrendKey = 'temp' | 'soc' | 'current' | 'voltage' | 'power'
 
@@ -35,15 +35,13 @@ export const useStringPlot = (
   stringId: Ref<number | undefined>,
   measure: Ref<TrendKey | undefined>,
 ) => {
-  const route = useRoute()
-  const start = computed(() => route.query.start as string)
-  const end = computed(() => route.query.end as string)
+  const dateInterval = useDateInterval()
 
   const params = computed(() => ({
     in_string_id: stringId.value ?? 0,
-    in_start_date: new Date(start.value + 'T00:00:00').toISOString(),
-    in_end_date: new Date(end.value + 'T23:59:59').toISOString(),
-    in_time_bucket: 'minute',
+    in_start_date: dateInterval.startUTC.value.toISOString(),
+    in_end_date: dateInterval.endUTC.value.toISOString(),
+    in_time_bucket: dateInterval.bucket.value,
   }))
 
   const measureMap: Record<TrendKey, { endpoint: string; field: string; simpleEndpoint: string }> =
@@ -78,10 +76,19 @@ export const useStringPlot = (
   const currentMeasureItem = computed(() => (measure.value ? measureMap[measure.value] : null))
 
   const simple = useQuery({
-    queryKey: ['string', stringId, 'simple', start, end],
+    queryKey: [
+      'string',
+      stringId,
+      'simple',
+      dateInterval.startUTC,
+      dateInterval.endUTC,
+      dateInterval.bucket,
+    ],
     queryFn: ({ signal }) =>
       fetchDetailed(`rpc/${measureMap['current'].simpleEndpoint}`, params.value, signal),
-    enabled: computed(() => !!end.value && !!start.value && !!measure.value),
+    enabled: computed(
+      () => !!dateInterval.end.value && !!dateInterval.start.value && !!measure.value,
+    ),
     staleTime: 1000 * 60 * 5,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
@@ -97,11 +104,23 @@ export const useStringPlot = (
   })
 
   const detailed = useQuery({
-    queryKey: ['string', stringId, 'detailed', start, end, measure],
+    queryKey: [
+      'string',
+      stringId,
+      'detailed',
+      dateInterval.startUTC,
+      dateInterval.endUTC,
+      dateInterval.bucket,
+      measure,
+    ],
     queryFn: ({ signal }) =>
       fetchDetailed(`rpc/${currentMeasureItem.value!.endpoint}`, params.value, signal),
     enabled: computed(
-      () => !!end.value && !!start.value && !!measure.value && !!currentMeasureItem.value,
+      () =>
+        !!dateInterval.end.value &&
+        !!dateInterval.start.value &&
+        !!measure.value &&
+        !!currentMeasureItem.value,
     ),
     staleTime: 1000 * 60 * 5,
     refetchOnMount: false,
@@ -130,10 +149,24 @@ export const useStringPlot = (
     // console.log('Cancelling queries for string plot')
     // queryClient.cancelQueries()
     queryClient.cancelQueries({
-      queryKey: ['string', stringId.value, 'simple', start.value, end.value, measure.value],
+      queryKey: [
+        'string',
+        stringId.value,
+        'simple',
+        dateInterval.start.value,
+        dateInterval.end.value,
+        measure.value,
+      ],
     })
     queryClient.cancelQueries({
-      queryKey: ['string', stringId.value, 'detailed', start.value, end.value, measure.value],
+      queryKey: [
+        'string',
+        stringId.value,
+        'detailed',
+        dateInterval.start.value,
+        dateInterval.end.value,
+        measure.value,
+      ],
     })
   }
 
