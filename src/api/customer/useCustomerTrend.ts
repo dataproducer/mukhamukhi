@@ -1,6 +1,5 @@
 import { computed, type Ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { useDateRange } from '@/features/date-range/useDateRange'
 import { fetchTrend, mapForChart } from '../utils/trends'
 
 import type {
@@ -8,25 +7,26 @@ import type {
   TemperatureTrendResponse,
   DurationTrendResponse,
   DischargeTrendResponse,
+  PowerVoltageCurrentTrendResponse,
   TrendResponse,
   SelectTrend,
   TrendItem,
   Trends,
 } from '../types'
-
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 export const useCustomerTrends = (customerId: Ref<number | undefined>) => {
-  const dateRange = useDateRange()
+  const dateInterval = useDateInterval()
 
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
     return useQuery<T[], unknown, TrendItem[]>({
-      queryKey: [endpoint, customerId, dateRange.timeBucket, dateRange.dateRange],
+      queryKey: [endpoint, customerId, dateInterval.bucket, dateInterval.start, dateInterval.end],
       enabled: computed(() => !!customerId.value), // Only run if customerId is truthy
       queryFn: () =>
         fetchTrend<T>(endpoint, {
           in_customer_id: customerId.value || 0,
-          in_start_date: dateRange.dateRange.value.startDate,
-          in_end_date: dateRange.dateRange.value.endDate,
-          in_time_bucket: dateRange.timeBucket.value,
+          in_start_date: dateInterval.startUTC.value.toISOString(),
+          in_end_date: dateInterval.endUTC.value.toISOString(),
+          in_time_bucket: dateInterval.bucket.value,
         }),
       select,
       staleTime: 1000 * 60 * 5, // Cache for 5 minutes
@@ -37,8 +37,8 @@ export const useCustomerTrends = (customerId: Ref<number | undefined>) => {
     data.map((item) => ({
       date: item.bucket,
       avg: item.avg_soc,
-      min: item.min_soc,
-      max: item.max_soc,
+      // min: item.min_soc,
+      // max: item.max_soc,
     })),
   )
   const temperatureQuery = createQuery<TemperatureTrendResponse>(
@@ -47,8 +47,8 @@ export const useCustomerTrends = (customerId: Ref<number | undefined>) => {
       data.map((item) => ({
         date: item.bucket,
         avg: item.avg_temp,
-        min: item.min_temp,
-        max: item.max_temp,
+        // min: item.min_temp,
+        // max: item.max_temp,
       })),
   )
   const durationQuery = createQuery<DurationTrendResponse>('get_customer_duration_trend', (data) =>
@@ -66,6 +66,59 @@ export const useCustomerTrends = (customerId: Ref<number | undefined>) => {
       })),
   )
 
+  // const powerVoltageCurrentQuery = useQuery<
+  //   PowerVoltageCurrentTrendResponse[],
+  //   unknown,
+  //   PowerVoltageCurrentTrendResponse[]
+  // >({
+  //   queryKey: [
+  //     'get_customer_power_voltage_current_trend',
+  //     customerId,
+  //     dateInterval.bucket,
+  //     dateInterval.start,
+  //     dateInterval.end,
+  //   ],
+  //   enabled: computed(() => !!customerId.value),
+  //   queryFn: () =>
+  //     fetchTrend<PowerVoltageCurrentTrendResponse>('get_customer_power_voltage_current_trend', {
+  //       in_customer_id: customerId.value || 0,
+  //       in_start_date: dateInterval.startUTC.value.toISOString(),
+  //       in_end_date: dateInterval.endUTC.value.toISOString(),
+  //       in_time_bucket: dateInterval.bucket.value,
+  //     }),
+  //   staleTime: 1000 * 60 * 5,
+  // })
+
+  // const powerTrend = computed(
+  //   () =>
+  //     powerVoltageCurrentQuery.data.value?.map((item) => ({
+  //       date: item.bucket,
+  //       avg: item.avg_power,
+  //       min: item.min_power,
+  //       max: item.max_power,
+  //     })) || [],
+  // )
+
+  // const voltageTrend = computed(
+  //   () =>
+  //     powerVoltageCurrentQuery.data.value?.map((item) => ({
+  //       date: item.bucket,
+  //       avg: item.avg_voltage,
+  //       min: item.min_voltage,
+  //       max: item.max_voltage,
+  //     })) || [],
+  // )
+
+  // const currentTrend = computed(
+  //   () =>
+  //     powerVoltageCurrentQuery.data.value?.map((item) => ({
+  //       date: item.bucket,
+  //       avg: item.avg_current,
+  //       min: item.min_current,
+  //       max: item.max_current,
+  //     })) || [],
+  // )
+
   const isLoading = computed(
     () =>
       socQuery.isLoading.value ||
@@ -73,6 +126,7 @@ export const useCustomerTrends = (customerId: Ref<number | undefined>) => {
       // componentsQuery.isLoading.value ||
       durationQuery.isLoading.value ||
       dischargeQuery.isLoading.value,
+    // powerVoltageCurrentQuery.isLoading.value,
   )
 
   const error = computed(
@@ -82,6 +136,7 @@ export const useCustomerTrends = (customerId: Ref<number | undefined>) => {
       // componentsQuery.error.value ||
       durationQuery.error.value ||
       dischargeQuery.error.value,
+    // powerVoltageCurrentQuery.error.value,
   )
 
   return {
@@ -91,6 +146,9 @@ export const useCustomerTrends = (customerId: Ref<number | undefined>) => {
       // components: computed(() => mapForChart('power', componentsQuery.data.value || [])),
       discharge_duration: computed(() => mapForChart('duration', durationQuery.data.value || [])),
       energy_discharged: computed(() => mapForChart('discharge', dischargeQuery.data.value || [])),
+      // power: computed(() => mapForChart('power', powerTrend.value)),
+      // voltage: computed(() => mapForChart('voltage', voltageTrend.value)),
+      // current: computed(() => mapForChart('current', currentTrend.value)),
     } as Trends,
     isLoading,
     error,

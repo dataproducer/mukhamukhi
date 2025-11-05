@@ -3,8 +3,7 @@ import { computed } from 'vue'
 
 import { formatValue } from '@/utils/number'
 
-import { useDateRange } from '@/features/date-range'
-import DateRange from '@/features/date-range/DateRange.vue'
+import DateInterval from '@/features/date-interval/DateInterval.vue'
 import { SwitchView } from '@/features/switch-view'
 
 import { useCustomerSummary, useSystemsList, useCustomerTrends } from '@/api'
@@ -40,8 +39,6 @@ const customerId = computed(() => store.levelIds.customer)
 const { data: summary, isLoading: isSummaryLoading } = useCustomerSummary(customerId)
 const { data: list } = useSystemsList(customerId)
 
-const dateRange = useDateRange()
-
 const headers = [
   { key: 'system_name', label: 'System Name', sortByKey: 'system_name', colgroup: 'w-[15%]' },
   { key: 'count_string', label: 'Strings', sortByKey: 'count_string', colgroup: 'w-[15%]' },
@@ -61,7 +58,7 @@ const { trends, isLoading: isTrendsLoading } = useCustomerTrends(customerId)
 
 <template>
   <NavBar>
-    <DateRange />
+    <DateInterval />
     <SwitchView :views="['table', 'trend']" />
   </NavBar>
   <FlexLayout class="contained flex-grow gap-9 pt-8">
@@ -140,11 +137,7 @@ const { trends, isLoading: isTrendsLoading } = useCustomerTrends(customerId)
         <TrendChart
           class="h-full"
           :data="trends"
-          :metrics="
-            dateRange.intervalValue.value !== 6
-              ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
-              : ['temp', 'soc']
-          "
+          :measurements="['temp', 'soc', 'discharge_duration', 'energy_discharged']"
           :is-loading="isTrendsLoading"
         />
       </template>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import DateRange from '@/features/date-range/DateRange.vue'
 import { SwitchView } from '@/features/switch-view'
 
 import { useSystemSummary, useGroupList, useSystemTrends } from '@/api'
@@ -62,7 +61,8 @@ const { trends, isLoading: isTrendsLoading } = useSystemTrends(systemId)
 </script>
 <template>
   <NavBar>
-    <DateRange />
+    <DateInterval />
+    <!-- <DateRange /> -->
     <SwitchView :views="['table', 'trend']" />
   </NavBar>
   <FlexLayout class="contained flex-grow gap-9 pt-8">

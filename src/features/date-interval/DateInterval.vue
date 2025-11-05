@@ -233,8 +233,6 @@ onBeforeUnmount(() => {
       @input="(e: Event) => (startTime = (e.target as HTMLInputElement).value)"
     />
 
-    <CalendarDateRangeIcon class="h-5 w-5 text-green-600" aria-hidden="true" />
-
     <input
       ref="endDateEl"
       :value="endDate"
@@ -249,5 +247,9 @@ onBeforeUnmount(() => {
       :class="[inputBaseClass, 'w-18']"
       @input="(e: Event) => (endTime = (e.target as HTMLInputElement).value)"
     />
+
+    <button type="button" class="text-green-600">
+      <CalendarDateRangeIcon class="h-5 w-5" aria-hidden="true" />
+    </button>
   </div>
 </template>
