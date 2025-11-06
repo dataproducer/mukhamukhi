@@ -69,7 +69,7 @@ const headers = computed(() => {
 </script>
 <template>
   <NavBar>
-    <DateInterval />
+   <!---- <DateInterval /> //-->
     <DateRange />
     <SwitchView :views="['table', `trend`]" />
   </NavBar>
@@ -146,7 +146,7 @@ const headers = computed(() => {
         <TrendChart
           class="h-full"
           :data="trends"
-          :metrics="[
+          :measurements="[
             'temp',
             'soc',
             'discharge_run_time',

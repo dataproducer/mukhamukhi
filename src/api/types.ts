@@ -36,6 +36,12 @@ export type PowerTrendResponse = BaseTrendResponse & {
   avg_power: number
 }
 
+export type PowerVoltageCurrentResponse = BaseTrendResponse & {
+  sum_power: number
+  sum_current: number
+  calc_voltage: number
+}
+
 export type RuntimeTrendResponse = BaseTrendResponse & { total_discharge_run_time: number }
 export type DurationTrendResponse = BaseTrendResponse & { avg_discharge_duration: number }
 export type DischargeTrendResponse = BaseTrendResponse & { total_energy_discharged: number }
@@ -51,6 +57,7 @@ export type TrendResponse =
   | CurrentTrendResponse
   | VoltageTrendResponse
   | PowerTrendResponse
+  | PowerVoltageCurrentResponse
 
 export type TrendItem = {
   date: string

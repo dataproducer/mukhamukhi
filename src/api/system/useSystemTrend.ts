@@ -9,6 +9,7 @@ import type {
   // PowerTrendResponse,
   DurationTrendResponse,
   DischargeTrendResponse,
+  PowerVoltageCurrentResponse,
   ChargeTrendResponse,
   TrendResponse,
   SelectTrend,
@@ -8687,8 +8688,8 @@ export const useSystemTrends = (systemId: Ref<number | undefined>) => {
     data.map((item) => ({
       date: item.bucket,
       avg: item.avg_soc,
-      min: item.min_soc,
-      max: item.max_soc,
+     // min: item.min_soc,
+     //  max: item.max_soc,
     })),
   )
   const temperatureQuery = createQuery<TemperatureTrendResponse>(
@@ -8697,8 +8698,8 @@ export const useSystemTrends = (systemId: Ref<number | undefined>) => {
       data.map((item) => ({
         date: item.bucket,
         avg: item.avg_temp,
-        min: item.min_temp,
-        max: item.max_temp,
+      //  min: item.min_temp,
+      //  max: item.max_temp,
       })),
   )
   const durationQuery = createQuery<DurationTrendResponse>('get_system_duration_trend', (data) =>
@@ -8721,6 +8722,32 @@ export const useSystemTrends = (systemId: Ref<number | undefined>) => {
     })),
   )
 
+  const powerQuery = createQuery<PowerVoltageCurrentResponse>('get_system_power_voltage_current_trend', (data) =>
+    data.map((item) => ({
+      date: item.bucket,
+      avg: item.sum_power,
+    })),
+  )
+
+  const voltageQuery = createQuery<PowerVoltageCurrentResponse>(
+    'get_system_power_voltage_current_trend',
+    (data) =>
+      data.map((item) => ({
+        date: item.bucket,
+        avg: item.calc_voltage,
+      })),
+  )
+
+  const currentQuery = createQuery<PowerVoltageCurrentResponse>(
+    'get_system_power_voltage_current_trend',
+    (data) =>
+      data.map((item) => ({
+        date: item.bucket,
+        avg: item.sum_current,
+      })),
+  )
+
+
   const isLoading = computed(
     () =>
       socQuery.isLoading.value ||
@@ -8728,7 +8755,10 @@ export const useSystemTrends = (systemId: Ref<number | undefined>) => {
       // componentsQuery.isLoading.value ||
       durationQuery.isLoading.value ||
       dischargeQuery.isLoading.value ||
-      chargeQuery.isLoading.value,
+      chargeQuery.isLoading.value ||
+      powerQuery.isLoading.value ||
+      voltageQuery.isLoading.value ||
+      currentQuery.isLoading.value,
   )
 
   const error = computed(
@@ -8738,7 +8768,10 @@ export const useSystemTrends = (systemId: Ref<number | undefined>) => {
       // componentsQuery.error.value ||
       durationQuery.error.value ||
       dischargeQuery.error.value ||
-      chargeQuery.error.value,
+      chargeQuery.error.value ||
+      powerQuery.error.value ||
+      voltageQuery.error.value ||
+      currentQuery.error.value,
   )
 
   return {
@@ -8749,6 +8782,9 @@ export const useSystemTrends = (systemId: Ref<number | undefined>) => {
       discharge_duration: computed(() => mapForChart('duration', durationQuery.data.value || [])),
       energy_discharged: computed(() => mapForChart('discharge', dischargeQuery.data.value || [])),
       energy_charged: computed(() => mapForChart('charge', chargeQuery.data.value || [])),
+      power: computed(() => mapForChart('power', powerQuery.data.value || [])),
+      voltage: computed(() => mapForChart('voltage', voltageQuery.data.value || [])),
+      current: computed(() => mapForChart('current', currentQuery.data.value || [])),
     } as Trends,
     isLoading,
     error,

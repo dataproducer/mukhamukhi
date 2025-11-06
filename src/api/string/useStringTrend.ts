@@ -39,8 +39,8 @@ export const useStringTrends = (stringId: Ref<number | undefined>) => {
     data.map((item) => ({
       date: item.bucket,
       avg: item.avg_soc,
-      min: item.min_soc,
-      max: item.max_soc,
+     // min: item.min_soc,
+     // max: item.max_soc,
     })),
   )
   const temperatureQuery = createQuery<TemperatureTrendResponse>(
@@ -49,8 +49,8 @@ export const useStringTrends = (stringId: Ref<number | undefined>) => {
       data.map((item) => ({
         date: item.bucket,
         avg: item.avg_temp,
-        min: item.min_temp,
-        max: item.max_temp,
+     //   min: item.min_temp,
+     //   max: item.max_temp,
       })),
   )
   const voltageQuery = createQuery<VoltageTrendResponse>('get_string_voltage_trend', (data) =>

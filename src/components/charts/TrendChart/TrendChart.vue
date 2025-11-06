@@ -36,7 +36,7 @@ const props = withDefaults(
   {
     measurements: () => [
       'temp',
-      'runtime',
+      //'runtime',
       'soc',
       'discharge_duration',
       'energy_discharged',
@@ -66,7 +66,7 @@ const selectedMetric = computed(() => (route.query.trend || 'temp') as TrendType
 const reference = [
   { color: greenery, label: 'min' },
   { color: pear, label: 'max' },
-  { color: forest, label: 'avg' },
+  { color: pear, label: 'avg' },
   { color: pear, label: 'total' },
   { color: pear, label: 'count' },
 ]
@@ -126,7 +126,7 @@ const chartOptions = computed(() => {
     },
     stroke: {
       curve: 'straight',
-      width: 2,
+      width: 3,
     },
     colors: selectedReferences.value.map((ref) => ref?.color),
     markers: {

@@ -58,7 +58,7 @@ const chartOptions = computed(() => ({
     },
     y: {
       formatter: function (val: number) {
-        return Math.abs(val) + 'MWh'
+        return Math.abs(val) + ' kWh'
       },
     },
   },
