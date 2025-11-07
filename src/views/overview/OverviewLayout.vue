@@ -267,16 +267,17 @@ const selectSystem = (id: number) => {
         :min="summary?.min_soc"
         :max="summary?.max_soc"
         :isLoading="isSummaryLoading"
+        
       />
 
-      <SocCard
+      <!---<SocCard
         title="SoH"
         unit="%"
         :average="100"
         :min="100"
         :max="100"
         :isLoading="isSummaryLoading"
-      />
+      /> //-->
 
       <AverageDurationCard
         :averageDuration="summary?.average_discharge_duration"

@@ -53,7 +53,7 @@ const headers = computed((): Header[] => [
   },
   { key: 'avg_temp', label: 'Temp', sortByKey: 'avg_temp' },
   { key: 'avg_soc', label: 'SoC', sortByKey: 'avg_soc' },
-  { key: 'avg_soh', label: 'SoH', sortByKey: 'avg_soh' },
+ // { key: 'avg_soh', label: 'SoH', sortByKey: 'avg_soh' },
   { key: 'status', label: 'Status', sortByKey: 'status' },
 ])
 // const isGroupLeaf = computed(() => list.value?.[0].is_leaf || false)

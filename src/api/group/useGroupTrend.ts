@@ -9,6 +9,7 @@ import type {
   // PowerTrendResponse,
   DurationTrendResponse,
   DischargeTrendResponse,
+  PowerVoltageCurrentResponse,
   TrendResponse,
   SelectTrend,
   TrendItem,
@@ -42,8 +43,8 @@ export const useGroupTrend = (
     data.map((item) => ({
       date: item.bucket,
       avg: item.avg_soc,
-      min: item.min_soc,
-      max: item.max_soc,
+      // min: item.min_soc,
+      // max: item.max_soc,
     })),
   )
   const temperatureQuery = createQuery<TemperatureTrendResponse>(
@@ -52,8 +53,8 @@ export const useGroupTrend = (
       data.map((item) => ({
         date: item.bucket,
         avg: item.avg_temp,
-        min: item.min_temp,
-        max: item.max_temp,
+      //  min: item.min_temp,
+      //  max: item.max_temp,
       })),
   )
   // const componentsQuery = createQuery<PowerTrendResponse>(
@@ -78,6 +79,27 @@ export const useGroupTrend = (
     data.map((item) => ({
       date: item.bucket,
       total: item.total_energy_discharged,
+    })),
+  )
+
+  const powerQuery = createQuery<PowerVoltageCurrentResponse>('get_group_power_voltage_current_trend', (data) =>
+    data.map((item) => ({
+      date: item.bucket,
+      avg: item.sum_power,
+    })),
+  )  
+ 
+  const voltageQuery = createQuery<PowerVoltageCurrentResponse>('get_group_power_voltage_current_trend', (data) =>
+    data.map((item) => ({
+      date: item.bucket,
+      avg: item.calc_voltage,
+    })),
+  )    
+
+  const currentQuery = createQuery<PowerVoltageCurrentResponse>('get_group_power_voltage_current_trend', (data) =>
+    data.map((item) => ({
+      date: item.bucket,
+      avg: item.sum_current,
     })),
   )
 
@@ -106,6 +128,9 @@ export const useGroupTrend = (
       // components: computed(() => mapForChart('power', componentsQuery.data.value || [])),
       discharge_duration: computed(() => mapForChart('duration', durationQuery.data.value || [])),
       energy_discharged: computed(() => mapForChart('discharge', dischargeQuery.data.value || [])),
+      power: computed(() => mapForChart('power', powerQuery.data.value || [])),
+      voltage: computed(() => mapForChart('voltage', voltageQuery.data.value || [])),
+      current: computed(() => mapForChart('current', currentQuery.data.value || [])),
     } as Trends,
     isLoading,
     error,
