@@ -30,7 +30,7 @@ export function usePlotMeasuresUrlSync() {
 
   const measure1 = computed<Measure>({
     get() {
-      return isValidMeasure(route.query.measure1) ? (route.query.measure1 as Measure) : 'temp'
+      return isValidMeasure(route.query.measure1) ? (route.query.measure1 as Measure) : 'voltage'
     },
     set(val: Measure) {
       router.replace({ query: { ...route.query, measure1: val ?? '' } })

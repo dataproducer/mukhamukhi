@@ -56,13 +56,13 @@ const { trends, isLoading: isTrendsLoading } = usePbuTrends(pbuId, stringId)
       :data="trends"
       :is-loading="isTrendsLoading"
       :measurements="['temp', 'soc', 'voltage', 'power']"
-      :measurement-labels="{ power: 'Power(W)' }"
+      :measurement-labels="{ power: 'Power(kW)' }"
       :metric-labels="{
-        temp: { min: 'Temperature' },
-        soc: { min: 'SoC (%)' },
-        voltage: { min: 'Voltage (V)' },
-        current: { min: 'Temperature (°C)' },
-        power: { min: 'Power (W)' },
+        temp: { avg: 'Temperature' },
+        soc: { avg: 'SoC (%)' },
+        voltage: { avg: 'Voltage (V)' },
+        current: { avg: 'Temperature (°C)' },
+        power: { avg: 'Power (kW)' },
       }"
     />
   </FlexLayout>
