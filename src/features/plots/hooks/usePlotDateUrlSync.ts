@@ -8,7 +8,8 @@ export function usePlotDateUrlSync() {
   // Default: last 7 days
   const defaultEnd = new Date()
   const defaultStart = new Date(defaultEnd)
-  defaultStart.setDate(defaultEnd.getDate() - 1)
+  //defaultStart.setDate(defaultEnd.getDate() - 1)
+  defaultStart.setHours(0,0,0,0);
 
   function parseDate(val: unknown): Date | null {
     if (typeof val === 'string') {

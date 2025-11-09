@@ -16,7 +16,7 @@ export function usePlotSwitchesUrlSync() {
 
   const singlePointHover = computed({
     get() {
-      return route.query.singlePointHover === '1'
+      return (route.query.singlePointHover && route.query.singlePointHover === '0') ? false : true
     },
     set(val: boolean) {
       router.replace({ query: { ...route.query, singlePointHover: val ? '1' : '0' } })

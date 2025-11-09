@@ -116,7 +116,7 @@ const renderPlotly = async () => {
     yaxis: {
       fixedrange: false,
       title: { text: `${labels[measures.measure1.value] || 'Measure 1'}` },
-      rangemode: 'tozero',
+      /*rangemode: 'tozero',*/
       tickcolor: isDark.value ? '#c9c9c9' : '#545454',
       gridcolor: isDark.value ? '#404040' : '#e5e5e5',
       linecolor: isDark.value ? '#c9c9c9' : '#545454',
@@ -137,7 +137,7 @@ const renderPlotly = async () => {
       y: cleanedTrace.y,
       type: 'scattergl',
       mode: showDots.value ? 'lines+markers' : 'lines',
-      connectgaps: false,
+      connectgaps: true,
       name: `PBU ${trace.id ?? pos + 1}`,
       line: { color: pbuPalette[pos] || '#000', width: 2 },
       marker: { size: 3 },

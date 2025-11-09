@@ -96,7 +96,7 @@ const chartOptions = computed(() => {
     chart: {
       type: 'line',
       animations: {
-        enabled: false,
+        enabled: true,
         easing: 'linear',
       },
       toolbar: {
