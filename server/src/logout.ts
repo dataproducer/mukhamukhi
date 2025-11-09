@@ -24,30 +24,22 @@ export const logout = (req: Request, res: Response) => {
       sameSite: 'strict',
     })
 
-    res.clearCookie('_oauth2_proxy', {
-      path: '/',
-      secure: true,
-      sameSite: 'strict',
-    })
-
     // Build Cognito logout URL (following exact requirement format)
 
-    const logoutUri = finalLogoutUri + '/landing'
+    const logoutDestination = finalLogoutUri + '/landing'
+    // Build OAuth2 Proxy logout URL with Cognito redirect
+    const logoutUrl = `${oauth2ProxyUrl}/oauth2/sign_out?rd=${encodeURIComponent(logoutDestination)}`;
 
-   /* const cognitoLogout =
-      `https://eos-app-dev.auth.us-east-1.amazoncognito.com/logout` +
-      `?client_id=${cognitoClientId}` +
-      `&logout_uri=${logoutUri}`*/
     const cognitoLogout =
       `${cognitoDomain}/logout` +
       `?client_id=${cognitoClientId}` +
-      `&logout_uri=${logoutUri}`   
+      `&logout_uri=${logoutUrl}`
 
-    // Build OAuth2 Proxy logout URL with Cognito redirect
-    // const logoutUrl = `${oauth2ProxyUrl}/oauth2/sign_out?rd=${encodeURIComponent(cognitoLogout)}`;
+
 
     logger.info(`Redirecting to logout URL: ${cognitoLogout}`)
 
+//    res.setHeader('cache-control', 'no-store no-cache, must-revalidate, proxy-revalidate');
     // Redirect to the composed logout URL
     res.redirect(cognitoLogout)
   } catch (error) {
