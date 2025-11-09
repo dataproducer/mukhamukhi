@@ -202,7 +202,7 @@ const renderPlotly = async () => {
   //   delete layout.yaxis2
   // }
 
-  Plotly.react(el, traces, layout, {
+  Plotly.newPlot(el, traces, layout, {
     responsive: true,
     displayModeBar: true,
     displaylogo: false,
