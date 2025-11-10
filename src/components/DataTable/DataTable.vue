@@ -101,7 +101,7 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
 </script>
 
 <template>
-  <table class="relative w-full border-[.5px] border-border">
+  <table class="relative w-full border-[.5px] border-border dark:border-gray-500">
     <colgroup v-if="headers">
       <col
         v-for="header in resolvedHeaders"
@@ -114,7 +114,7 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
       class="absolute inset-0 z-10 flex items-center justify-center bg-gray-200 bg-opacity-20"
     />
     <thead>
-      <tr class="relative border-b border-b-gray-200">
+      <tr class="relative border-b border-b-gray-200 dark:border-b-gray-500">
         <th
           v-for="header in resolvedHeaders"
           :key="header.key"
@@ -157,7 +157,7 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
       <tr
         v-for="(item, index) in sortedItems"
         :key="item._data_table_key"
-        class="hover:bg-gray-25 border-b-gray-200"
+        class="hover:bg-gray-25 border-b-gray-200 dark:border-b-gray-500"
         :class="[
           props.alternateRowFill && index % 2 !== 0 ? 'bg-gray-50' : '',
           index !== sortedItems.length - 1 ? 'border-b' : '',

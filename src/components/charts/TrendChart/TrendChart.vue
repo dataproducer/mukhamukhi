@@ -5,7 +5,9 @@ import type { Trends, TrendTypes } from '@/api/types'
 import { useRoute, useRouter } from 'vue-router'
 import { useLabelFormatter } from './useLabelFormatter'
 import { usePlotSwitchesUrlSync } from '@/features/plots/hooks/usePlotSwitchesUrlSync'
+import { useDarkMode } from '@/composables/useDarkMode'
 
+const { isDark } = useDarkMode()
 type ApexLabelFormatterCtx = {
   i: number
   series: number[][]
@@ -94,6 +96,10 @@ const setCurrentTrend = (trend: TrendTypes) => {
 }
 
 const chartOptions = computed(() => {
+  const axisLabelColor = isDark.value ? '#ffffff' : undefined
+  const gridBorderColor = isDark.value ? '#444444' : '#DDDDDD'
+  const tooltipTextColor = isDark.value ? '#0f172a' : undefined
+
   return {
     chart: {
       type: 'line',
@@ -108,6 +114,9 @@ const chartOptions = computed(() => {
     xaxis: {
       type: 'datetime',
       labels: {
+        style: {
+          colors: axisLabelColor,
+        },
         formatter: (val: number, timestamp: number, ctx: ApexLabelFormatterCtx) => {
           const full = ctx.i === 0 || ctx.i === ctx.w.globals.seriesX.length - 1
           return labelFormatter(val, full)
@@ -117,13 +126,16 @@ const chartOptions = computed(() => {
     yaxis: {
       decimalsInFloat: 0, // Remove decimals
       labels: {
+        style: {
+          colors: axisLabelColor,
+        },
         formatter: (val: number) => val?.toLocaleString(), // Add commas for thousands
       },
       title: {
         text:
           props.measurementLabels?.[selectedMetric.value] ||
           defaultMeasurementLabels[selectedMetric.value],
-        style: { fontSize: '12px' },
+        style: { fontSize: '12px', color: axisLabelColor },
       },
     },
     stroke: {
@@ -131,6 +143,9 @@ const chartOptions = computed(() => {
       width: 3,
     },
     colors: selectedReferences.value.map((ref) => ref?.color),
+    grid: {
+      borderColor: gridBorderColor,
+    },
     markers: {
       size: showDots.value ? 3 : 0,
       strokeWidth: 0,
@@ -148,8 +163,9 @@ const chartOptions = computed(() => {
           dataPointIndex === 0 ||
           dataPointIndex === series[seriesIndex].length - 1 ||
           timestamp % (1000 * 60 * 60 * 24) === 0
+        const tooltipTextStyle = tooltipTextColor ? `color: ${tooltipTextColor};` : ''
         return `
-          <div style="padding: 8px; border-radius: 4px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);">
+          <div style="padding: 8px; border-radius: 4px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); ${tooltipTextStyle}">
             <div style="font-weight: bold; margin-bottom: 8px;">${labelFormatter(timestamp, full)}</div>
             ${seriesTooltip}
             <!-- <div style="margin-top: 8px; font-style: italic;">Extra Data: ${associatedData}</div> -->
