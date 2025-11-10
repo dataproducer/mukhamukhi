@@ -82,7 +82,7 @@ const { isDark } = useDarkMode()
 const { singlePointHover, showDots } = usePlotSwitchesUrlSync()
 
 const isLoading = computed(
-  () => props.isLoadingChildren || (props.overlayData && props.isLoadingOverlay),
+  () => props.isLoadingChildren || (!!props.overlayData && !!props.isLoadingOverlay),
 )
 
 // Track visibility status for each child
@@ -105,6 +105,12 @@ const selectChildMode = ref<boolean | null>(null)
 const plotlyContainerRef = ref<HTMLDivElement | null>(null)
 const currentZoomRange = ref<{ start: Date | null; end: Date | null }>({ start: null, end: null })
 let resizeObserver: ResizeObserver | null = null
+let mouseupHandler: ((this: Window, ev: MouseEvent) => void) | null = null
+
+// Plot lifecycle state
+const isPlotted = ref(false)
+const dataVersion = ref(0)
+const lastTraceCount = ref(0)
 
 onMounted(() => {
   if (plotlyContainerRef.value) {
@@ -125,10 +131,7 @@ onUnmounted(() => {
   }
 })
 
-const renderPlotly = async () => {
-  await nextTick()
-  const el = plotlyContainerRef.value
-  if (!el) return
+const buildPlotSpec = () => {
   const traces: Data[] = []
 
   const layout: Partial<Plotly.Layout> = {
@@ -158,6 +161,7 @@ const renderPlotly = async () => {
     },
     transition: { duration: 0, easing: 'linear' },
     hovermode: singlePointHover.value ? 'closest' : 'x unified',
+    uirevision: dataVersion.value,
   }
 
   // Add child traces
@@ -181,6 +185,7 @@ const renderPlotly = async () => {
       visible: childStatus.value[childId as number],
       hoverinfo: 'x+y+name',
       showlegend: false,
+      uid: String(props.children[pos]?.id ?? childId),
     })
   })
 
@@ -199,6 +204,7 @@ const renderPlotly = async () => {
       hoverinfo: 'x+y+name',
       showlegend: false,
       yaxis: 'y2',
+      uid: 'overlay',
     })
     layout.yaxis2 = {
       fixedrange: false,
@@ -210,38 +216,203 @@ const renderPlotly = async () => {
       linecolor: isDark.value ? '#c9c9c9' : '#545454',
     }
   }
-
-  Plotly.react(el, traces, layout, {
-    responsive: true,
-    displayModeBar: true,
-    displaylogo: false,
-    showTips: false,
-  })
-
-  // @ts-expect-error Plotly types are not fully compatible with Vue
-  const xValues = traces.flatMap((t) => t.x as Date[])
-  const allX = xValues.filter(Boolean).sort((a, b) => a.getTime() - b.getTime())
-  if (allX.length) {
-    currentZoomRange.value = { start: allX[0], end: allX[allX.length - 1] }
-  }
+  return { traces, layout }
 }
 
+const plotConfig: Partial<Plotly.Config> = {
+  responsive: true,
+  displayModeBar: true,
+  displaylogo: false,
+  showTips: false,
+}
+
+const doNewPlot = async () => {
+  await nextTick()
+  const el = plotlyContainerRef.value
+  if (!el) return
+  const rect = el.getBoundingClientRect()
+  if (rect.width === 0 || rect.height === 0) {
+    requestAnimationFrame(doNewPlot)
+    return
+  }
+  const { traces, layout } = buildPlotSpec()
+  await Plotly.newPlot(el, traces, layout, plotConfig)
+  isPlotted.value = true
+  lastTraceCount.value = traces.length
+  // @ts-expect-error Plotly emits on the element
+  el.on?.('plotly_relayout', (ev: Record<string, unknown>) => {
+    const xr = ev['xaxis.range'] || (ev['xaxis.range[0]'] && [ev['xaxis.range[0]'], ev['xaxis.range[1]']])
+    if (xr && Array.isArray(xr) && xr[0] && xr[1]) {
+      currentZoomRange.value = { start: new Date(xr[0]), end: new Date(xr[1]) }
+    }
+  })
+}
+
+const doReact = async () => {
+  if (!isPlotted.value) return doNewPlot()
+  await nextTick()
+  const el = plotlyContainerRef.value
+  if (!el) return
+  const rect = el.getBoundingClientRect()
+  if (rect.width === 0 || rect.height === 0) {
+    requestAnimationFrame(doReact)
+    return
+  }
+  const { traces, layout } = buildPlotSpec()
+  await Plotly.react(el, traces, layout, plotConfig)
+  lastTraceCount.value = traces.length
+}
+
+// Data changes -> newPlot
 watch(
-  [
-    singlePointHover,
-    showDots,
-    () => props.childrenData,
-    () => props.overlayData,
-    isLoading,
-    isDark,
-  ],
-  () => {
-    //console.log('rendering plotly', isLoading.value, !!props.childrenData)
-    if (!isLoading.value && !!props.childrenData) renderPlotly()
-    console.log('rendering plotly', props.overlayData)
-    currentZoomRange.value = { start: null, end: null }
+  [() => props.childrenData, () => props.overlayData, isLoading],
+  async () => {
+    if (isLoading.value || !props.childrenData) return
+    dataVersion.value++
+    await doNewPlot()
+    const el = plotlyContainerRef.value
+    if (el && currentZoomRange.value.start && currentZoomRange.value.end) {
+      await Plotly.relayout(
+        el,
+        { 'xaxis.range': [currentZoomRange.value.start, currentZoomRange.value.end] } as unknown as Partial<Plotly.Layout>,
+      )
+    }
   },
   { immediate: true, flush: 'post' },
+)
+
+// Visual toggles -> restyle/relayout or react
+watch(showDots, async () => {
+  const el = plotlyContainerRef.value
+  if (!el || !isPlotted.value) return
+  try {
+    const mode = showDots.value ? 'lines+markers' : 'lines'
+    const markerSize = showDots.value ? 3 : 0
+    const idx = Array.from({ length: lastTraceCount.value }, (_, i) => i)
+    await Plotly.restyle(el, { mode, 'marker.size': markerSize }, idx)
+  } catch {
+    await doReact()
+  }
+})
+
+watch(singlePointHover, async () => {
+  const el = plotlyContainerRef.value
+  if (!el || !isPlotted.value) return
+  try {
+    await Plotly.relayout(el, { hovermode: singlePointHover.value ? 'closest' : 'x unified' })
+  } catch {
+    await doReact()
+  }
+})
+
+watch(isDark, async () => {
+  const el = plotlyContainerRef.value
+  if (!el || !isPlotted.value) return
+  const dark = isDark.value
+  try {
+    await Plotly.relayout(el, {
+      plot_bgcolor: dark ? '#353331' : '#ffffff',
+      paper_bgcolor: dark ? '#353331' : '#ffffff',
+      'xaxis.tickcolor': dark ? '#c9c9c9' : '#545454',
+      'xaxis.gridcolor': dark ? '#404040' : '#e5e5e5',
+      'xaxis.linecolor': dark ? '#c9c9c9' : '#545454',
+      'yaxis.tickcolor': dark ? '#c9c9c9' : '#545454',
+      'yaxis.gridcolor': dark ? '#404040' : '#e5e5e5',
+      'yaxis.linecolor': dark ? '#c9c9c9' : '#545454',
+      ...(props.overlayData && props.overlayConfig
+        ? {
+            'yaxis2.tickcolor': dark ? '#c9c9c9' : '#545454',
+            'yaxis2.gridcolor': dark ? '#404040' : '#e5e5e5',
+            'yaxis2.linecolor': dark ? '#c9c9c9' : '#545454',
+          }
+        : {}),
+    } as unknown as Partial<Plotly.Layout>)
+  } catch {
+    await doReact()
+  }
+})
+
+// Axis/label props tweaks via relayout/restyle
+watch(
+  () => props.yAxisRangeMode,
+  async (mode) => {
+    const el = plotlyContainerRef.value
+    if (!el || !isPlotted.value) return
+    try {
+      await Plotly.relayout(el, { 'yaxis.rangemode': mode } as unknown as Partial<Plotly.Layout>)
+    } catch {
+      await doReact()
+    }
+  },
+)
+
+watch(
+  () => props.measureLabel,
+  async (label) => {
+    const el = plotlyContainerRef.value
+    if (!el || !isPlotted.value) return
+    try {
+      await Plotly.relayout(el, { 'yaxis.title.text': label } as unknown as Partial<Plotly.Layout>)
+    } catch {
+      await doReact()
+    }
+  },
+)
+
+watch(
+  () => props.overlayConfig?.yAxisLabel,
+  async (label) => {
+    const el = plotlyContainerRef.value
+    if (!el || !isPlotted.value || !props.overlayData || !props.overlayConfig) return
+    try {
+      await Plotly.relayout(el, { 'yaxis2.title.text': label } as unknown as Partial<Plotly.Layout>)
+    } catch {
+      await doReact()
+    }
+  },
+)
+
+watch(
+  () => props.overlayConfig?.color,
+  async (color) => {
+    const el = plotlyContainerRef.value
+    if (!el || !isPlotted.value || !props.overlayData || !props.overlayConfig) return
+    const overlayIndex = props.children.length
+    try {
+      await Plotly.restyle(el, { 'line.color': color ?? '#000' }, [overlayIndex])
+    } catch {
+      await doReact()
+    }
+  },
+)
+
+watch(
+  () => props.overlayLabel,
+  async (name) => {
+    const el = plotlyContainerRef.value
+    if (!el || !isPlotted.value || !props.overlayData) return
+    const overlayIndex = props.children.length
+    try {
+      await Plotly.restyle(el, { name: name ?? 'Overlay' }, [overlayIndex])
+    } catch {
+      await doReact()
+    }
+  },
+)
+
+watch(
+  () => props.colorPalette,
+  async (palette) => {
+    const el = plotlyContainerRef.value
+    if (!el || !isPlotted.value || !props.childrenData) return
+    try {
+      const colors = props.children.map((_, i) => palette?.[i] || '#000')
+      const indices = colors.map((_, i) => i)
+      await Plotly.restyle(el, { 'line.color': colors }, indices)
+    } catch {
+      await doReact()
+    }
+  },
 )
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -249,36 +420,68 @@ function selectStart(id: number, _: MouseEvent) {
   // Toggle immediately and set drag‑select mode
   selectChildMode.value = !childStatus.value[id]
   childStatus.value[id] = selectChildMode.value
-  renderPlotly()
+  const el = plotlyContainerRef.value
+  if (!el) return
+  const index = props.children.findIndex((c) => (c.id as number) === id)
+  if (index >= 0) {
+    Plotly.restyle(el, { visible: childStatus.value[id] }, [index])
+  }
 }
 
 function selectHover(id: number) {
   if (selectChildMode.value === null) return
   childStatus.value[id] = selectChildMode.value
-  renderPlotly()
+  const el = plotlyContainerRef.value
+  if (!el) return
+  const index = props.children.findIndex((c) => (c.id as number) === id)
+  if (index >= 0) {
+    Plotly.restyle(el, { visible: childStatus.value[id] }, [index])
+  }
 }
 
 function isolate(id: number) {
   Object.keys(childStatus.value).forEach((k) => (childStatus.value[+k] = false))
   childStatus.value[id] = true
-  renderPlotly()
+  const el = plotlyContainerRef.value
+  if (!el) return
+  const vis = props.children.map((c) => (c.id as number) === id)
+  const indices = Array.from({ length: vis.length }, (_, i) => i)
+  Plotly.restyle(
+    el,
+    ({ visible: vis } as unknown) as Partial<Plotly.PlotData>,
+    indices,
+  )
 }
 
 function showAll() {
   Object.keys(childStatus.value).forEach((k) => (childStatus.value[+k] = true))
-  renderPlotly()
+  const el = plotlyContainerRef.value
+  if (!el) return
+  const vis = props.children.map(() => true)
+  const indices = Array.from({ length: vis.length }, (_, i) => i)
+  Plotly.restyle(
+    el,
+    ({ visible: vis } as unknown) as Partial<Plotly.PlotData>,
+    indices,
+  )
 }
 
 onMounted(() => {
-  window.addEventListener('mouseup', () => {
+  mouseupHandler = () => {
     selectChildMode.value = null
-  })
+  }
+  window.addEventListener('mouseup', mouseupHandler)
 })
 
 onUnmounted(() => {
-  window.removeEventListener('mouseup', () => {
-    selectChildMode.value = null
-  })
+  if (mouseupHandler) {
+    window.removeEventListener('mouseup', mouseupHandler)
+    mouseupHandler = null
+  }
+  const el = plotlyContainerRef.value
+  if (el) {
+    Plotly.purge(el)
+  }
 })
 </script>
 
