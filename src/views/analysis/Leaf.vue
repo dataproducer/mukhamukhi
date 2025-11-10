@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
-import DateRange from '@/features/date-range/DateRange.vue'
+import DateInterval from '@/features/date-interval/DateInterval.vue'
+import BucketDropdown from '@/features/date-interval/BucketDropdown.vue'
 import { SwitchView, useSwitchView, type View } from '@/features/switch-view'
 
 import { useStringList, type StringListItem } from '@/api'
@@ -132,9 +133,11 @@ const rangeButtonClass =
 </script>
 <template>
   <NavBar class="z-10">
-    <template v-if="view !== 'plot'"><DateRange /> </template>
-    <div class="flex gap-4" v-else>
-      <div class="flex gap-1">
+    <div class="flex gap-4">
+      <DateInterval />
+      <BucketDropdown />
+      <template v-if="view === 'plot'">
+        <!-- <div class="flex gap-1">
         <button
           @click="dateRangeShift(-dateRangeLength)"
           :class="rangeButtonClass"
@@ -150,23 +153,22 @@ const rangeButtonClass =
         >
           <ChevronIcon class="w-3 rotate-90 text-foreground" />
         </button>
-      </div>
-      <div class="flex gap-2">
-        <Select :options="availableMeasures1" v-model="measure1" label="Measure 1" />
-        <Select :options="overlayOptionsForSelect" v-model="overlay" label="Overlay" />
-      </div>
+      </div> -->
+        <div class="flex gap-2">
+          <Select :options="availableMeasures1" v-model="measure1" label="Measure 1" />
+          <Select :options="overlayOptionsForSelect" v-model="overlay" label="Overlay" />
+        </div>
 
-      <div class="flex gap-4">
-        <Switch v-model:checked="showDots"> Show Dots</Switch>
-        <Switch v-model:checked="singlePointHover"> Single Point Hover</Switch>
-      </div>
+        <div class="flex gap-4">
+          <Switch v-model:checked="showDots"> Show Dots</Switch>
+          <Switch v-model:checked="singlePointHover"> Single Point Hover</Switch>
+        </div>
+      </template>
     </div>
     <SwitchView
       :views="
         [
-          ...(!pbuId ? ['table', 'trend'] : []),
-          'trend',
-          ...(stringId && !pbuId ? ['plot'] : []),
+          ...(pbuId ? ['trend'] : stringId ? ['table', 'trend', 'plot'] : ['table', 'trend']),
         ] as View[]
       "
     />

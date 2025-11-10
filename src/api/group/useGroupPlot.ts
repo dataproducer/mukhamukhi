@@ -1,0 +1,207 @@
+import { computed, type Ref } from 'vue'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
+
+import api from '../api'
+import type { BaseTrendResponse } from '@/api/trends/types'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
+
+export type TrendKey = 'temp' | 'soc' | 'current' | 'voltage' | 'power'
+
+const fetchDetailed = async (
+  endpoint: string,
+  params: {
+    in_start_date: string
+    in_end_date: string
+    in_group_id: number | null
+    in_system_id: number | null
+    in_time_bucket: string
+  },
+  signal?: AbortSignal,
+) => {
+  const response = await api.get(endpoint, { params, signal })
+  return response.data
+}
+
+export const useGroupPlot = (
+  groupId: Ref<number | undefined>,
+  measure: Ref<TrendKey | undefined>,
+  systemId?: Ref<number | undefined | null>,
+) => {
+  const dateInterval = useDateInterval()
+
+  const params = computed(() => ({
+    in_group_id: groupId.value ?? null,
+    in_system_id: systemId?.value ?? null,
+    in_start_date: dateInterval.startUTC.value.toISOString(),
+    in_end_date: dateInterval.endUTC.value.toISOString(),
+    in_time_bucket: dateInterval.bucket.value,
+  }))
+
+  const measureMap: Record<TrendKey, { endpoint: string; field: string; simpleEndpoint: string }> =
+    {
+      temp: {
+        endpoint: 'get_group_detailed_temperature_trend',
+        field: 'avg_temp',
+        simpleEndpoint: 'get_group_temperature_trend',
+      },
+      soc: {
+        endpoint: 'get_group_detailed_soc_trend',
+        field: 'avg_soc',
+        simpleEndpoint: 'get_group_soc_trend',
+      },
+      voltage: {
+        endpoint: 'get_group_detailed_power_voltage_current_trend',
+        field: 'sum_voltage',
+        simpleEndpoint: 'get_group_voltage_trend',
+      },
+      power: {
+        endpoint: 'get_group_detailed_power_voltage_current_trend',
+        field: 'sum_power',
+        simpleEndpoint: 'get_group_power_trend',
+      },
+      current: {
+        endpoint: 'get_group_detailed_power_voltage_current_trend',
+        field: 'avg_current',
+        simpleEndpoint: 'get_group_current_trend',
+      },
+    }
+
+  const currentMeasureItem = computed(() => (measure.value ? measureMap[measure.value] : null))
+
+  const simple = useQuery({
+    queryKey: [
+      'group',
+      groupId,
+      systemId,
+      'simple',
+      dateInterval.startUTC,
+      dateInterval.endUTC,
+      dateInterval.bucket,
+      measure,
+    ],
+    queryFn: ({ signal }) => {
+      // For overlay, use current measure's simple endpoint
+      const endpoint = measure.value ? measureMap[measure.value].simpleEndpoint : ''
+      return fetchDetailed(`rpc/${endpoint}`, params.value, signal)
+    },
+    enabled: computed(
+      () =>
+        !!dateInterval.end.value &&
+        !!dateInterval.start.value &&
+        !!measure.value &&
+        !!groupId.value &&
+        !!systemId?.value,
+    ),
+    staleTime: 1000 * 60 * 5,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    select: (data: (BaseTrendResponse & Record<string, number>)[]) => {
+      if (!measure.value) return { x: [], y: [] }
+      const field = measureMap[measure.value].field
+      const ret: { x: string[]; y: number[] } = { x: [], y: [] }
+      for (const item of data) {
+        ret.x.push(item.bucket)
+        ret.y.push(item[field])
+      }
+      return ret
+    },
+  })
+
+  const detailed = useQuery({
+    queryKey: [
+      'group',
+      groupId,
+      systemId,
+      'detailed',
+      dateInterval.startUTC,
+      dateInterval.endUTC,
+      dateInterval.bucket,
+      measure,
+    ],
+    queryFn: ({ signal }) => {
+      if (!currentMeasureItem.value) {
+        throw new Error('Measure item not available')
+      }
+      return fetchDetailed(`rpc/${currentMeasureItem.value.endpoint}`, params.value, signal)
+    },
+    enabled: computed(
+      () =>
+        !!dateInterval.end.value &&
+        !!dateInterval.start.value &&
+        !!measure.value &&
+        !!groupId.value &&
+        !!systemId?.value &&
+        !!currentMeasureItem.value,
+    ),
+    staleTime: 1000 * 60 * 5,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    select: (data: any) => {
+      if (!currentMeasureItem.value) return []
+      const groupMap = new Map<string, { x: string[]; y: number[]; name: string; id: string }>()
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      data.forEach((item: any) => {
+        const groupName = item['group_name']
+        const x = item.bucket
+        const y = item[currentMeasureItem.value!.field]
+
+        if (!groupMap.has(groupName)) {
+          groupMap.set(groupName, {
+            x: [],
+            y: [],
+            name: groupName,
+            id: groupName,
+          })
+        }
+
+        const group = groupMap.get(groupName)!
+        group.x.push(x)
+        group.y.push(y)
+      })
+      const mapped = Array.from(groupMap.values()).map((group) => ({
+        x: group.x.map((x) => new Date(x).toISOString()),
+        y: group.y,
+        name: group.name,
+        id: group.id,
+      }))
+      return mapped
+    },
+  })
+
+  const queryClient = useQueryClient()
+
+  const cancel = () => {
+    queryClient.cancelQueries({
+      queryKey: [
+        'group',
+        groupId.value,
+        systemId?.value ?? null,
+        'simple',
+        dateInterval.start.value,
+        dateInterval.end.value,
+        measure.value,
+      ],
+    })
+    queryClient.cancelQueries({
+      queryKey: [
+        'group',
+        groupId.value,
+        systemId?.value ?? null,
+        'detailed',
+        dateInterval.start.value,
+        dateInterval.end.value,
+        measure.value,
+      ],
+    })
+  }
+
+  return {
+    groupCurrent: simple.data,
+    measure: detailed.data,
+    isLoading: computed(() => simple.isLoading.value || detailed.isLoading.value),
+    error: computed(() => simple.error.value || detailed.error.value),
+    cancelQuery: cancel,
+  }
+}

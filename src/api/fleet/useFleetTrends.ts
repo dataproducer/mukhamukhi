@@ -1,12 +1,10 @@
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { useDateRange } from '@/features/date-range/useDateRange'
 import { fetchTrend, mapForChart } from '../utils/trends'
 
 import type {
   SocTrendResponse,
   TemperatureTrendResponse,
-  RuntimeTrendResponse,
   DurationTrendResponse,
   DischargeTrendResponse,
   ChargeTrendResponse,
@@ -15,18 +13,19 @@ import type {
   TrendItem,
   Trends,
 } from '../types'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 export const useFleetTrends = () => {
-  const dateRange = useDateRange()
+  const dateInterval = useDateInterval()
 
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
     return useQuery<T[], unknown, TrendItem[]>({
-      queryKey: [endpoint, dateRange.timeBucket, dateRange.dateRange],
+      queryKey: [endpoint, dateInterval.bucket, dateInterval.start, dateInterval.end],
       queryFn: () =>
         fetchTrend<T>(endpoint, {
-          in_start_date: dateRange.dateRange.value.startDate,
-          in_end_date: dateRange.dateRange.value.endDate,
-          in_time_bucket: dateRange.timeBucket.value,
+          in_start_date: dateInterval.startUTC.value.toISOString(),
+          in_end_date: dateInterval.endUTC.value.toISOString(),
+          in_time_bucket: dateInterval.bucket.value,
         }),
       select,
       staleTime: 1000 * 60 * 5, // Cache for 5 minutes
@@ -37,8 +36,8 @@ export const useFleetTrends = () => {
     data.map((item) => ({
       date: item.bucket,
       avg: item.avg_soc,
-     // min: item.min_soc,
-     // max: item.max_soc,
+      // min: item.min_soc,
+      // max: item.max_soc,
     })),
   )
   const temperatureQuery = createQuery<TemperatureTrendResponse>(
@@ -47,18 +46,18 @@ export const useFleetTrends = () => {
       data.map((item) => ({
         date: item.bucket,
         avg: item.avg_temp,
-      //  min: item.min_temp,
-      //  max: item.max_temp,
+        // min: item.min_temp,
+        // max: item.max_temp,
       })),
   )
-  const runtimeQuery = createQuery<RuntimeTrendResponse>('get_fleet_runtime_trend', (data) => {
-    return data.map((item) => ({
-      date: item.bucket,
-      total: item.total_discharge_run_time,
-      // min: item.min_power,
-      // max: item.max_power,
-    }))
-  })
+  // const runtimeQuery = createQuery<RuntimeTrendResponse>('get_fleet_runtime_trend', (data) => {
+  //   return data.map((item) => ({
+  //     date: item.bucket,
+  //     total: item.total_discharge_run_time,
+  //     // min: item.min_power,
+  //     // max: item.max_power,
+  //   }))
+  // })
   const durationQuery = createQuery<DurationTrendResponse>('get_fleet_duration_trend', (data) =>
     data.map((item) => ({
       date: item.bucket,
@@ -83,7 +82,7 @@ export const useFleetTrends = () => {
     () =>
       socQuery.isLoading.value ||
       temperatureQuery.isLoading.value ||
-      runtimeQuery.isLoading.value ||
+      //runtimeQuery.isLoading.value ||
       durationQuery.isLoading.value ||
       dischargeQuery.isLoading.value ||
       chargeQuery.isLoading.value,
@@ -93,7 +92,7 @@ export const useFleetTrends = () => {
     () =>
       socQuery.error.value ||
       temperatureQuery.error.value ||
-      runtimeQuery.error.value ||
+      //runtimeQuery.error.value ||
       durationQuery.error.value ||
       dischargeQuery.error.value ||
       chargeQuery.error.value,
@@ -103,7 +102,7 @@ export const useFleetTrends = () => {
     trends: {
       soc: computed(() => mapForChart('soc', socQuery.data.value || [])),
       temp: computed(() => mapForChart('temp', temperatureQuery.data.value || [])),
-      discharge_run_time: computed(() => mapForChart('runtime', runtimeQuery.data.value || [])),
+      // discharge_run_time: computed(() => mapForChart('runtime', runtimeQuery.data.value || [])),
       discharge_duration: computed(() => mapForChart('duration', durationQuery.data.value || [])),
       energy_discharged: computed(() => mapForChart('discharge', dischargeQuery.data.value || [])),
       energy_charged: computed(() => mapForChart('charge', chargeQuery.data.value || [])),

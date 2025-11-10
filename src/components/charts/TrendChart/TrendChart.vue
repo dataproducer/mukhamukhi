@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { greenery, forest, pear } from '@/config/colors'
+import { greenery, pear } from '@/config/colors'
 import type { Trends, TrendTypes } from '@/api/types'
 import { useRoute, useRouter } from 'vue-router'
 import { useLabelFormatter } from './useLabelFormatter'
+import { usePlotSwitchesUrlSync } from '@/features/plots/hooks/usePlotSwitchesUrlSync'
 
 type ApexLabelFormatterCtx = {
   i: number
@@ -24,6 +25,7 @@ const labelFormatter = useLabelFormatter()
 
 const route = useRoute()
 const router = useRouter()
+const { showDots } = usePlotSwitchesUrlSync()
 
 const props = withDefaults(
   defineProps<{
@@ -130,7 +132,7 @@ const chartOptions = computed(() => {
     },
     colors: selectedReferences.value.map((ref) => ref?.color),
     markers: {
-      size: 3,
+      size: showDots.value ? 3 : 0,
       strokeWidth: 0,
       hover: { sizeOffset: 2 },
     },
@@ -161,7 +163,7 @@ const chartOptions = computed(() => {
 </script>
 <template>
   <div class="bordered none h-full flex flex-col p-4">
-    <div class="flex gap-5">
+    <div class="flex items-center gap-5">
       <Button
         v-for="measurement in measurements"
         :key="measurement"
@@ -172,6 +174,7 @@ const chartOptions = computed(() => {
           measurementLabels?.[measurement] || defaultMeasurementLabels[measurement] || measurement
         }}
       </Button>
+      <Switch v-model:checked="showDots" class="ml-auto"> Show Dots</Switch>
     </div>
     <div id="chart" class="flex-grow pt-5">
       <div class="skeleton h-full" v-if="props.isLoading" />
@@ -180,10 +183,11 @@ const chartOptions = computed(() => {
         :options="chartOptions"
         :series="selectedData || []"
         height="100%"
+        :key="`chart-${selectedMetric}-${showDots}`"
         v-else
       />
     </div>
-    <ul class="mt-5 flex gap-5">
+    <!-- <ul class="mt-5 flex gap-5">
       <li
         v-for="ref in selectedReferences"
         :key="ref?.label"
@@ -194,6 +198,6 @@ const chartOptions = computed(() => {
           metricLabels?.[selectedMetric]?.[ref?.label || ''] || ref?.label
         }}</span>
       </li>
-    </ul>
+    </ul> -->
   </div>
 </template>

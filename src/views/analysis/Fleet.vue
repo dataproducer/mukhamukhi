@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 // import DateRange from '@/features/date-range/DateRange.vue'
 import { formatValue } from '@/utils/number'
-import DateRange from '@/features/date-range/DateRange.vue'
 import DateInterval from '@/features/date-interval/DateInterval.vue'
 
 import { useFleetSummary, useFleetList, useFleetTrends } from '@/api'
@@ -29,6 +28,9 @@ import {
 } from '@/features/cards'
 
 import { useRoute } from 'vue-router'
+import { redirectToAllowedView } from '@/utils/view'
+
+redirectToAllowedView(['table', 'trend'])
 
 const route = useRoute()
 const parentPath = computed(() => route.path.replace(/\/$/, ''))
@@ -69,8 +71,8 @@ const headers = computed(() => {
 </script>
 <template>
   <NavBar>
-   <!---- <DateInterval /> //-->
-    <DateRange />
+    <DateInterval />
+    <!-- <DateRange /> -->
     <SwitchView :views="['table', `trend`]" />
   </NavBar>
   <FlexLayout class="contained flex-grow gap-9 pt-8">
@@ -146,13 +148,7 @@ const headers = computed(() => {
         <TrendChart
           class="h-full"
           :data="trends"
-          :measurements="[
-            'temp',
-            'soc',
-            'discharge_run_time',
-            'discharge_duration',
-            'energy_discharged',
-          ]"
+          :measurements="['temp', 'soc', 'discharge_duration', 'energy_discharged']"
           :is-loading="isTrendsLoading"
         />
       </template>

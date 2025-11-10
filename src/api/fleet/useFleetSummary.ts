@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/vue-query'
-import { useDateRange } from '@/features/date-range/useDateRange'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 import api from '../api'
 
 export type FleetSummary = {
@@ -40,14 +40,14 @@ const fetchFleetSummary = async (params: {
 }
 
 export const useFleetSummary = () => {
-  const dateRange = useDateRange()
+  const dateInterval = useDateInterval()
 
   const { data, isLoading, error } = useQuery<FleetSummary[], unknown, FleetSummary>({
-    queryKey: ['get_fleet_summary', dateRange.dateRange],
+    queryKey: ['get_fleet_summary', dateInterval.start, dateInterval.end],
     queryFn: () =>
       fetchFleetSummary({
-        in_start_date: dateRange.dateRange.value.startDate,
-        in_end_date: dateRange.dateRange.value.endDate,
+        in_start_date: dateInterval.startUTC.value.toISOString(),
+        in_end_date: dateInterval.endUTC.value.toISOString(),
       }),
     select: (data): FleetSummary => {
       return data[0]

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/vue-query'
-import { useDateRange } from '@/features/date-range/useDateRange'
 import { type Ref, computed } from 'vue'
 import api from '../api'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 export type SystemSummary = {
   count_child: number
@@ -49,14 +49,14 @@ const fetchSystemSummary = async (params: {
 }
 
 export const useSystemSummary = (system_id: Ref<number | undefined>) => {
-  const dateRange = useDateRange()
+  const dateInterval = useDateInterval()
 
   const { data, isLoading, error } = useQuery<SystemSummary[], unknown, SystemSummary>({
-    queryKey: ['get_system_summary', dateRange.dateRange, system_id],
+    queryKey: ['get_system_summary', dateInterval.start, dateInterval.end, system_id],
     queryFn: () =>
       fetchSystemSummary({
-        in_start_date: dateRange.dateRange.value.startDate,
-        in_end_date: dateRange.dateRange.value.endDate,
+        in_start_date: dateInterval.startUTC.value.toISOString(),
+        in_end_date: dateInterval.endUTC.value.toISOString(),
         in_system_id: system_id.value || 0,
       }),
     select: (data): SystemSummary => {

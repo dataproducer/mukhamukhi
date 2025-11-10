@@ -33,9 +33,9 @@ export const useSwitchView = (initialView?: 'table') => {
     })
   }
 
-  if (route.query.view === 'plot' && !['string'].includes(route.name as string)) {
-    setView(initialView || 'table')
-  }
+  // if (route.query.view === 'plot' && !['string'].includes(route.name as string)) {
+  //   setView(initialView || 'table')
+  // }
 
   const view = computed(() => {
     if (route.path === '/plot') return 'plot'
