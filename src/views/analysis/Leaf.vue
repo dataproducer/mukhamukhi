@@ -131,8 +131,6 @@ const handleButtonClick = (value: number, level: Level) => {
         <BucketDropdown />
       </template>
       <template v-if="view === 'plot'">
-        <DateInterval />
-        <BucketDropdown />
         <div class="flex gap-2">
           <Select :options="availableMeasures1" v-model="measure1" label="Measure 1" />
           <Select :options="overlayOptionsForSelect" v-model="overlay" label="Overlay" />
