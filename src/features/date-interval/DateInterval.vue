@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, nextTick } from 'vue'
+import { ref, watch, nextTick, computed } from 'vue'
 import { useDateInterval } from './useDateInterval'
 import { CalendarDateRangeIcon } from '@heroicons/vue/24/outline'
+import { PopoverRoot, PopoverTrigger, PopoverContent, PopoverPortal } from 'radix-vue'
+import dayjs from 'dayjs'
 
 // Hook: URL is source of truth
 const interval = useDateInterval()
+
+// Calendar popover state
+const isCalendarOpen = ref(false)
 
 // Individual input refs for start date
 const startMonth = ref<HTMLInputElement | null>(null)
@@ -348,10 +353,194 @@ function handleKeyDown(e: KeyboardEvent, currentField: number, fields: typeof st
   }
 }
 
-// Focus first empty field on mount
-onMounted(() => {
-  // Focus logic could go here if needed
+// Calendar range picker state
+const calendarMonth = ref(dayjs(interval.start.value))
+const isSelectingStart = ref(true)
+const hoveredDay = ref<number | null>(null)
+
+// Calendar computed
+const daysInMonth = computed(() => calendarMonth.value.daysInMonth())
+const firstDayOfMonth = computed(() => calendarMonth.value.startOf('month').day())
+
+// Calendar navigation
+function prevMonth() {
+  calendarMonth.value = calendarMonth.value.subtract(1, 'month')
+}
+function nextMonth() {
+  calendarMonth.value = calendarMonth.value.add(1, 'month')
+}
+
+// Calendar date selection
+function selectDate(day: number) {
+  const selected = calendarMonth.value.set('date', day).toDate()
+
+  if (isSelectingStart.value || !interval.start.value || !interval.end.value) {
+    // Set start date
+    const newStart = new Date(
+      selected.getFullYear(),
+      selected.getMonth(),
+      selected.getDate(),
+      interval.start.value.getHours(),
+      interval.start.value.getMinutes(),
+    )
+    interval.setStartDate(newStart)
+    isSelectingStart.value = false
+  } else {
+    // Set end date
+    const newEnd = new Date(
+      selected.getFullYear(),
+      selected.getMonth(),
+      selected.getDate(),
+      interval.end.value.getHours(),
+      interval.end.value.getMinutes(),
+    )
+    if (newEnd < interval.start.value) {
+      // If end is before start, swap them
+      interval.setRange(newEnd, interval.start.value)
+    } else {
+      interval.setEndDate(newEnd)
+    }
+    isSelectingStart.value = true
+  }
+}
+
+function isInRange(day: number) {
+  const d = calendarMonth.value.set('date', day).toDate()
+  const startDate = new Date(
+    interval.start.value.getFullYear(),
+    interval.start.value.getMonth(),
+    interval.start.value.getDate(),
+  )
+  const endDate = new Date(
+    interval.end.value.getFullYear(),
+    interval.end.value.getMonth(),
+    interval.end.value.getDate(),
+  )
+  const checkDate = new Date(d.getFullYear(), d.getMonth(), d.getDate())
+  return checkDate >= startDate && checkDate <= endDate
+}
+
+function isInHoverPreview(day: number) {
+  if (!isSelectingStart.value || hoveredDay.value == null) return false
+  const startDate = new Date(
+    interval.start.value.getFullYear(),
+    interval.start.value.getMonth(),
+    interval.start.value.getDate(),
+  )
+  const hoveredDate = calendarMonth.value.set('date', hoveredDay.value).toDate()
+  const checkDate = calendarMonth.value.set('date', day).toDate()
+
+  const [startD, endD] =
+    startDate < hoveredDate ? [startDate, hoveredDate] : [hoveredDate, startDate]
+  const check = new Date(checkDate.getFullYear(), checkDate.getMonth(), checkDate.getDate())
+  return check >= startD && check <= endD
+}
+
+function isStartDate(day: number) {
+  const d = calendarMonth.value.set('date', day).toDate()
+  return (
+    d.getFullYear() === interval.start.value.getFullYear() &&
+    d.getMonth() === interval.start.value.getMonth() &&
+    d.getDate() === interval.start.value.getDate()
+  )
+}
+
+function isEndDate(day: number) {
+  const d = calendarMonth.value.set('date', day).toDate()
+  return (
+    d.getFullYear() === interval.end.value.getFullYear() &&
+    d.getMonth() === interval.end.value.getMonth() &&
+    d.getDate() === interval.end.value.getDate()
+  )
+}
+
+// Time selection state
+const selectedStartHour = computed(() => interval.start.value.getHours())
+const selectedStartMinute = computed(() => Math.round(interval.start.value.getMinutes() / 5) * 5)
+const selectedEndHour = computed(() => interval.end.value.getHours())
+const selectedEndMinute = computed(() => Math.round(interval.end.value.getMinutes() / 5) * 5)
+
+// Generate time options (hours 0-23, minutes 0-59 in 5-minute increments)
+const hours = Array.from({ length: 24 }, (_, i) => i)
+const minutes = Array.from({ length: 12 }, (_, i) => i * 5)
+
+// Update date from time selection
+function updateStartTime(hour: number, minute: number) {
+  const newDate = new Date(interval.start.value)
+  newDate.setHours(hour, minute, 0, 0)
+  interval.setStartDate(newDate)
+}
+
+function updateEndTime(hour: number, minute: number) {
+  const newDate = new Date(interval.end.value)
+  newDate.setHours(hour, minute, 0, 0)
+  interval.setEndDate(newDate)
+}
+
+// Time list refs for scrolling to selected values
+const startHourList = ref<HTMLDivElement | null>(null)
+const startMinuteList = ref<HTMLDivElement | null>(null)
+const endHourList = ref<HTMLDivElement | null>(null)
+const endMinuteList = ref<HTMLDivElement | null>(null)
+
+// Scroll to selected value in list
+function scrollToSelected(list: HTMLDivElement | null, value: number) {
+  if (!list) return
+  const buttons = list.querySelectorAll('button')
+  const selectedButton = Array.from(buttons).find(
+    (btn) => parseInt(btn.textContent || '0', 10) === value,
+  )
+  if (selectedButton) {
+    selectedButton.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+}
+
+// Watch for popover open to scroll to selected values
+watch(isCalendarOpen, (isOpen) => {
+  if (isOpen) {
+    nextTick(() => {
+      scrollToSelected(startHourList.value, selectedStartHour.value)
+      scrollToSelected(startMinuteList.value, selectedStartMinute.value)
+      scrollToSelected(endHourList.value, selectedEndHour.value)
+      scrollToSelected(endMinuteList.value, selectedEndMinute.value)
+    })
+  }
 })
+
+// Shortcut functions
+function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
+  const now = new Date()
+  let start: Date
+  let end: Date = new Date(now)
+
+  switch (type) {
+    case '6hours':
+      start = new Date(now.getTime() - 6 * 60 * 60 * 1000)
+      break
+    case 'yesterday':
+      start = new Date(now)
+      start.setDate(start.getDate() - 1)
+      start.setHours(0, 0, 0, 0)
+      end = new Date(start)
+      end.setHours(23, 59, 59, 999)
+      break
+    case '7days':
+      start = new Date(now)
+      start.setDate(start.getDate() - 7)
+      start.setHours(0, 0, 0, 0)
+      end.setHours(23, 59, 59, 999)
+      break
+    case '30days':
+      start = new Date(now)
+      start.setDate(start.getDate() - 30)
+      start.setHours(0, 0, 0, 0)
+      end.setHours(23, 59, 59, 999)
+      break
+  }
+
+  interval.setRange(start, end)
+  isCalendarOpen.value = false
+}
 </script>
 <template>
   <div class="inline-flex items-center gap-4">
@@ -428,9 +617,210 @@ onMounted(() => {
       />
     </div>
 
-    <button type="button" class="text-green-600">
-      <CalendarDateRangeIcon class="h-5 w-5" aria-hidden="true" />
-    </button>
+    <PopoverRoot v-model:open="isCalendarOpen">
+      <PopoverTrigger as-child>
+        <button
+          type="button"
+          class="text-green-600 transition-colors hover:text-green-700 dark:hover:text-green-500"
+          aria-label="Open calendar"
+        >
+          <CalendarDateRangeIcon class="h-5 w-5" aria-hidden="true" />
+        </button>
+      </PopoverTrigger>
+      <PopoverPortal>
+        <PopoverContent
+          side="bottom"
+          align="center"
+          class="z-[100] w-auto border border-gray-200 rounded-lg bg-white p-4 shadow-xl dark:border-gray-700 dark:bg-gray-900"
+        >
+          <div class="flex gap-6">
+            <!-- Start Time -->
+            <div class="flex flex-col gap-2">
+              <!-- Spacer to align with weekday headers -->
+              <div class="h-5"></div>
+              <label class="text-xs text-gray-500 font-semibold dark:text-gray-400"
+                >Start Time</label
+              >
+              <div class="flex gap-0.5">
+                <!-- Hour List -->
+                <div
+                  ref="startHourList"
+                  class="scrollbar-hide h-[212px] flex flex-col gap-0.5 overflow-y-auto"
+                >
+                  <button
+                    v-for="h in hours"
+                    :key="h"
+                    @click="updateStartTime(h, selectedStartMinute)"
+                    class="w-10 rounded px-1.5 py-0.5 text-xs transition-colors"
+                    :class="
+                      selectedStartHour === h
+                        ? 'bg-green-600 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                    "
+                  >
+                    {{ h.toString().padStart(2, '0') }}
+                  </button>
+                </div>
+                <span class="self-center px-0.5 text-sm font-medium">:</span>
+                <!-- Minute List -->
+                <div
+                  ref="startMinuteList"
+                  class="scrollbar-hide h-[212px] flex flex-col gap-0.5 overflow-y-auto"
+                >
+                  <button
+                    v-for="m in minutes"
+                    :key="m"
+                    @click="updateStartTime(selectedStartHour, m)"
+                    class="w-10 rounded px-1.5 py-0.5 text-xs transition-colors"
+                    :class="
+                      selectedStartMinute === m
+                        ? 'bg-green-600 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                    "
+                  >
+                    {{ m.toString().padStart(2, '0') }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calendar Section -->
+            <div class="flex flex-col gap-2">
+              <!-- Month Navigation -->
+              <div class="flex items-center justify-between">
+                <button
+                  @click="prevMonth"
+                  class="rounded px-2 py-1 text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
+                >
+                  <ChevronIcon class="h-4 w-4 -rotate-90" />
+                </button>
+                <span class="text-sm font-medium">{{ calendarMonth.format('MMMM YYYY') }}</span>
+                <button
+                  @click="nextMonth"
+                  class="rounded px-2 py-1 text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
+                >
+                  <ChevronIcon class="h-4 w-4 rotate-90" />
+                </button>
+              </div>
+
+              <!-- Weekday Headers -->
+              <div
+                class="grid grid-cols-7 gap-1 text-center text-xs text-gray-500 font-semibold dark:text-gray-400"
+              >
+                <span v-for="d in ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']" :key="d">{{
+                  d
+                }}</span>
+              </div>
+
+              <!-- Calendar Days -->
+              <div class="grid grid-cols-7 gap-1 text-center">
+                <!-- Blank days before month starts -->
+                <div v-for="i in firstDayOfMonth" :key="'pad-' + i" class="h-8 w-8 select-none" />
+
+                <!-- Days -->
+                <button
+                  v-for="day in daysInMonth"
+                  :key="day"
+                  @click="selectDate(day)"
+                  @mouseenter="hoveredDay = day"
+                  @mouseleave="hoveredDay = null"
+                  class="h-8 w-8 flex items-center justify-center rounded text-sm font-medium transition-colors"
+                  :class="{
+                    'bg-green-600 text-white': isStartDate(day) || isEndDate(day),
+                    'bg-green-600/20 text-gray-900 dark:text-gray-100':
+                      isInRange(day) && !isStartDate(day) && !isEndDate(day),
+                    'bg-green-600/10 text-gray-800 dark:text-gray-200': isInHoverPreview(day),
+                    'bg-transparent text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800':
+                      !isInRange(day) &&
+                      !isInHoverPreview(day) &&
+                      !isStartDate(day) &&
+                      !isEndDate(day),
+                  }"
+                >
+                  {{ day }}
+                </button>
+              </div>
+
+              <!-- Shortcuts -->
+              <div class="w-full flex gap-2 border-t border-gray-200 pt-2 dark:border-gray-700">
+                <button
+                  @click="applyShortcut('6hours')"
+                  class="flex-1 whitespace-nowrap rounded px-2 py-1 text-xs text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                >
+                  Last 6 hours
+                </button>
+                <button
+                  @click="applyShortcut('yesterday')"
+                  class="flex-1 whitespace-nowrap rounded px-2 py-1 text-xs text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                >
+                  Yesterday
+                </button>
+                <button
+                  @click="applyShortcut('7days')"
+                  class="flex-1 whitespace-nowrap rounded px-2 py-1 text-xs text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                >
+                  Last 7 days
+                </button>
+                <button
+                  @click="applyShortcut('30days')"
+                  class="flex-1 whitespace-nowrap rounded px-2 py-1 text-xs text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                >
+                  Last 30 days
+                </button>
+              </div>
+            </div>
+
+            <!-- End Time -->
+            <div class="flex flex-col gap-2">
+              <!-- Spacer to align with weekday headers -->
+              <div class="h-5"></div>
+              <label class="text-xs text-gray-500 font-semibold dark:text-gray-400">End Time</label>
+              <div class="flex gap-0.5">
+                <!-- Hour List -->
+                <div
+                  ref="endHourList"
+                  class="scrollbar-hide h-[212px] flex flex-col gap-0.5 overflow-y-auto"
+                >
+                  <button
+                    v-for="h in hours"
+                    :key="h"
+                    @click="updateEndTime(h, selectedEndMinute)"
+                    class="w-10 rounded px-1.5 py-0.5 text-xs transition-colors"
+                    :class="
+                      selectedEndHour === h
+                        ? 'bg-green-600 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                    "
+                  >
+                    {{ h.toString().padStart(2, '0') }}
+                  </button>
+                </div>
+                <span class="self-center px-0.5 text-sm font-medium">:</span>
+                <!-- Minute List -->
+                <div
+                  ref="endMinuteList"
+                  class="scrollbar-hide h-[212px] flex flex-col gap-0.5 overflow-y-auto"
+                >
+                  <button
+                    v-for="m in minutes"
+                    :key="m"
+                    @click="updateEndTime(selectedEndHour, m)"
+                    class="w-10 rounded px-1.5 py-0.5 text-xs transition-colors"
+                    :class="
+                      selectedEndMinute === m
+                        ? 'bg-green-600 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                    "
+                  >
+                    {{ m.toString().padStart(2, '0') }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </PopoverContent>
+      </PopoverPortal>
+    </PopoverRoot>
 
     <!-- End Date Input -->
     <div :class="wrapperClass">
@@ -506,3 +896,14 @@ onMounted(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.scrollbar-hide {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+</style>
