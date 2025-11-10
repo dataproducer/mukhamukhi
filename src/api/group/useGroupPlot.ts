@@ -51,18 +51,18 @@ export const useGroupPlot = (
       },
       voltage: {
         endpoint: 'get_group_detailed_power_voltage_current_trend',
-        field: 'sum_voltage',
-        simpleEndpoint: 'get_group_voltage_trend',
+        field: 'calc_voltage',
+        simpleEndpoint: 'get_group_power_voltage_current_trend',
       },
       power: {
         endpoint: 'get_group_detailed_power_voltage_current_trend',
         field: 'sum_power',
-        simpleEndpoint: 'get_group_power_trend',
+        simpleEndpoint: 'get_group_power_voltage_current_trend',
       },
       current: {
         endpoint: 'get_group_detailed_power_voltage_current_trend',
-        field: 'avg_current',
-        simpleEndpoint: 'get_group_current_trend',
+        field: 'sum_current',
+        simpleEndpoint: 'get_group_power_voltage_current_trend',
       },
     }
 
