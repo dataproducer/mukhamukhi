@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/vue-query'
-import { useDateRange } from '@/features/date-range/useDateRange'
 import { computed, type Ref } from 'vue'
 import api from '../api'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 export type GroupSummary = {
   count_string: number
@@ -37,15 +37,15 @@ const fetchGroupSummary = async (params: {
 }
 
 export const useGroupSummary = (group_id: Ref<number | undefined>) => {
-  const dateRange = useDateRange()
+  const dateInterval = useDateInterval()
 
   const { data, isLoading, error } = useQuery<GroupSummary[], unknown, GroupSummary>({
-    queryKey: ['get_group_summary', dateRange.dateRange, group_id],
+    queryKey: ['get_group_summary', dateInterval.start, dateInterval.end, group_id],
     enabled: computed(() => !!group_id.value), // Only run if group_id is defined
     queryFn: () =>
       fetchGroupSummary({
-        in_start_date: dateRange.dateRange.value.startDate,
-        in_end_date: dateRange.dateRange.value.endDate,
+        in_start_date: dateInterval.startUTC.value.toISOString(),
+        in_end_date: dateInterval.endUTC.value.toISOString(),
         in_group_id: group_id.value || 0,
       }),
     select: (data): GroupSummary => {

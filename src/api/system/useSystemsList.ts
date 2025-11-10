@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/vue-query'
-import { useDateRange } from '@/features/date-range/useDateRange'
 import type { Ref } from 'vue'
 import { computed } from 'vue'
 import api from '../api'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 export type SystemsList = {
   avg_duration: number
@@ -29,15 +29,15 @@ const fetchSystemsList = async (params: {
 }
 
 export const useSystemsList = (customerId: Ref<number | undefined>) => {
-  const dateRange = useDateRange()
+  const dateInterval = useDateInterval()
 
   const { data, isLoading, error } = useQuery<SystemsList[], unknown, SystemsList[]>({
-    queryKey: ['get_system_list', dateRange.dateRange, customerId],
+    queryKey: ['get_system_list', dateInterval.start, dateInterval.end, customerId],
     queryFn: () =>
       fetchSystemsList({
         in_customer_id: customerId.value || 0,
-        in_start_date: dateRange.dateRange.value.startDate,
-        in_end_date: dateRange.dateRange.value.endDate,
+        in_start_date: dateInterval.startUTC.value.toISOString(),
+        in_end_date: dateInterval.endUTC.value.toISOString(),
       }),
     enabled: computed(() => !!customerId.value), // Only run if customerId is truthy
     staleTime: 1000 * 60 * 5, // 5 minutes

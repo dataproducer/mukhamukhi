@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/vue-query'
-import { useDateRange } from '@/features/date-range/useDateRange'
 import { api } from '@/api'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 const fetchOverview = async (params: { in_start_date: string; in_end_date: string }) => {
   const response = await api.get('/rpc/get_fleet_summary', { params })
@@ -8,14 +8,14 @@ const fetchOverview = async (params: { in_start_date: string; in_end_date: strin
 }
 
 export const useOverview = () => {
-  const dateRange = useDateRange()
+  const dateInterval = useDateInterval()
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['overget_fleet_summaryview', dateRange.dateRange],
+    queryKey: ['overget_fleet_summaryview', dateInterval.start, dateInterval.end],
     queryFn: () =>
       fetchOverview({
-        in_start_date: dateRange.dateRange.value.startDate,
-        in_end_date: dateRange.dateRange.value.endDate,
+        in_start_date: dateInterval.startUTC.value.toISOString(),
+        in_end_date: dateInterval.endUTC.value.toISOString(),
       }),
     select: (data) => {
       return data[0]

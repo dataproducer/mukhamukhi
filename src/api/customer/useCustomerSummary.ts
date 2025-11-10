@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/vue-query'
-import { useDateRange } from '@/features/date-range/useDateRange'
 import { type Ref, computed } from 'vue'
 import api from '../api'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 export type CustomerSummary = {
   avg_soc: number
@@ -42,14 +42,14 @@ const fetchCustomerSummary = async (params: {
 }
 
 export const useCustomerSummary = (customer_id: Ref<number | undefined>) => {
-  const dateRange = useDateRange()
+  const dateInterval = useDateInterval()
 
   const { data, isLoading, error } = useQuery<CustomerSummary[], unknown, CustomerSummary>({
-    queryKey: ['get_customer_summary', dateRange.dateRange, customer_id],
+    queryKey: ['get_customer_summary', dateInterval.start, dateInterval.end, customer_id],
     queryFn: () =>
       fetchCustomerSummary({
-        in_start_date: dateRange.dateRange.value.startDate,
-        in_end_date: dateRange.dateRange.value.endDate,
+        in_start_date: dateInterval.startUTC.value.toISOString(),
+        in_end_date: dateInterval.endUTC.value.toISOString(),
         in_customer_id: customer_id.value || 0,
       }),
     select: (data): CustomerSummary => {

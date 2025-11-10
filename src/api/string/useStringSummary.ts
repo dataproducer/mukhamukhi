@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/vue-query'
-import { useDateRange } from '@/features/date-range/useDateRange'
 import { computed, type Ref } from 'vue'
 import api from '../api'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 export type StringSummary = {
   count_active_string: number
@@ -34,15 +34,15 @@ const fetchStringSummary = async (params: {
 }
 
 export const useStringSummary = (string_id: Ref<number | undefined>) => {
-  const dateRange = useDateRange()
+  const dateInterval = useDateInterval()
 
   const { data, isLoading, error } = useQuery<StringSummary[], unknown, StringSummary>({
-    queryKey: ['get_string_summary', dateRange.dateRange, string_id],
+    queryKey: ['get_string_summary', dateInterval.start, dateInterval.end, string_id],
     enabled: computed(() => !!string_id.value),
     queryFn: () =>
       fetchStringSummary({
-        in_start_date: dateRange.dateRange.value.startDate,
-        in_end_date: dateRange.dateRange.value.endDate,
+        in_start_date: dateInterval.startUTC.value.toISOString(),
+        in_end_date: dateInterval.endUTC.value.toISOString(),
         in_string_id: string_id?.value || 0,
       }),
     select: (data): StringSummary => {

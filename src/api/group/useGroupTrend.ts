@@ -1,6 +1,5 @@
 import { computed, type Ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { useDateRange } from '@/features/date-range/useDateRange'
 import { fetchTrend, mapForChart } from '../utils/trends'
 
 import type {

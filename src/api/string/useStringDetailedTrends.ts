@@ -1,9 +1,9 @@
 import { computed, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import { useDateRange } from '@/features/date-range/useDateRange'
 import { createTrendFetcher } from '@/api/trends/utils'
 import type { TrendGroupData } from '@/api/trends/types'
+import { useDateInterval } from '@/features/date-interval'
 
 export const trendFetchers = {
   temp: createTrendFetcher({
@@ -42,7 +42,7 @@ type TrendKey = keyof typeof trendFetchers
 
 export const useStringDetailedTrends = (stringId: Ref<number | undefined>) => {
   const route = useRoute()
-  const dateRange = useDateRange()
+  const dateInterval = useDateInterval()
   const currentTrend = computed<TrendKey>(() => {
     const trend = route.query.trend as string
     return (trend in trendFetchers ? trend : 'temp') as TrendKey
@@ -51,9 +51,9 @@ export const useStringDetailedTrends = (stringId: Ref<number | undefined>) => {
   const fetcher = computed(() => trendFetchers[currentTrend.value])
   const params = computed(() => ({
     in_string_id: stringId.value || 0,
-    in_start_date: dateRange.dateRange.value.startDate,
-    in_end_date: dateRange.dateRange.value.endDate,
-    in_time_bucket: dateRange.timeBucket.value,
+    in_start_date: dateInterval.startUTC.value.toISOString(),
+    in_end_date: dateInterval.endUTC.value.toISOString(),
+    in_time_bucket: dateInterval.bucket.value,
   }))
 
   const simple = useQuery({
@@ -62,8 +62,9 @@ export const useStringDetailedTrends = (stringId: Ref<number | undefined>) => {
       stringId,
       currentTrend,
       'simple',
-      dateRange.dateRange,
-      dateRange.timeBucket,
+      dateInterval.start,
+      dateInterval.end,
+      dateInterval.bucket,
     ],
     queryFn: () => fetcher.value.simple(params.value),
     enabled: !!stringId.value,
@@ -78,8 +79,9 @@ export const useStringDetailedTrends = (stringId: Ref<number | undefined>) => {
       stringId,
       currentTrend,
       'detailed',
-      dateRange.dateRange,
-      dateRange.timeBucket,
+      dateInterval.start,
+      dateInterval.end,
+      dateInterval.bucket,
     ],
     queryFn: () => fetcher.value.detailed(params.value),
     enabled: !!stringId.value,

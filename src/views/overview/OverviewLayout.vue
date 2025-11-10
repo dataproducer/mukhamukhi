@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { DateRange, useDateRange } from '@/features/date-range'
 import { useRoute, useRouter } from 'vue-router'
 import { formatBucketDateTime } from '@/utils/date'
 import { type SystemStatusColor } from '@/components/charts/MapboxChart/OverviewChartMap.vue'
-// import { pluralize } from '@/utils/text'
+import DateInterval from '@/features/date-interval/DateInterval.vue'
+import BucketDropdown from '@/features/date-interval/BucketDropdown.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -24,6 +24,7 @@ import {
 import { GroupCard, NameplateEnergyCard, AverageDurationCard, SocCard } from '@/features/cards'
 
 import type OverviewChartMap from '@/components/charts/MapboxChart/OverviewChartMap.vue'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 const { data: fleetSummary, isLoading: isFleetSummaryLoading } = useFleetSummary()
 const { data: systemSummary, isLoading: isSystemSummaryLoading } = useSystemSummary(system_id)
@@ -158,12 +159,14 @@ const series = computed(() => {
   ]
 })
 
-const { interval } = useDateRange()
+const dateInterval = useDateInterval()
 
 const categories = computed(() => {
   return chargeTrend.value.map(
     (val) =>
-      formatBucketDateTime(val.x as string)[interval.value === 'Yesterday' ? 'time' : 'date'],
+      formatBucketDateTime(val.x as string)[
+        dateInterval.bucket.value === 'hourly' ? 'time' : 'date'
+      ],
   )
 })
 
@@ -200,34 +203,37 @@ const selectSystem = (id: number) => {
 
     <!-- NavBar and search -->
     <NavBar class="relative z-1 transition">
-      <DateRange />
+      <div class="flex gap-4">
+        <DateInterval />
+        <BucketDropdown />
 
-      <div class="absolute left-50% -translate-x-1/2">
-        <Input
-          name="search"
-          label="Search"
-          v-model="search"
-          placeholder="Search"
-          class="h-auto w-[380px] bg-transparent px-2 py-2 pl-12"
-          autocomplete="off"
-        />
-        <div class="absolute left-4 top-[50%] translate-y-[-50%] transform">
-          <Icon name="search" class="h-4 text-foreground" />
-        </div>
+        <div class="relative">
+          <Input
+            name="search"
+            label="Search"
+            v-model="search"
+            placeholder="Search"
+            class="h-auto w-[380px] bg-transparent px-2 py-2 pl-12"
+            autocomplete="off"
+          />
+          <div class="absolute left-4 top-[50%] translate-y-[-50%] transform">
+            <Icon name="search" class="h-4 text-foreground" />
+          </div>
 
-        <ul
-          v-if="searchResults?.length"
-          class="blur-overlay absolute left-0 top-full z-10 mt-2 w-full border rounded-md bg-white p-1 shadow-lg"
-        >
-          <li
-            v-for="item in searchResults"
-            :key="item.system_id"
-            @click="selectSystem(item.system_id)"
-            class="cursor-pointer px-2 py-1 text-foreground hover:bg-foreground hover:text-background"
+          <ul
+            v-if="searchResults?.length"
+            class="blur-overlay absolute left-0 top-full z-10 mt-2 w-full border rounded-md bg-white p-1 shadow-lg"
           >
-            {{ item.system_name }}
-          </li>
-        </ul>
+            <li
+              v-for="item in searchResults"
+              :key="item.system_id"
+              @click="selectSystem(item.system_id)"
+              class="cursor-pointer px-2 py-1 text-foreground hover:bg-foreground hover:text-background"
+            >
+              {{ item.system_name }}
+            </li>
+          </ul>
+        </div>
       </div>
 
       <div class="flex gap-x-2">

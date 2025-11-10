@@ -34,20 +34,20 @@ const { view } = useSwitchView()
 const isSidebarOpen = ref(true)
 
 // RANGE OPTIONS
-const { start, end } = usePlotDateUrlSync()
+// const { start, end } = usePlotDateUrlSync()
 
-const dateRangeLength = computed(() => {
-  if (!start.value || !end.value) return 0
-  return dayjs(end.value).diff(dayjs(start.value), 'day') + 1
-})
+// const dateRangeLength = computed(() => {
+//   if (!start.value || !end.value) return 0
+//   return dayjs(end.value).diff(dayjs(start.value), 'day') + 1
+// })
 
-function dateRangeShift(days: number) {
-  if (!start.value || !end.value) return
-  const newStart = dayjs(start.value).add(days, 'day').toDate()
-  const newEnd = dayjs(end.value).add(days, 'day').toDate()
-  start.value = newStart
-  end.value = newEnd
-}
+// function dateRangeShift(days: number) {
+//   if (!start.value || !end.value) return
+//   const newStart = dayjs(start.value).add(days, 'day').toDate()
+//   const newEnd = dayjs(end.value).add(days, 'day').toDate()
+//   start.value = newStart
+//   end.value = newEnd
+// }
 
 // MEASURES OPTIONS
 const { measure1, overlay, availableMeasures, overlayOptions } = usePlotMeasuresUrlSync()

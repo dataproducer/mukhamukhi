@@ -18,7 +18,7 @@ import {
   PowerCell,
 } from '@/features/full-data-table/'
 
-import { useDateRange } from '@/features/date-range'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
 import { GroupPlot } from '@/features/plots'
 import { usePlotMeasuresUrlSync, usePlotSwitchesUrlSync } from '@/features/plots/hooks'
@@ -35,7 +35,7 @@ const { trends, isLoading: isTrendsLoading } = useGroupTrend(systemId, groupId)
 
 const { data: list } = useGroupList(systemId, groupId)
 
-const dateRange = useDateRange()
+const dateInterval = useDateInterval()
 
 // Plot controls
 const { measure1, overlay, availableMeasures, overlayOptions } = usePlotMeasuresUrlSync()
@@ -189,7 +189,7 @@ const headers = computed(() => [
             class="h-full"
             :data="trends"
             :metrics="
-              dateRange.intervalValue.value !== 6
+              dateInterval.bucket.value !== 'minute'
                 ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
                 : ['temp', 'soc']
             "
@@ -203,7 +203,7 @@ const headers = computed(() => [
         class="max-h-full flex-grow overflow-hidden"
         :data="trends"
         :metrics="
-          dateRange.intervalValue.value !== 6
+          dateInterval.bucket.value !== 'minute'
             ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
             : ['temp', 'soc']
         "

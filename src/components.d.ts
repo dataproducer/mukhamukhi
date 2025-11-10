@@ -43,7 +43,6 @@ declare module 'vue' {
     Input: typeof import('./components/ui/Input/Input.vue')['default']
     MapboxChart: typeof import('./components/charts/MapboxChart/MapboxChart.vue')['default']
     MirrorBarChart: typeof import('./components/charts/MirrorBarChart/MirrorBarChart.vue')['default']
-    MultiTrendChart: typeof import('./components/charts/MultiTrendChart/MultiTrendChart.vue')['default']
     NavBar: typeof import('./components/NavBar/NavBar.vue')['default']
     OverviewChartMap: typeof import('./components/charts/MapboxChart/OverviewChartMap.vue')['default']
     PercentageChart: typeof import('./components/charts/PercentageChart/PercentageChart.vue')['default']

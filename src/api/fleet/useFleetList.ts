@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/vue-query'
-import { useDateRange } from '@/features/date-range/useDateRange'
 import api from '../api'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 export type FleetList = {
   avg_duration: number
@@ -28,14 +28,14 @@ const fetchFleetList = async (params: {
 }
 
 export const useFleetList = () => {
-  const dateRange = useDateRange()
+  const dateInterval = useDateInterval()
 
   const { data, isLoading, error } = useQuery<FleetList[], unknown, FleetList[]>({
-    queryKey: ['get_fleet_list', dateRange.dateRange],
+    queryKey: ['get_fleet_list', dateInterval.start, dateInterval.end],
     queryFn: () =>
       fetchFleetList({
-        in_start_date: dateRange.dateRange.value.startDate,
-        in_end_date: dateRange.dateRange.value.endDate,
+        in_start_date: dateInterval.startUTC.value.toISOString(),
+        in_end_date: dateInterval.endUTC.value.toISOString(),
       }),
 
     staleTime: 1000 * 60 * 5, // 5 minutes

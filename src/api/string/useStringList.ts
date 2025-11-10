@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/vue-query'
-import { useDateRange } from '@/features/date-range/useDateRange'
 import { type Ref } from 'vue'
 import { computed } from 'vue'
 import api from '../api'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 export type StringListItem = {
   avg_soc: null
@@ -24,16 +24,16 @@ const fetchStringList = async (params: {
 }
 
 export const useStringList = (groupId: Ref<number | undefined>) => {
-  const dateRange = useDateRange()
+  const dateInterval = useDateInterval()
 
   const { data, isLoading, error } = useQuery<StringListItem[], unknown, StringListItem[]>({
-    queryKey: ['get_string_list', dateRange.dateRange, groupId],
+    queryKey: ['get_string_list', dateInterval.start, dateInterval.end, groupId],
     enabled: computed(() => !!groupId.value),
     queryFn: () =>
       fetchStringList({
         in_group_id: groupId?.value || 0,
-        in_start_date: dateRange.dateRange.value.startDate,
-        in_end_date: dateRange.dateRange.value.endDate,
+        in_start_date: dateInterval.startUTC.value.toISOString(),
+        in_end_date: dateInterval.endUTC.value.toISOString(),
       }),
 
     staleTime: 1000 * 60 * 5, // 5 minutes

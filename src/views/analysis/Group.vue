@@ -9,7 +9,7 @@ import { TempCard, PowerCard, GlobalEnergyCard, SocCard } from '@/features/cards
 
 import { MainCell, SocCell, TempCell, VoltageCell } from '@/features/full-data-table/'
 
-import { useDateRange } from '@/features/date-range'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 import { GroupPlot } from '@/features/plots'
 import { redirectToAllowedView } from '@/utils/view'
@@ -28,7 +28,7 @@ const { trends, isLoading: isTrendsLoading } = useGroupTrend(systemId, groupId)
 
 const { data: list } = useStringList(groupId)
 
-const dateRange = useDateRange()
+const dateInterval = useDateInterval()
 
 const headers = [
   { key: 'string_name', label: 'String', sortByKey: 'string_name', colgroup: 'w-[15%]' },
@@ -119,7 +119,7 @@ const headers = [
             class="h-full"
             :data="trends"
             :measurements="
-              dateRange.intervalValue.value !== 6
+              dateInterval.bucket.value !== 'minute'
                 ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
                 : ['temp', 'soc']
             "
@@ -134,7 +134,7 @@ const headers = [
         :data="trends"
         :is-loading="isTrendsLoading"
         :measurements="
-          dateRange.intervalValue.value !== 6
+          dateInterval.bucket.value !== 'minute'
             ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
             : ['temp', 'soc']
         "
