@@ -2,6 +2,7 @@ import { computed, type Ref } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 
 import api from '../api'
+import dayjs from 'dayjs'
 import type { BaseTrendResponse } from '@/api/trends/types'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
@@ -94,7 +95,7 @@ export const useCustomerPlot = (
       const field = measureMap[measure.value].field
       const ret: { x: string[]; y: number[] } = { x: [], y: [] }
       for (const item of data) {
-        ret.x.push(item.bucket)
+        ret.x.push(dayjs(item.bucket).format('YYYY-MM-DDTHH:mm:ss.SSSZ'))
         ret.y.push(item[field])
       }
       return ret
@@ -153,7 +154,7 @@ export const useCustomerPlot = (
         system.y.push(y)
       })
       const mapped = Array.from(systemMap.values()).map((system) => ({
-        x: system.x.map((x) => new Date(x).toISOString()),
+        x: system.x.map((x) => dayjs(x).format('YYYY-MM-DDTHH:mm:ss.SSSZ')),
         y: system.y,
         name: system.name,
         id: system.id,

@@ -238,6 +238,7 @@ watch(
   () => {
     //console.log('rendering plotly', isLoading.value, !!props.childrenData)
     if (!isLoading.value && !!props.childrenData) renderPlotly()
+    console.log('rendering plotly', props.overlayData)
     currentZoomRange.value = { start: null, end: null }
   },
   { immediate: true, flush: 'post' },
