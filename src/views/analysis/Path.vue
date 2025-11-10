@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { FullTableTrend } from '@/features/full-table-trend'
-import DateRange from '@/features/date-range/DateRange.vue'
 import DateInterval from '@/features/date-interval/DateInterval.vue'
 import BucketDropdown from '@/features/date-interval/BucketDropdown.vue'
 import { SwitchView, useSwitchView } from '@/features/switch-view'
@@ -81,7 +80,13 @@ const headers = computed(() => [
 <template>
   <NavBar>
     <div class="flex gap-4">
-      <DateRange v-if="view !== 'plot'" />
+      <template v-if="view === 'table'">
+        <DateInterval />
+      </template>
+      <template v-if="view === 'trend'">
+        <DateInterval />
+        <BucketDropdown />
+      </template>
       <template v-if="view === 'plot'">
         <DateInterval />
         <BucketDropdown />

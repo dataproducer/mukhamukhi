@@ -1,6 +1,5 @@
 import { computed, type Ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { useDateRange } from '@/features/date-range/useDateRange'
 import { fetchTrend, mapForChart } from '../utils/trends'
 
 import type {
@@ -14,24 +13,32 @@ import type {
   Trends,
   CurrentTrendResponse,
 } from '../types'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 export const usePbuTrends = (
   pbuPosition: Ref<number | undefined>,
   stringId: Ref<number | undefined>,
 ) => {
-  const dateRange = useDateRange()
+  const dateInterval = useDateInterval()
 
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
     return useQuery<T[], unknown, TrendItem[]>({
-      queryKey: [endpoint, pbuPosition, stringId, dateRange.timeBucket, dateRange.dateRange],
+      queryKey: [
+        endpoint,
+        pbuPosition,
+        stringId,
+        dateInterval.bucket,
+        dateInterval.start,
+        dateInterval.end,
+      ],
       enabled: !!pbuPosition.value && !!stringId.value,
       queryFn: () =>
         fetchTrend<T>(endpoint, {
           in_pbu_position: pbuPosition.value,
           in_string_id: stringId.value,
-          in_start_date: dateRange.dateRange.value.startDate,
-          in_end_date: dateRange.dateRange.value.endDate,
-          in_time_bucket: dateRange.timeBucket.value,
+          in_start_date: dateInterval.startUTC.value.toISOString(),
+          in_end_date: dateInterval.endUTC.value.toISOString(),
+          in_time_bucket: dateInterval.bucket.value,
         }),
       select,
       staleTime: 1000 * 60 * 5, // Cache for 5 minutes

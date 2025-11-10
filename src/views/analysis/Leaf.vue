@@ -134,26 +134,13 @@ const rangeButtonClass =
 <template>
   <NavBar class="z-10">
     <div class="flex gap-4">
-      <DateInterval />
-      <BucketDropdown />
+      <template v-if="view !== '!plot'">
+        <DateInterval />
+        <BucketDropdown />
+      </template>
       <template v-if="view === 'plot'">
-        <!-- <div class="flex gap-1">
-        <button
-          @click="dateRangeShift(-dateRangeLength)"
-          :class="rangeButtonClass"
-          :disabled="start === null || end === null"
-        >
-          <ChevronIcon class="w-3 text-foreground -rotate-90" />
-        </button>
-        <DateRangePicker :maxRange="1" :maxDate="new Date()" :oneClickSelect="true" />
-        <button
-          @click="dateRangeShift(dateRangeLength)"
-          :class="rangeButtonClass"
-          :disabled="start === null || end === null"
-        >
-          <ChevronIcon class="w-3 rotate-90 text-foreground" />
-        </button>
-      </div> -->
+        <DateInterval />
+        <BucketDropdown />
         <div class="flex gap-2">
           <Select :options="availableMeasures1" v-model="measure1" label="Measure 1" />
           <Select :options="overlayOptionsForSelect" v-model="overlay" label="Overlay" />

@@ -1,6 +1,5 @@
 import { computed, type Ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { useDateRange } from '@/features/date-range/useDateRange'
 import { fetchTrend, mapForChart } from '../utils/trends'
 
 import type {
@@ -15,19 +14,20 @@ import type {
   TrendItem,
   Trends,
 } from '../types'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 export const useStringTrends = (stringId: Ref<number | undefined>) => {
-  const dateRange = useDateRange()
+  const dateInterval = useDateInterval()
 
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
     return useQuery<T[], unknown, TrendItem[]>({
-      queryKey: [endpoint, stringId, dateRange.timeBucket, dateRange.dateRange],
+      queryKey: [endpoint, stringId, dateInterval.bucket, dateInterval.start, dateInterval.end],
       queryFn: () =>
         fetchTrend<T>(endpoint, {
           in_string_id: stringId.value,
-          in_start_date: dateRange.dateRange.value.startDate,
-          in_end_date: dateRange.dateRange.value.endDate,
-          in_time_bucket: dateRange.timeBucket.value,
+          in_start_date: dateInterval.startUTC.value.toISOString(),
+          in_end_date: dateInterval.endUTC.value.toISOString(),
+          in_time_bucket: dateInterval.bucket.value,
         }),
       select,
       staleTime: 1000 * 60 * 5, // Cache for 5 minutes
@@ -39,8 +39,8 @@ export const useStringTrends = (stringId: Ref<number | undefined>) => {
     data.map((item) => ({
       date: item.bucket,
       avg: item.avg_soc,
-     // min: item.min_soc,
-     // max: item.max_soc,
+      // min: item.min_soc,
+      // max: item.max_soc,
     })),
   )
   const temperatureQuery = createQuery<TemperatureTrendResponse>(
@@ -49,8 +49,8 @@ export const useStringTrends = (stringId: Ref<number | undefined>) => {
       data.map((item) => ({
         date: item.bucket,
         avg: item.avg_temp,
-     //   min: item.min_temp,
-     //   max: item.max_temp,
+        //   min: item.min_temp,
+        //   max: item.max_temp,
       })),
   )
   const voltageQuery = createQuery<VoltageTrendResponse>('get_string_voltage_trend', (data) =>

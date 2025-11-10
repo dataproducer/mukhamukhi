@@ -15,23 +15,31 @@ import type {
   TrendItem,
   Trends,
 } from '../types'
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 export const useGroupTrend = (
   systemId: Ref<number | undefined>,
   groupId: Ref<number | undefined>,
 ) => {
-  const dateRange = useDateRange()
+  const dateInterval = useDateInterval()
 
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
     return useQuery<T[], unknown, TrendItem[]>({
-      queryKey: [endpoint, systemId, groupId, dateRange.timeBucket, dateRange.dateRange],
+      queryKey: [
+        endpoint,
+        systemId,
+        groupId,
+        dateInterval.bucket,
+        dateInterval.start,
+        dateInterval.end,
+      ],
       queryFn: () =>
         fetchTrend<T>(endpoint, {
           in_system_id: systemId.value,
           in_group_id: groupId.value,
-          in_start_date: dateRange.dateRange.value.startDate,
-          in_end_date: dateRange.dateRange.value.endDate,
-          in_time_bucket: dateRange.timeBucket.value,
+          in_start_date: dateInterval.startUTC.value.toISOString(),
+          in_end_date: dateInterval.endUTC.value.toISOString(),
+          in_time_bucket: dateInterval.bucket.value,
         }),
       select,
       enabled: computed(() => !!groupId.value), // Only run if both systemId and groupId are truthy

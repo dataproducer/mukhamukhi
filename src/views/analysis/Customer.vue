@@ -80,8 +80,12 @@ const overlayOptionsForSelect = computed(
 <template>
   <NavBar>
     <div class="flex gap-4">
-      <template v-if="view !== 'plot'">
+      <template v-if="view === 'table'">
         <DateInterval />
+      </template>
+      <template v-if="view === 'trend'">
+        <DateInterval />
+        <BucketDropdown />
       </template>
       <template v-if="view === 'plot'">
         <DateInterval />
