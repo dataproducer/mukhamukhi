@@ -176,7 +176,7 @@ const renderPlotly = async () => {
       mode: showDots.value ? 'lines+markers' : 'lines',
       connectgaps: false,
       name: props.children.find((c) => c.id === childId)?.label || `Item ${childId}`,
-      line: { color: props.colorPalette[pos] || '#000', width: 1 },
+      line: { color: props.colorPalette[pos] || '#000', width: 2 },
       marker: { size: 3 },
       visible: childStatus.value[childId as number],
       hoverinfo: 'x+y+name',
@@ -194,7 +194,7 @@ const renderPlotly = async () => {
       mode: showDots.value ? 'lines+markers' : 'lines',
       marker: { size: 3 },
       name: props.overlayLabel || 'Overlay',
-      line: { color: props.overlayConfig.color || '#000', width: 2 },
+      line: { color: props.overlayConfig.color || '#000', width: 3 },
       visible: true,
       hoverinfo: 'x+y+name',
       showlegend: false,
@@ -236,10 +236,11 @@ watch(
     isDark,
   ],
   () => {
-    if (!isLoading.value && props.childrenData) renderPlotly()
+    //console.log('rendering plotly', isLoading.value, !!props.childrenData)
+    if (!isLoading.value && !!props.childrenData) renderPlotly()
     currentZoomRange.value = { start: null, end: null }
   },
-  { immediate: true },
+  { immediate: true, flush: 'post' },
 )
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
