@@ -25,7 +25,10 @@ const bucketOptions: { label: string; value: TimeBucket }[] = [
   { label: 'Daily', value: 'daily' },
 ]
 
-const currentBucket = computed(() => interval.bucket.value)
+const currentBucket = computed({
+  get: () => interval.bucket.value,
+  set: (value) => interval.setBucket(value),
+})
 
 const options = computed(() =>
   bucketOptions.map((option) => ({
@@ -33,18 +36,15 @@ const options = computed(() =>
     disabled: !interval.availableBuckets.value.includes(option.value),
   })),
 )
-
-function handleValueChange(value: string) {
-  if (value && (value === 'minute' || value === 'hourly' || value === 'daily')) {
-    interval.setBucket(value)
-  }
-}
 </script>
 
 <template>
+  <Select :options="options" v-model="currentBucket" />
+
+  <!--
   <SelectRoot :model-value="currentBucket" @update:model-value="handleValueChange">
     <SelectTrigger
-      class="h-[35px] min-w-[100px] inline-flex items-center justify-between gap-[5px] border border-border rounded bg-background px-[15px] text-foreground leading-none outline-none transition-colors data-[placeholder]:text-foreground"
+      class="h-[36px] min-w-[100px] inline-flex items-center justify-between gap-[5px] border border-border rounded bg-background px-[15px] text-foreground leading-none outline-none transition-colors data-[placeholder]:text-foreground"
       aria-label="Select time bucket"
     >
       <SelectValue :placeholder="'Select bucket'" />
@@ -89,5 +89,5 @@ function handleValueChange(value: string) {
         </SelectScrollDownButton>
       </SelectContent>
     </SelectPortal>
-  </SelectRoot>
+  </SelectRoot> -->
 </template>

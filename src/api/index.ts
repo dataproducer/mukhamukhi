@@ -5,13 +5,16 @@ import { useFleetTrends } from './fleet/useFleetTrends'
 
 import { useCustomerSummary, type CustomerSummary } from './customer/useCustomerSummary'
 import { useCustomerTrends } from './customer/useCustomerTrend'
+import { useCustomerPlot } from './customer/useCustomerPlot'
 import { useSystemsList, type SystemsList } from './system/useSystemsList'
 import { useSystemTrends } from './system/useSystemTrend'
 import { useSystemSummary, type SystemSummary } from './system/useSystemSummary'
+import { useSystemPlot } from './system/useSystemPlot'
 import { useGroupList, type GroupList } from './group/useGroupList'
 import { useGroupMeta, type GroupMeta } from './group/useGroupMeta'
 import { useGroupSummary, type GroupSummary } from './group/useGroupSummary'
 import { useGroupTrend } from './group/useGroupTrend'
+import { useGroupPlot } from './group/useGroupPlot'
 import { useStringList, type StringListItem } from './string/useStringList'
 import { useStringSummary, type StringSummary } from './string/useStringSummary'
 import { useStringTrends } from './string/useStringTrend'
@@ -30,13 +33,16 @@ export {
   useFleetTrends,
   useCustomerSummary,
   useCustomerTrends,
+  useCustomerPlot,
   useSystemsList,
   useSystemTrends,
   useSystemSummary,
+  useSystemPlot,
   useGroupList,
   useGroupMeta,
   useGroupSummary,
   useGroupTrend,
+  useGroupPlot,
   useStringList,
   useStringSummary,
   useStringTrends,

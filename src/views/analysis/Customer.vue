@@ -4,7 +4,8 @@ import { computed } from 'vue'
 import { formatValue } from '@/utils/number'
 
 import DateInterval from '@/features/date-interval/DateInterval.vue'
-import { SwitchView } from '@/features/switch-view'
+import BucketDropdown from '@/features/date-interval/BucketDropdown.vue'
+import { SwitchView, useSwitchView } from '@/features/switch-view'
 
 import { useCustomerSummary, useSystemsList, useCustomerTrends } from '@/api'
 
@@ -29,10 +30,13 @@ import {
   SocCard,
   NameplateEnergyCard,
 } from '@/features/cards'
+import { CustomerPlot } from '@/features/plots'
+import { usePlotMeasuresUrlSync, usePlotSwitchesUrlSync } from '@/features/plots/hooks'
 
 // const route = useRoute()
 const store = useBreadcrumbsStore()
 const customerId = computed(() => store.levelIds.customer)
+const { view } = useSwitchView()
 
 // const customerId = computed(() => Number(route.params.customerId))
 
@@ -54,15 +58,49 @@ const headers = [
 ]
 
 const { trends, isLoading: isTrendsLoading } = useCustomerTrends(customerId)
+
+// Plot controls
+const { measure1, overlay, availableMeasures, overlayOptions } = usePlotMeasuresUrlSync()
+const { singlePointHover, showDots } = usePlotSwitchesUrlSync()
+
+const availableMeasures1 = computed(() => {
+  const filtered = availableMeasures.filter((m) => m.value === null || m.value !== overlay.value)
+  return filtered
+})
+
+const overlayOptionsForSelect = computed(
+  () =>
+    overlayOptions.map((option) => ({
+      label: option.label,
+      value: option.value,
+    })) as { label: string; value: string | null }[],
+)
 </script>
 
 <template>
   <NavBar>
-    <DateInterval />
-    <SwitchView :views="['table', 'trend']" />
+    <div class="flex gap-4">
+      <template v-if="view !== 'plot'">
+        <DateInterval />
+      </template>
+      <template v-if="view === 'plot'">
+        <DateInterval />
+        <BucketDropdown />
+        <div class="flex gap-2">
+          <Select :options="availableMeasures1" v-model="measure1" label="Measure 1" />
+          <Select :options="overlayOptionsForSelect" v-model="overlay" label="Overlay" />
+        </div>
+
+        <div class="flex gap-4">
+          <Switch v-model:checked="showDots"> Show Dots</Switch>
+          <Switch v-model:checked="singlePointHover"> Single Point Hover</Switch>
+        </div>
+      </template>
+    </div>
+    <SwitchView :views="['table', 'trend', 'plot']" />
   </NavBar>
   <FlexLayout class="contained flex-grow gap-9 pt-8">
-    <div class="w-full flex gap-4 overflow-hidden">
+    <div class="w-full flex gap-4 overflow-hidden" v-if="view !== 'plot'">
       <SystemsCard
         :systems="summary?.count_system"
         :isLoading="isSummaryLoading"
@@ -110,37 +148,54 @@ const { trends, isLoading: isTrendsLoading } = useCustomerTrends(customerId)
       />
     </div>
 
-    <FullTableTrend :data="list || []" :headers="headers" itemKey="customer_name">
-      <template #system_name="{ rowData }">
-        <MainCell
-          :label="rowData.system_name"
-          :id="rowData.system_id"
-          :url="`/analysis/system/${rowData.system_id}`"
-        />
-      </template>
-      <template #totalEnergy="{ rowData }">
-        <GlobalEnergyCell :data="rowData as unknown as GlobalEnergyCellData" />
-      </template>
-      <template #status="{ rowData }">
-        <StatusCell :status="rowData.status as unknown as StatusCellStatus" />
-      </template>
-      <template #avg_duration="{ rowData }">
-        <AverageDurationCell
-          :value="rowData.avg_duration ? formatValue(Number(rowData.avg_duration)) : null"
-        />
-      </template>
-      <template #avg_soc="{ rowData }">
-        <SocCell :value="rowData.avg_soc" />
-      </template>
+    <div class="w-full flex flex-grow flex-col overflow-hidden">
+      <FullTableTrend
+        v-if="view === 'table'"
+        :data="list || []"
+        :headers="headers"
+        itemKey="customer_name"
+      >
+        <template #system_name="{ rowData }">
+          <MainCell
+            :label="rowData.system_name"
+            :id="rowData.system_id"
+            :url="`/analysis/system/${rowData.system_id}`"
+          />
+        </template>
+        <template #totalEnergy="{ rowData }">
+          <GlobalEnergyCell :data="rowData as unknown as GlobalEnergyCellData" />
+        </template>
+        <template #status="{ rowData }">
+          <StatusCell :status="rowData.status as unknown as StatusCellStatus" />
+        </template>
+        <template #avg_duration="{ rowData }">
+          <AverageDurationCell
+            :value="rowData.avg_duration ? formatValue(Number(rowData.avg_duration)) : null"
+          />
+        </template>
+        <template #avg_soc="{ rowData }">
+          <SocCell :value="rowData.avg_soc" />
+        </template>
 
-      <template #trend>
-        <TrendChart
-          class="h-full"
-          :data="trends"
-          :measurements="['temp', 'soc', 'discharge_duration', 'energy_discharged']"
-          :is-loading="isTrendsLoading"
-        />
-      </template>
-    </FullTableTrend>
+        <template #trend>
+          <TrendChart
+            class="h-full"
+            :data="trends"
+            :measurements="['temp', 'soc', 'discharge_duration', 'energy_discharged']"
+            :is-loading="isTrendsLoading"
+          />
+        </template>
+      </FullTableTrend>
+
+      <TrendChart
+        v-if="view === 'trend'"
+        class="max-h-full flex-grow overflow-hidden"
+        :data="trends"
+        :measurements="['temp', 'soc', 'discharge_duration', 'energy_discharged']"
+        :is-loading="isTrendsLoading"
+      />
+
+      <CustomerPlot v-if="view === 'plot'" />
+    </div>
   </FlexLayout>
 </template>

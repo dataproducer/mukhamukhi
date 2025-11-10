@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { FullTableTrend } from '@/features/full-table-trend'
 import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
+import { useSwitchView } from '@/features/switch-view'
 
 import { useGroupSummary, useGroupTrend, useStringList } from '@/api'
 import { TempCard, PowerCard, GlobalEnergyCard, SocCard } from '@/features/cards'
@@ -10,9 +11,16 @@ import { MainCell, SocCell, TempCell, VoltageCell } from '@/features/full-data-t
 
 import { useDateRange } from '@/features/date-range'
 
+import { GroupPlot } from '@/features/plots'
+import { redirectToAllowedView } from '@/utils/view'
+
+redirectToAllowedView(['table', 'trend'])
+
 const store = useBreadcrumbsStore()
 const systemId = computed(() => store.levelIds.system)
 const groupId = computed(() => store.levelIds.group)
+
+const { view } = useSwitchView()
 
 const { data: summary, isLoading: isSummaryLoading } = useGroupSummary(groupId)
 
@@ -31,7 +39,7 @@ const headers = [
 </script>
 <template>
   <FlexLayout class="flex-grow gap-9">
-    <div class="min-h-[169px] w-full flex gap-4 overflow-hidden">
+    <div class="min-h-[169px] w-full flex gap-4 overflow-hidden" v-if="view !== 'plot'">
       <!-- <GroupCard
         child_group_name="Strings"
         :child_count="summary?.count_child"
@@ -79,39 +87,61 @@ const headers = [
       /> -->
     </div>
 
-    <FullTableTrend :data="list || []" :headers="headers" itemKey="customer_name">
-      <template #string_name="{ rowData }">
-        <MainCell
-          :label="rowData.string_name"
-          :id="rowData.string_id"
-          :url="`/analysis/string/${rowData.string_id}`"
-        />
-      </template>
+    <div class="w-full flex flex-grow flex-col overflow-hidden">
+      <FullTableTrend
+        v-if="view === 'table'"
+        :data="list || []"
+        :headers="headers"
+        itemKey="customer_name"
+      >
+        <template #string_name="{ rowData }">
+          <MainCell
+            :label="rowData.string_name"
+            :id="rowData.string_id"
+            :url="`/analysis/string/${rowData.string_id}`"
+          />
+        </template>
 
-      <template #avg_soc="{ rowData }">
-        <SocCell :value="rowData.avg_soc" />
-      </template>
+        <template #avg_soc="{ rowData }">
+          <SocCell :value="rowData.avg_soc" />
+        </template>
 
-      <template #avg_temp="{ rowData }">
-        <TempCell :value="rowData.avg_temp" />
-      </template>
+        <template #avg_temp="{ rowData }">
+          <TempCell :value="rowData.avg_temp" />
+        </template>
 
-      <template #sum_voltage="{ rowData }">
-        <VoltageCell :value="rowData.sum_voltage" />
-      </template>
+        <template #sum_voltage="{ rowData }">
+          <VoltageCell :value="rowData.sum_voltage" />
+        </template>
 
-      <template #trend>
-        <TrendChart
-          class="h-full"
-          :data="trends"
-          :measurements="
-            dateRange.intervalValue.value !== 6
-              ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
-              : ['temp', 'soc']
-          "
-          :is-loading="isTrendsLoading"
-        />
-      </template>
-    </FullTableTrend>
+        <template #trend>
+          <TrendChart
+            class="h-full"
+            :data="trends"
+            :measurements="
+              dateRange.intervalValue.value !== 6
+                ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
+                : ['temp', 'soc']
+            "
+            :is-loading="isTrendsLoading"
+          />
+        </template>
+      </FullTableTrend>
+
+      <TrendChart
+        v-if="view === 'trend'"
+        class="max-h-full flex-grow overflow-hidden"
+        :data="trends"
+        :is-loading="isTrendsLoading"
+        :measurements="
+          dateRange.intervalValue.value !== 6
+            ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
+            : ['temp', 'soc']
+        "
+      />
+
+      <!-- group plot-->
+      <GroupPlot v-if="view === 'plot'" />
+    </div>
   </FlexLayout>
 </template>

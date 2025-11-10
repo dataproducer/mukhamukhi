@@ -7,10 +7,10 @@ import { usePlotSwitchesUrlSync } from '../hooks'
 import PlotChartListItem from './PlotChartListItem.vue'
 import PlotInfoModal from './PlotInfoModal.vue'
 
-type PlotTrace = { x: string[]; y: number[]; id?: number }
+type PlotTrace = { x: string[]; y: number[]; id?: number | string }
 
 interface PlotChildItem {
-  id: number
+  id: number | string
   label: string
 }
 
@@ -38,6 +38,9 @@ interface Props {
 
   // Chart customization
   yAxisRangeMode?: 'tozero' | 'normal' | 'nonnegative'
+
+  // Navigation: function to generate navigation URL for a child item
+  getNavigationUrl?: (childId: number | string) => string | undefined
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -90,8 +93,8 @@ watch(
   () => props.children,
   (newChildren) => {
     newChildren.forEach((child) => {
-      if (childStatus.value[child.id] === undefined) {
-        childStatus.value[child.id] = true
+      if (childStatus.value[child.id as number] === undefined) {
+        childStatus.value[child.id as number] = true
       }
     })
   },
@@ -165,8 +168,7 @@ const renderPlotly = async () => {
       y: trace.y.map((val) => (typeof val === 'number' && !isNaN(val) ? val : null)),
     }
 
-    const childId = trace.id ?? props.children[pos]?.id ?? pos + 1
-
+    const childId = typeof trace.id === 'number' ? trace.id : (props.children[pos]?.id ?? pos + 1)
     traces.push({
       x: cleanedTrace.x,
       y: cleanedTrace.y,
@@ -176,7 +178,7 @@ const renderPlotly = async () => {
       name: props.children.find((c) => c.id === childId)?.label || `Item ${childId}`,
       line: { color: props.colorPalette[pos] || '#000', width: 1 },
       marker: { size: 3 },
-      visible: childStatus.value[childId],
+      visible: childStatus.value[childId as number],
       hoverinfo: 'x+y+name',
       showlegend: false,
     })
@@ -315,12 +317,13 @@ onUnmounted(() => {
 
       <ul class="bordered h-full flex flex-col gap-.5 bg-background p-4">
         <PlotChartListItem
-          v-for="child in children"
+          v-for="(child, index) in children"
           :key="child.id"
-          :id="child.id"
+          :id="child.id as number"
           :label="child.label"
-          :isActive="childStatus[child.id]"
-          :color="colorPalette[child.id - 1]"
+          :isActive="childStatus[child.id as number]"
+          :color="colorPalette[isNaN(child.id as number) ? index : (child.id as number) - 1]"
+          :get-navigation-url="getNavigationUrl"
           @select-start="selectStart"
           @select-hover="selectHover"
           @isolate="isolate"

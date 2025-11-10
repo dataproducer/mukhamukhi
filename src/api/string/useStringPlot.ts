@@ -138,7 +138,7 @@ export const useStringPlot = (
         acc[pos].y.push(y)
         return acc
       }, [])
-
+      console.log('reduced', reduced)
       return reduced
     },
   })

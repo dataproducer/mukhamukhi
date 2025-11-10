@@ -28,6 +28,9 @@ import {
 } from '@/features/cards'
 
 import { useRoute } from 'vue-router'
+import { redirectToAllowedView } from '@/utils/view'
+
+redirectToAllowedView(['table', 'trend'])
 
 const route = useRoute()
 const parentPath = computed(() => route.path.replace(/\/$/, ''))

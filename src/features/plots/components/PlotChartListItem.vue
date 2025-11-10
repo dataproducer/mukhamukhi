@@ -1,11 +1,17 @@
 <script setup lang="ts">
+import { useRouter, useRoute } from 'vue-router'
+
 interface Props {
   id: number
   label: string
   isActive: boolean
   color: string
+  getNavigationUrl?: (childId: number | string) => string | undefined
 }
 const props = defineProps<Props>()
+
+const router = useRouter()
+const route = useRoute()
 
 const emit = defineEmits<{
   (e: 'select-start', id: number, evt: MouseEvent): void
@@ -16,7 +22,24 @@ const emit = defineEmits<{
 }>()
 
 function handleClick(event: MouseEvent) {
-  if (event.detail === 1) emit('toggle', props.id) // single‑click
+  // Check for CMD (Mac) or CTRL (Windows/Linux) modifier
+  if (event.metaKey || event.ctrlKey) {
+    if (props.getNavigationUrl) {
+      const navigationUrl = props.getNavigationUrl(props.id)
+      if (navigationUrl) {
+        event.preventDefault()
+        event.stopPropagation()
+        // Preserve query parameters like MainCell does
+        const queryString = new URLSearchParams(route.query as Record<string, string>).toString()
+        const url = navigationUrl + (queryString ? `?${queryString}` : '')
+        router.push(url)
+      }
+    }
+    return
+  }
+
+  if (event.detail === 1)
+    emit('toggle', props.id) // single‑click
   else if (event.detail === 2) emit('isolate', props.id)
   else if (event.detail === 3) emit('show-all')
 }
@@ -34,4 +57,3 @@ function handleClick(event: MouseEvent) {
     <span>{{ props.label }}</span>
   </li>
 </template>
-

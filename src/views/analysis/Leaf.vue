@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
 import DateInterval from '@/features/date-interval/DateInterval.vue'
@@ -168,9 +168,7 @@ const rangeButtonClass =
     <SwitchView
       :views="
         [
-          ...(!pbuId ? ['table', 'trend'] : []),
-          'trend',
-          ...(stringId && !pbuId ? ['plot'] : []),
+          ...(pbuId ? ['trend'] : stringId ? ['table', 'trend', 'plot'] : ['table', 'trend']),
         ] as View[]
       "
     />
