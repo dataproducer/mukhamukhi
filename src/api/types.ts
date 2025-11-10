@@ -46,6 +46,9 @@ export type PowerVoltageCurrentTrendResponse = BaseTrendResponse & {
   avg_current: number
   min_current: number
   max_current: number
+  sum_power: number
+  sum_current: number
+  calc_voltage: number
 }
 
 export type RuntimeTrendResponse = BaseTrendResponse & { total_discharge_run_time: number }

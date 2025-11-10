@@ -9,7 +9,7 @@ import type {
   // PowerTrendResponse,
   DurationTrendResponse,
   DischargeTrendResponse,
-  PowerVoltageCurrentResponse,
+  PowerVoltageCurrentTrendResponse,
   TrendResponse,
   SelectTrend,
   TrendItem,
@@ -53,8 +53,8 @@ export const useGroupTrend = (
       data.map((item) => ({
         date: item.bucket,
         avg: item.avg_temp,
-      //  min: item.min_temp,
-      //  max: item.max_temp,
+        //  min: item.min_temp,
+        //  max: item.max_temp,
       })),
   )
   // const componentsQuery = createQuery<PowerTrendResponse>(
@@ -82,25 +82,31 @@ export const useGroupTrend = (
     })),
   )
 
-  const powerQuery = createQuery<PowerVoltageCurrentResponse>('get_group_power_voltage_current_trend', (data) =>
-    data.map((item) => ({
-      date: item.bucket,
-      avg: item.sum_power,
-    })),
-  )  
- 
-  const voltageQuery = createQuery<PowerVoltageCurrentResponse>('get_group_power_voltage_current_trend', (data) =>
-    data.map((item) => ({
-      date: item.bucket,
-      avg: item.calc_voltage,
-    })),
-  )    
+  const powerQuery = createQuery<PowerVoltageCurrentTrendResponse>(
+    'get_group_power_voltage_current_trend',
+    (data) =>
+      data.map((item) => ({
+        date: item.bucket,
+        avg: item.sum_power,
+      })),
+  )
 
-  const currentQuery = createQuery<PowerVoltageCurrentResponse>('get_group_power_voltage_current_trend', (data) =>
-    data.map((item) => ({
-      date: item.bucket,
-      avg: item.sum_current,
-    })),
+  const voltageQuery = createQuery<PowerVoltageCurrentTrendResponse>(
+    'get_group_power_voltage_current_trend',
+    (data) =>
+      data.map((item) => ({
+        date: item.bucket,
+        avg: item.calc_voltage,
+      })),
+  )
+
+  const currentQuery = createQuery<PowerVoltageCurrentTrendResponse>(
+    'get_group_power_voltage_current_trend',
+    (data) =>
+      data.map((item) => ({
+        date: item.bucket,
+        avg: item.sum_current,
+      })),
   )
 
   const isLoading = computed(

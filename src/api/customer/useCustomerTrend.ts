@@ -7,7 +7,7 @@ import type {
   TemperatureTrendResponse,
   DurationTrendResponse,
   DischargeTrendResponse,
-  PowerVoltageCurrentTrendResponse,
+  // PowerVoltageCurrentTrendResponse,
   TrendResponse,
   SelectTrend,
   TrendItem,

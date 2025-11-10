@@ -14,7 +14,10 @@ const bucketOptions: { label: string; value: TimeBucket }[] = [
 
 const currentBucket = computed({
   get: () => interval.bucket.value,
-  set: (value) => interval.setBucket(value),
+  set: (value) => {
+    console.log('setting bucket', value)
+    interval.setBucket(value)
+  },
 })
 
 const options = computed(() =>

@@ -48,18 +48,18 @@ export const useSystemPlot = (
       },
       voltage: {
         endpoint: 'get_system_detailed_power_voltage_current_trend',
-        field: 'sum_voltage',
-        simpleEndpoint: 'get_system_voltage_trend',
+        field: 'calc_voltage',
+        simpleEndpoint: 'get_system_power_voltage_current_trend',
       },
       power: {
         endpoint: 'get_system_detailed_power_voltage_current_trend',
         field: 'sum_power',
-        simpleEndpoint: 'get_system_power_trend',
+        simpleEndpoint: 'get_system_power_voltage_current_trend',
       },
       current: {
         endpoint: 'get_system_detailed_power_voltage_current_trend',
-        field: 'avg_current',
-        simpleEndpoint: 'get_system_current_trend',
+        field: 'sum_current',
+        simpleEndpoint: 'get_system_power_voltage_current_trend',
       },
     }
 

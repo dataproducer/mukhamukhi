@@ -95,8 +95,12 @@ function parseBucket(val: unknown): TimeBucket | null {
   return null
 }
 
-function getRangeHours(start: Date, end: Date): number {
-  return (end.getTime() - start.getTime()) / (1000 * 60 * 60)
+function getRangeHours(start: Date | null | undefined, end: Date | null | undefined): number {
+  if (!(start instanceof Date) || !(end instanceof Date)) return 0
+  const startTime = start.getTime()
+  const endTime = end.getTime()
+  if (!Number.isFinite(startTime) || !Number.isFinite(endTime)) return 0
+  return Math.abs(endTime - startTime) / (1000 * 60 * 60)
 }
 
 function getAvailableBuckets(rangeHours: number): TimeBucket[] {
