@@ -10,7 +10,7 @@ const availableMeasures = [
 export type Measure = (typeof availableMeasures)[number]['value']
 
 const overlayOptions = [
-  { label: 'Select Overlay', value: null },
+  { label: 'No Overlay', value: null },
   { label: 'Current Overlay', value: 'current' },
   { label: 'Power Overlay', value: 'power' },
 ] as const

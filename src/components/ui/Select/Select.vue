@@ -18,16 +18,16 @@ import {
 } from 'radix-vue'
 
 const props = defineProps<{
-  options: { label: string; value: string | null }[] | string[]
+  options: { label: string; value: string | null; disabled?: boolean }[] | string[]
   placeholder?: string
   label?: string
 }>()
 const normalizedOptions = computed(() =>
   props.options.map((option) => {
     if (typeof option === 'string') {
-      return { label: option, value: option }
+      return { label: option, value: option, disabled: false }
     }
-    return option
+    return { ...option, disabled: option.disabled ?? false }
   }),
 )
 </script>
@@ -66,6 +66,7 @@ const normalizedOptions = computed(() =>
               :key="index"
               class="relative h-[25px] flex select-none items-center rounded-[3px] bg-background pl-[25px] pr-[35px] text-foreground leading-none data-[disabled]:pointer-events-none data-[highlighted]:bg-eos-greenery data-[state=checked]:(bg-clover text-white) hover:bg-gray-100 data-[highlighted]:text-black data-[disabled]:opacity-50 data-[highlighted]:outline-none dark:data-[highlighted]:bg-eos-greenery dark:hover:bg-gray-700 data-[highlighted]:data-[state=checked]:(bg-clover text-white) dark:data-[highlighted]:text-black"
               :value="option.value as string"
+              :disabled="option.disabled"
             >
               <SelectItemIndicator
                 class="absolute left-0 w-[25px] inline-flex items-center justify-center"
