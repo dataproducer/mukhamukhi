@@ -48,18 +48,18 @@ export const useCustomerPlot = (
       },
       voltage: {
         endpoint: 'get_customer_detailed_power_voltage_current_trend',
-        field: 'sum_voltage',
-        simpleEndpoint: 'get_customer_voltage_trend',
+        field: 'calc_voltage',
+        simpleEndpoint: 'get_customer_power_voltage_current_trend',
       },
       power: {
         endpoint: 'get_customer_detailed_power_voltage_current_trend',
         field: 'sum_power',
-        simpleEndpoint: 'get_customer_power_trend',
+        simpleEndpoint: 'get_customer_power_voltage_current_trend',
       },
       current: {
         endpoint: 'get_customer_detailed_power_voltage_current_trend',
-        field: 'avg_current',
-        simpleEndpoint: 'get_customer_current_trend',
+        field: 'sum_current',
+        simpleEndpoint: 'get_customer_power_voltage_current_trend',
       },
     }
 
