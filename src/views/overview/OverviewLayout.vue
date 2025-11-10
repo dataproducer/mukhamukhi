@@ -231,10 +231,10 @@ const selectSystem = (id: number) => {
       </div>
 
       <div class="flex gap-x-2">
-        <button class="aspect-square w-6 text-white">
+        <!-- <button class="aspect-square w-6 text-white">
           <AdjustmentsHorizontalIcon />
-        </button>
-        <ToggleFullScreen v-model:isFull="isFull" class="h-6 w-6 text-white" />
+        </button> -->
+        <ToggleFullScreen v-model:isFull="isFull" class="h-6 w-6 text-clover" />
       </div>
     </NavBar>
 
@@ -246,7 +246,7 @@ const selectSystem = (id: number) => {
     > -->
     <div
       class="z-1 grid grid-cols-2 ml-10 mt-4 w-[480px] gap-4 transition-all"
-      :class="[isFull && 'translate-x-[-460px]']"
+      :class="[isFull && 'translate-x-[-520px]']"
     >
       <GroupCard
         :child_group_name="summary?.child_name"
@@ -267,7 +267,6 @@ const selectSystem = (id: number) => {
         :min="summary?.min_soc"
         :max="summary?.max_soc"
         :isLoading="isSummaryLoading"
-        
       />
 
       <!---<SocCard
