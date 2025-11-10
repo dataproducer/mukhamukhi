@@ -7,9 +7,7 @@ export const redirectToAllowedView = (allowedViews: View[], defaultView?: View) 
   const { view } = useSwitchView()
 
   const currentView = view.value as View
-  console.log('currentView', currentView, allowedViews)
   if (!allowedViews.includes(currentView)) {
-    console.log('redirecting to', defaultView || allowedViews[0])
     const targetView = defaultView || allowedViews[0]
 
     router.replace({

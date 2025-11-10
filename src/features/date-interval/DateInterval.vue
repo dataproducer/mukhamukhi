@@ -11,6 +11,10 @@ const interval = useDateInterval()
 // Calendar popover state
 const isCalendarOpen = ref(false)
 
+// Debounce timer for manual input
+let manualInputDebounceTimer: ReturnType<typeof setTimeout> | null = null
+const MANUAL_INPUT_DEBOUNCE_MS = 500
+
 // Individual input refs for start date
 const startMonth = ref<HTMLInputElement | null>(null)
 const startDay = ref<HTMLInputElement | null>(null)
@@ -82,6 +86,25 @@ function parseFields(
   return d
 }
 
+// Debounced update function for manual input
+function debouncedUpdateStartFromFields() {
+  // Clear existing timer
+  if (manualInputDebounceTimer) {
+    clearTimeout(manualInputDebounceTimer)
+  }
+
+  // If popover is open, don't update yet
+  if (isCalendarOpen.value) {
+    return
+  }
+
+  // Debounce the update
+  manualInputDebounceTimer = setTimeout(() => {
+    updateStartFromFields()
+    manualInputDebounceTimer = null
+  }, MANUAL_INPUT_DEBOUNCE_MS)
+}
+
 // Update DateInterval from start fields
 function updateStartFromFields() {
   const d = parseFields(
@@ -120,6 +143,25 @@ function updateStartFromFields() {
     // If parsing failed, don't update and keep isUpdatingFromFields false
     isUpdatingFromFields.value = false
   }
+}
+
+// Debounced update function for manual input
+function debouncedUpdateEndFromFields() {
+  // Clear existing timer
+  if (manualInputDebounceTimer) {
+    clearTimeout(manualInputDebounceTimer)
+  }
+
+  // If popover is open, don't update yet
+  if (isCalendarOpen.value) {
+    return
+  }
+
+  // Debounce the update
+  manualInputDebounceTimer = setTimeout(() => {
+    updateEndFromFields()
+    manualInputDebounceTimer = null
+  }, MANUAL_INPUT_DEBOUNCE_MS)
 }
 
 // Update DateInterval from end fields
@@ -320,7 +362,7 @@ function handleBlur(
       field.value = values[currentField].value
     }
   }
-  // Always update date on blur
+  // Always update date on blur (but debounced if popover is closed)
   updateFn()
 }
 
@@ -464,7 +506,7 @@ const selectedEndMinute = computed(() => Math.round(interval.end.value.getMinute
 const hours = Array.from({ length: 24 }, (_, i) => i)
 const minutes = Array.from({ length: 12 }, (_, i) => i * 5)
 
-// Update date from time selection
+// Update date from time selection (in popover - suppress URL updates while open)
 function updateStartTime(hour: number, minute: number) {
   const newDate = new Date(interval.start.value)
   newDate.setHours(hour, minute, 0, 0)
@@ -495,15 +537,38 @@ function scrollToSelected(list: HTMLDivElement | null, value: number) {
   }
 }
 
-// Watch for popover open to scroll to selected values
+// Watch for popover open/close
 watch(isCalendarOpen, (isOpen) => {
   if (isOpen) {
+    // Suppress URL updates while popover is open
+    interval.suppressUrlUpdates.value = true
+    // Scroll to selected values when opening
     nextTick(() => {
       scrollToSelected(startHourList.value, selectedStartHour.value)
       scrollToSelected(startMinuteList.value, selectedStartMinute.value)
       scrollToSelected(endHourList.value, selectedEndHour.value)
       scrollToSelected(endMinuteList.value, selectedEndMinute.value)
     })
+  } else {
+    // Re-enable URL updates
+    interval.suppressUrlUpdates.value = false
+    // When popover closes, trigger URL update by setting the current values
+    // This ensures any changes made while popover was open are now reflected in URL
+    const currentStart = interval.start.value
+    const currentEnd = interval.end.value
+    // Trigger update by setting the same value (composable will check if URL needs update)
+    nextTick(() => {
+      interval.setStartDate(currentStart)
+      interval.setEndDate(currentEnd)
+    })
+    // Clear debounce timer and trigger immediately if there's a pending manual input update
+    if (manualInputDebounceTimer) {
+      clearTimeout(manualInputDebounceTimer)
+      manualInputDebounceTimer = null
+      // Trigger the update immediately
+      updateStartFromFields()
+      updateEndFromFields()
+    }
   }
 })
 
@@ -557,7 +622,7 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         @input="(e) => handleInput(e, 0, startFields, startValues)"
         @keydown="(e) => handleKeyDown(e, 0, startFields)"
         @focus="(e) => (e.target as HTMLInputElement).select()"
-        @blur="() => handleBlur(0, startFields, startValues, updateStartFromFields)"
+        @blur="() => handleBlur(0, startFields, startValues, debouncedUpdateStartFromFields)"
       />
       <span class="text-gray-500 dark:text-gray-400">/</span>
       <input
@@ -571,7 +636,7 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         @input="(e) => handleInput(e, 1, startFields, startValues)"
         @keydown="(e) => handleKeyDown(e, 1, startFields)"
         @focus="(e) => (e.target as HTMLInputElement).select()"
-        @blur="() => handleBlur(1, startFields, startValues, updateStartFromFields)"
+        @blur="() => handleBlur(1, startFields, startValues, debouncedUpdateStartFromFields)"
       />
       <span class="text-gray-500 dark:text-gray-400">/</span>
       <input
@@ -585,7 +650,7 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         @input="(e) => handleInput(e, 2, startFields, startValues)"
         @keydown="(e) => handleKeyDown(e, 2, startFields)"
         @focus="(e) => (e.target as HTMLInputElement).select()"
-        @blur="() => handleBlur(2, startFields, startValues, updateStartFromFields)"
+        @blur="() => handleBlur(2, startFields, startValues, debouncedUpdateStartFromFields)"
       />
       <span class="mx-1 text-gray-500 dark:text-gray-400"> </span>
       <input
@@ -599,7 +664,7 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         @input="(e) => handleInput(e, 3, startFields, startValues)"
         @keydown="(e) => handleKeyDown(e, 3, startFields)"
         @focus="(e) => (e.target as HTMLInputElement).select()"
-        @blur="() => handleBlur(3, startFields, startValues, updateStartFromFields)"
+        @blur="() => handleBlur(3, startFields, startValues, debouncedUpdateStartFromFields)"
       />
       <span class="text-gray-500 dark:text-gray-400">:</span>
       <input
@@ -613,7 +678,7 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         @input="(e) => handleInput(e, 4, startFields, startValues)"
         @keydown="(e) => handleKeyDown(e, 4, startFields)"
         @focus="(e) => (e.target as HTMLInputElement).select()"
-        @blur="() => handleBlur(4, startFields, startValues, updateStartFromFields)"
+        @blur="() => handleBlur(4, startFields, startValues, debouncedUpdateStartFromFields)"
       />
     </div>
 
@@ -835,7 +900,7 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         @input="(e) => handleInput(e, 0, endFields, endValues)"
         @keydown="(e) => handleKeyDown(e, 0, endFields)"
         @focus="(e) => (e.target as HTMLInputElement).select()"
-        @blur="() => handleBlur(0, endFields, endValues, updateEndFromFields)"
+        @blur="() => handleBlur(0, endFields, endValues, debouncedUpdateEndFromFields)"
       />
       <span class="text-gray-500 dark:text-gray-400">/</span>
       <input
@@ -849,7 +914,7 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         @input="(e) => handleInput(e, 1, endFields, endValues)"
         @keydown="(e) => handleKeyDown(e, 1, endFields)"
         @focus="(e) => (e.target as HTMLInputElement).select()"
-        @blur="() => handleBlur(1, endFields, endValues, updateEndFromFields)"
+        @blur="() => handleBlur(1, endFields, endValues, debouncedUpdateEndFromFields)"
       />
       <span class="text-gray-500 dark:text-gray-400">/</span>
       <input
@@ -863,7 +928,7 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         @input="(e) => handleInput(e, 2, endFields, endValues)"
         @keydown="(e) => handleKeyDown(e, 2, endFields)"
         @focus="(e) => (e.target as HTMLInputElement).select()"
-        @blur="() => handleBlur(2, endFields, endValues, updateEndFromFields)"
+        @blur="() => handleBlur(2, endFields, endValues, debouncedUpdateEndFromFields)"
       />
       <span class="mx-1 text-gray-500 dark:text-gray-400"> </span>
       <input
@@ -877,7 +942,7 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         @input="(e) => handleInput(e, 3, endFields, endValues)"
         @keydown="(e) => handleKeyDown(e, 3, endFields)"
         @focus="(e) => (e.target as HTMLInputElement).select()"
-        @blur="() => handleBlur(3, endFields, endValues, updateEndFromFields)"
+        @blur="() => handleBlur(3, endFields, endValues, debouncedUpdateEndFromFields)"
       />
       <span class="text-gray-500 dark:text-gray-400">:</span>
       <input
@@ -891,7 +956,7 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         @input="(e) => handleInput(e, 4, endFields, endValues)"
         @keydown="(e) => handleKeyDown(e, 4, endFields)"
         @focus="(e) => (e.target as HTMLInputElement).select()"
-        @blur="() => handleBlur(4, endFields, endValues, updateEndFromFields)"
+        @blur="() => handleBlur(4, endFields, endValues, debouncedUpdateEndFromFields)"
       />
     </div>
   </div>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import dayjs from 'dayjs'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 
 import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
 import DateInterval from '@/features/date-interval/DateInterval.vue'
@@ -12,11 +11,7 @@ import { useStringList, type StringListItem } from '@/api'
 import ButtonGrid from '@/features/button-grid/ButtonGrid.vue'
 import { useRouter, useRoute } from 'vue-router'
 
-import {
-  usePlotDateUrlSync,
-  usePlotMeasuresUrlSync,
-  usePlotSwitchesUrlSync,
-} from '@/features/plots/hooks'
+import { usePlotMeasuresUrlSync, usePlotSwitchesUrlSync } from '@/features/plots/hooks'
 
 // const labels = {
 //   temp: 'Temperature',
@@ -127,9 +122,6 @@ const handleButtonClick = (value: number, level: Level) => {
     router.push({ name: level, params: updatedParams, query: route.query })
   }
 }
-
-const rangeButtonClass =
-  'bordered rouned w-9 flex  items-center justify-center gap-2 rounded text-gray-500 disabled:opacity-30 text-foreground bg-background  transition-colors'
 </script>
 <template>
   <NavBar class="z-10">

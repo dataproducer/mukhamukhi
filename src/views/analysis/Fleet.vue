@@ -6,7 +6,8 @@ import DateInterval from '@/features/date-interval/DateInterval.vue'
 
 import { useFleetSummary, useFleetList, useFleetTrends } from '@/api'
 const { trends, isLoading: isTrendsLoading } = useFleetTrends()
-import { SwitchView } from '@/features/switch-view'
+import { SwitchView, useSwitchView } from '@/features/switch-view'
+import BucketDropdown from '@/features/date-interval/BucketDropdown.vue'
 
 import {
   MainCell,
@@ -31,6 +32,8 @@ import { useRoute } from 'vue-router'
 import { redirectToAllowedView } from '@/utils/view'
 
 redirectToAllowedView(['table', 'trend'])
+
+const { view } = useSwitchView()
 
 const route = useRoute()
 const parentPath = computed(() => route.path.replace(/\/$/, ''))
@@ -71,7 +74,10 @@ const headers = computed(() => {
 </script>
 <template>
   <NavBar>
-    <DateInterval />
+    <div class="flex gap-4">
+      <DateInterval />
+      <BucketDropdown v-if="view !== 'table'" />
+    </div>
     <!-- <DateRange /> -->
     <SwitchView :views="['table', `trend`]" />
   </NavBar>

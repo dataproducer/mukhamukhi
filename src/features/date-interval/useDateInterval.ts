@@ -143,6 +143,9 @@ export function useDateInterval(options: UseDateIntervalOptions = {}) {
   const endKey = options.paramNames?.end ?? 'end'
   const bucketKey = options.paramNames?.bucket ?? 'bucket'
 
+  // Flag to suppress URL updates (e.g., while popover is open)
+  const suppressUrlUpdates = ref(false)
+
   // Resolve defaults
   const now = roundToFiveMinutes(new Date())
   const resolvedDefaultEnd = parseDate(options.defaultEnd) ?? now
@@ -188,6 +191,11 @@ export function useDateInterval(options: UseDateIntervalOptions = {}) {
   watch(
     [start, end, bucket],
     ([s, e, b]) => {
+      // Skip URL update if suppressed
+      if (suppressUrlUpdates.value) {
+        return
+      }
+
       const next = { ...route.query }
       const nextStart = toQueryValue(s)
       const nextEnd = toQueryValue(e)
@@ -369,6 +377,7 @@ export function useDateInterval(options: UseDateIntervalOptions = {}) {
     setEndDate,
     setRange,
     setBucket,
+    suppressUrlUpdates, // Expose suppress flag
     // Expose param keys for consumers that need them
     paramKeys: { start: startKey, end: endKey, bucket: bucketKey },
   }
