@@ -6,5 +6,3 @@ dayjs.extend(utc)
 dayjs.extend(timezone)
 
 export default dayjs
-
-

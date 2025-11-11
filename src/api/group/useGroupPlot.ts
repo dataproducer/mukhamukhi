@@ -41,7 +41,6 @@ export const useGroupPlot = (
     in_start_date: dateInterval.startUTC.value.toISOString(),
     in_end_date: dateInterval.endUTC.value.toISOString(),
     in_time_bucket: dateInterval.bucket.value,
-    tz: timezone.value,
   }))
 
   const measureMap: Record<TrendKey, { endpoint: string; field: string; simpleEndpoint: string }> =
