@@ -11,6 +11,13 @@ const interval = useDateInterval()
 // Calendar popover state
 const isCalendarOpen = ref(false)
 
+// Root/container ref (for focus management)
+const rootEl = ref<HTMLElement | null>(null)
+
+// Suppress auto-open while the user is typing inside inputs
+const suppressOpenDueToTyping = ref(false)
+let clearTypingSuppressionTimer: ReturnType<typeof setTimeout> | null = null
+
 // Debounce timer for manual input
 let manualInputDebounceTimer: ReturnType<typeof setTimeout> | null = null
 const MANUAL_INPUT_DEBOUNCE_MS = 500
@@ -262,6 +269,8 @@ function matchesFields(
 watch(
   () => interval.start.value,
   (d) => {
+    // Don't overwrite user input while typing
+    if (suppressOpenDueToTyping.value) return
     // Only sync if the date doesn't match what's currently in the fields
     // This prevents overwriting user input when the date is just rounded
     if (
@@ -282,6 +291,8 @@ watch(
 watch(
   () => interval.end.value,
   (d) => {
+    // Don't overwrite user input while typing
+    if (suppressOpenDueToTyping.value) return
     // Only sync if the date doesn't match what's currently in the fields
     if (
       !matchesFields(
@@ -552,25 +563,105 @@ watch(isCalendarOpen, (isOpen) => {
   } else {
     // Re-enable URL updates
     interval.suppressUrlUpdates.value = false
-    // When popover closes, trigger URL update by setting the current values
-    // This ensures any changes made while popover was open are now reflected in URL
-    const currentStart = interval.start.value
-    const currentEnd = interval.end.value
-    // Trigger update by setting the same value (composable will check if URL needs update)
-    nextTick(() => {
-      interval.setStartDate(currentStart)
-      interval.setEndDate(currentEnd)
-    })
-    // Clear debounce timer and trigger immediately if there's a pending manual input update
-    if (manualInputDebounceTimer) {
-      clearTimeout(manualInputDebounceTimer)
-      manualInputDebounceTimer = null
-      // Trigger the update immediately
-      updateStartFromFields()
-      updateEndFromFields()
+    // If we closed due to typing, don't push updates or touch inputs here
+    if (!suppressOpenDueToTyping.value) {
+      // When popover closes, trigger URL update by setting the current values
+      // This ensures any changes made while popover was open are now reflected in URL
+      const currentStart = interval.start.value
+      const currentEnd = interval.end.value
+      // Trigger update by setting the same value (composable will check if URL needs update)
+      nextTick(() => {
+        interval.setStartDate(currentStart)
+        interval.setEndDate(currentEnd)
+      })
+      // Clear debounce timer and trigger immediately if there's a pending manual input update
+      if (manualInputDebounceTimer) {
+        clearTimeout(manualInputDebounceTimer)
+        manualInputDebounceTimer = null
+        // Trigger the update immediately
+        updateStartFromFields()
+        updateEndFromFields()
+      }
     }
   }
 })
+
+// Open popover when the overall component gains focus (unless user is typing)
+function onContainerFocusIn() {
+  if (clearTypingSuppressionTimer) {
+    clearTimeout(clearTypingSuppressionTimer)
+    clearTypingSuppressionTimer = null
+  }
+  if (suppressOpenDueToTyping.value) return
+  isCalendarOpen.value = true
+}
+
+// If focus leaves the whole component (and popover), re-enable auto-open
+function onContainerFocusOut(e: FocusEvent) {
+  const next = e.relatedTarget as Node | null
+  const root = rootEl.value
+  const stillInside = !!next && !!(root && root.contains(next))
+  if (!stillInside) {
+    // Defer clearing suppression to allow immediate refocus back in
+    if (clearTypingSuppressionTimer) clearTimeout(clearTypingSuppressionTimer)
+    clearTypingSuppressionTimer = setTimeout(() => {
+      suppressOpenDueToTyping.value = false
+      clearTypingSuppressionTimer = null
+    }, 50)
+  }
+}
+
+// Mark typing; we close on input (not keydown) to avoid losing chars
+function onContainerKeyDown(e: KeyboardEvent) {
+  const t = e.target as HTMLElement | null
+  if (!t) return
+  if (t.tagName === 'INPUT') {
+    if (e.key !== 'Tab') {
+      suppressOpenDueToTyping.value = true
+      // Do not close here; wait for actual input event
+    }
+  }
+}
+
+function onContainerInput(e: Event) {
+  const t = e.target as HTMLElement | null
+  if (!t) return
+  if (t.tagName === 'INPUT') {
+    suppressOpenDueToTyping.value = true
+    if (isCalendarOpen.value) {
+      const el = t as HTMLInputElement
+      // Close after the value has been applied
+      nextTick(() => {
+        isCalendarOpen.value = false
+        // Restore focus without selecting text
+        el.focus()
+      })
+    }
+  }
+}
+
+// Explicit trigger should always open, even if suppressed
+function openPopoverExplicitly() {
+  suppressOpenDueToTyping.value = false
+  isCalendarOpen.value = true
+}
+
+// Keep popover open when interacting with inputs within this component
+function onPopoverFocusOutside(e: any) {
+  const t = e?.target as Node | null
+  if (t && rootEl.value && rootEl.value.contains(t)) {
+    // Prevent Radix from closing popover due to focus moving into our inputs
+    e.preventDefault?.()
+  }
+}
+
+function onPopoverPointerDownOutside(e: any) {
+  const t = e?.target as Node | null
+  if (t && rootEl.value && rootEl.value.contains(t)) {
+    // Prevent closing when clicking inside the component's inputs/trigger
+    e.preventDefault?.()
+  }
+}
 
 // Shortcut functions
 function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
@@ -608,7 +699,14 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
 }
 </script>
 <template>
-  <div class="inline-flex items-center gap-4">
+  <div
+    ref="rootEl"
+    class="inline-flex items-center gap-4"
+    @focusin="onContainerFocusIn"
+    @focusout="onContainerFocusOut"
+    @keydown="onContainerKeyDown"
+    @input="onContainerInput"
+  >
     <!-- Start Date Input -->
     <div :class="wrapperClass">
       <input
@@ -688,6 +786,7 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
           type="button"
           class="text-green-600 transition-colors hover:text-green-700 dark:hover:text-green-500"
           aria-label="Open calendar"
+          @click="openPopoverExplicitly"
         >
           <CalendarDateRangeIcon class="h-5 w-5" aria-hidden="true" />
         </button>
@@ -696,6 +795,13 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         <PopoverContent
           side="bottom"
           align="center"
+          :side-offset="12"
+          :alignOffset="12"
+          :collision-padding="{ left: 16, right: 16 }"
+          @open-auto-focus.prevent
+          @focus-outside="onPopoverFocusOutside"
+          @pointer-down-outside="onPopoverPointerDownOutside"
+          @close-auto-focus.prevent
           class="z-[100] w-auto border border-gray-200 rounded-lg bg-white p-4 shadow-xl dark:border-gray-700 dark:bg-gray-900"
         >
           <div class="flex gap-6">
