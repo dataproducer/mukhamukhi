@@ -104,7 +104,7 @@ function getRangeHours(start: Date | null | undefined, end: Date | null | undefi
 }
 
 function getAvailableBuckets(rangeHours: number): TimeBucket[] {
-  if (rangeHours <= 24) {
+  if (rangeHours <= 48) {
     // Minute: allowed only if range ≤ 24 hours
     return ['minute', 'hourly', 'daily']
   } else if (rangeHours <= 3 * 24) {
@@ -147,10 +147,14 @@ export function useDateInterval(options: UseDateIntervalOptions = {}) {
   const suppressUrlUpdates = ref(false)
 
   // Resolve defaults
-  const now = roundToFiveMinutes(new Date())
-  const resolvedDefaultEnd = parseDate(options.defaultEnd) ?? now
-  const resolvedDefaultStart =
-    parseDate(options.defaultStart) ?? new Date(resolvedDefaultEnd.getTime() - 24 * 3600 * 1000)
+  const todayStart = (() => {
+    const d = new Date()
+    d.setHours(0, 0, 0, 0)
+    return d
+  })()
+  const tomorrowStart = new Date(todayStart.getTime() + 24 * 3600 * 1000)
+  const resolvedDefaultStart = parseDate(options.defaultStart) ?? todayStart
+  const resolvedDefaultEnd = parseDate(options.defaultEnd) ?? tomorrowStart
 
   // Initialize from URL or defaults
   const start = ref<Date>(parseDate(route.query[startKey]) ?? resolvedDefaultStart)

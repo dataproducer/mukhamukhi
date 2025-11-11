@@ -15,14 +15,22 @@ import type {
   Trends,
 } from '../types'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
+import dayjs from '@/lib/dayjs'
 
 export const useGroupTrend = (
   systemId: Ref<number | undefined>,
   groupId: Ref<number | undefined>,
 ) => {
   const dateInterval = useDateInterval()
+  const timezone = computed(() =>
+    dateInterval.bucket.value === 'daily' ? dayjs.tz.guess() : undefined,
+  )
 
-  const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
+  const createQuery = <T extends TrendResponse>(
+    endpoint: string,
+    select: SelectTrend<T>,
+    includeTimezone = false,
+  ) => {
     return useQuery<T[], unknown, TrendItem[]>({
       queryKey: [
         endpoint,
@@ -31,6 +39,7 @@ export const useGroupTrend = (
         dateInterval.bucket,
         dateInterval.start,
         dateInterval.end,
+        ...(includeTimezone ? [timezone] : []),
       ],
       queryFn: () =>
         fetchTrend<T>(endpoint, {
@@ -39,6 +48,7 @@ export const useGroupTrend = (
           in_start_date: dateInterval.startUTC.value.toISOString(),
           in_end_date: dateInterval.endUTC.value.toISOString(),
           in_time_bucket: dateInterval.bucket.value,
+          ...(includeTimezone && timezone.value ? { tz: timezone.value } : {}),
         }),
       select,
       enabled: computed(() => !!groupId.value), // Only run if both systemId and groupId are truthy
@@ -82,11 +92,14 @@ export const useGroupTrend = (
       avg: item.avg_discharge_duration,
     })),
   )
-  const dischargeQuery = createQuery<DischargeTrendResponse>('get_group_discharge_trend', (data) =>
-    data.map((item) => ({
-      date: item.bucket,
-      total: item.total_energy_discharged,
-    })),
+  const dischargeQuery = createQuery<DischargeTrendResponse>(
+    'get_group_discharge_trend',
+    (data) =>
+      data.map((item) => ({
+        date: item.bucket,
+        total: item.total_energy_discharged,
+      })),
+    true,
   )
 
   const powerQuery = createQuery<PowerVoltageCurrentTrendResponse>(

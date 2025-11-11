@@ -90,6 +90,7 @@ export type FetchMadatoryParams = {
   in_start_date: string
   in_end_date: string
   in_time_bucket?: TimeBucket
+  tz?: string
 }
 
 export type FetchExclusiveParam =

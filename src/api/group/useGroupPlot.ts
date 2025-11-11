@@ -2,7 +2,7 @@ import { computed, type Ref } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 
 import api from '../api'
-import dayjs from 'dayjs'
+import dayjs from '@/lib/dayjs'
 import type { BaseTrendResponse } from '@/api/trends/types'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
@@ -16,6 +16,7 @@ const fetchDetailed = async (
     in_group_id: number | null
     in_system_id: number | null
     in_time_bucket: string
+    tz?: string
   },
   signal?: AbortSignal,
 ) => {
@@ -30,12 +31,17 @@ export const useGroupPlot = (
 ) => {
   const dateInterval = useDateInterval()
 
+  const timezone = computed(() =>
+    dateInterval.bucket.value === 'daily' ? dayjs.tz.guess() : undefined,
+  )
+
   const params = computed(() => ({
     in_group_id: groupId.value ?? null,
     in_system_id: systemId?.value ?? null,
     in_start_date: dateInterval.startUTC.value.toISOString(),
     in_end_date: dateInterval.endUTC.value.toISOString(),
     in_time_bucket: dateInterval.bucket.value,
+    tz: timezone.value,
   }))
 
   const measureMap: Record<TrendKey, { endpoint: string; field: string; simpleEndpoint: string }> =
@@ -79,6 +85,7 @@ export const useGroupPlot = (
       dateInterval.endUTC,
       dateInterval.bucket,
       measure,
+      timezone,
     ],
     queryFn: ({ signal }) => {
       // For overlay, use current measure's simple endpoint
@@ -118,6 +125,7 @@ export const useGroupPlot = (
       dateInterval.endUTC,
       dateInterval.bucket,
       measure,
+      timezone,
     ],
     queryFn: ({ signal }) => {
       if (!currentMeasureItem.value) {
