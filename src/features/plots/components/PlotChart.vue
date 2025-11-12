@@ -34,7 +34,7 @@ interface Props {
   measureLabel: string
 
   // Color palette
-  colorPalette?: string[]
+  //colorPalette?: string[]
 
   // Chart customization
   yAxisRangeMode?: 'tozero' | 'normal' | 'nonnegative'
@@ -43,8 +43,8 @@ interface Props {
   getNavigationUrl?: (childId: number | string) => string | undefined
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  colorPalette: () => [
+const palette = [
+  [
     '#771d1d',
     '#9b1c1c',
     '#c81e1e',
@@ -74,6 +74,70 @@ const props = withDefaults(defineProps<Props>(), {
     '#e3a008',
     '#faca15',
   ],
+  [
+    '#ffb3b3',
+    '#ff8a8a',
+    '#ff6666',
+    '#ff4d4d',
+    '#ff3333',
+    '#e61a1a',
+    '#cc0000',
+    '#a0baff',
+    '#80a5ff',
+    '#5c8dff',
+    '#3a78ff',
+    '#1f64ff',
+    '#0a4be6',
+    '#003acc',
+    '#6ef2ff',
+    '#47e6ff',
+    '#1fd8f2',
+    '#00c6e6',
+    '#00b2cc',
+    '#009eb3',
+    '#008899',
+    '#ffd699',
+    '#ffc266',
+    '#ffad33',
+    '#ff9900',
+    '#e68a00',
+    '#cc7a00',
+    '#b36b00',
+  ],
+]
+const colorPalette = computed(() => palette[isDark.value ? 1 : 0])
+
+const props = withDefaults(defineProps<Props>(), {
+  // colorPalette: () => [
+  //   '#771d1d',
+  //   '#9b1c1c',
+  //   '#c81e1e',
+  //   '#e02424',
+  //   '#f05252',
+  //   '#f98080',
+  //   '#f8b4b4',
+  //   '#233876',
+  //   '#1e429f',
+  //   '#1a56db',
+  //   '#1c64f2',
+  //   '#3f83f8',
+  //   '#76a9fa',
+  //   '#a4cafe',
+  //   '#014451',
+  //   '#05505c',
+  //   '#036672',
+  //   '#047481',
+  //   '#0694a2',
+  //   '#16bdca',
+  //   '#7edce2',
+  //   '#633112',
+  //   '#723b13',
+  //   '#8e4b10',
+  //   '#9f580a',
+  //   '#c27803',
+  //   '#e3a008',
+  //   '#faca15',
+  // ],
   yAxisRangeMode: 'tozero',
   isLoadingOverlay: false,
 })
@@ -176,7 +240,7 @@ const renderPlotly = async () => {
       mode: showDots.value ? 'lines+markers' : 'lines',
       connectgaps: false,
       name: props.children.find((c) => c.id === childId)?.label || `Item ${childId}`,
-      line: { color: props.colorPalette[pos] || '#000', width: isDark.value ? 3 : 2 },
+      line: { color: colorPalette.value[pos] || '#000', width: 2 },
       marker: { size: 3 },
       visible: childStatus.value[childId as number],
       hoverinfo: 'x+y+name',
