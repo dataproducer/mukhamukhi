@@ -428,25 +428,13 @@ function selectDate(day: number) {
   const selected = calendarMonth.value.set('date', day).toDate()
 
   if (isSelectingStart.value || !interval.start.value || !interval.end.value) {
-    // Set start date
-    const newStart = new Date(
-      selected.getFullYear(),
-      selected.getMonth(),
-      selected.getDate(),
-      interval.start.value.getHours(),
-      interval.start.value.getMinutes(),
-    )
+    // Set start date - default to 00:00
+    const newStart = new Date(selected.getFullYear(), selected.getMonth(), selected.getDate(), 0, 0)
     interval.setStartDate(newStart)
     isSelectingStart.value = false
   } else {
-    // Set end date
-    const newEnd = new Date(
-      selected.getFullYear(),
-      selected.getMonth(),
-      selected.getDate(),
-      interval.end.value.getHours(),
-      interval.end.value.getMinutes(),
-    )
+    // Set end date - default to 23:59
+    const newEnd = new Date(selected.getFullYear(), selected.getMonth(), selected.getDate(), 23, 59)
     if (newEnd < interval.start.value) {
       // If end is before start, swap them
       interval.setRange(newEnd, interval.start.value)
@@ -647,7 +635,7 @@ function openPopoverExplicitly() {
 }
 
 // Keep popover open when interacting with inputs within this component
-function onPopoverFocusOutside(e: any) {
+function onPopoverFocusOutside(e: { target: EventTarget | null; preventDefault?: () => void }) {
   const t = e?.target as Node | null
   if (t && rootEl.value && rootEl.value.contains(t)) {
     // Prevent Radix from closing popover due to focus moving into our inputs
@@ -655,7 +643,10 @@ function onPopoverFocusOutside(e: any) {
   }
 }
 
-function onPopoverPointerDownOutside(e: any) {
+function onPopoverPointerDownOutside(e: {
+  target: EventTarget | null
+  preventDefault?: () => void
+}) {
   const t = e?.target as Node | null
   if (t && rootEl.value && rootEl.value.contains(t)) {
     // Prevent closing when clicking inside the component's inputs/trigger
@@ -750,7 +741,7 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         @focus="(e) => (e.target as HTMLInputElement).select()"
         @blur="() => handleBlur(2, startFields, startValues, debouncedUpdateStartFromFields)"
       />
-      <span class="mx-1 text-gray-500 dark:text-gray-400"> </span>
+      <span class="mx-1 text-gray-500 dark:text-gray-400" style="display: none"> </span>
       <input
         ref="startHour"
         :value="startHourVal"
@@ -759,12 +750,13 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         maxlength="2"
         placeholder="HH"
         :class="fieldClass"
+        style="display: none"
         @input="(e) => handleInput(e, 3, startFields, startValues)"
         @keydown="(e) => handleKeyDown(e, 3, startFields)"
         @focus="(e) => (e.target as HTMLInputElement).select()"
         @blur="() => handleBlur(3, startFields, startValues, debouncedUpdateStartFromFields)"
       />
-      <span class="text-gray-500 dark:text-gray-400">:</span>
+      <span class="text-gray-500 dark:text-gray-400" style="display: none">:</span>
       <input
         ref="startMinute"
         :value="startMinuteVal"
@@ -773,6 +765,7 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         maxlength="2"
         placeholder="mm"
         :class="fieldClass"
+        style="display: none"
         @input="(e) => handleInput(e, 4, startFields, startValues)"
         @keydown="(e) => handleKeyDown(e, 4, startFields)"
         @focus="(e) => (e.target as HTMLInputElement).select()"
@@ -805,8 +798,8 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
           class="z-[100] w-auto border border-gray-200 rounded-lg bg-white p-4 shadow-xl dark:border-gray-700 dark:bg-gray-900"
         >
           <div class="flex gap-6">
-            <!-- Start Time -->
-            <div class="flex flex-col gap-2">
+            <!-- Start Time (hidden) -->
+            <div class="flex flex-col gap-2" style="display: none">
               <!-- Spacer to align with weekday headers -->
               <div class="h-5"></div>
               <label class="text-xs text-gray-500 font-semibold dark:text-gray-400"
@@ -941,8 +934,8 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
               </div>
             </div>
 
-            <!-- End Time -->
-            <div class="flex flex-col gap-2">
+            <!-- End Time (hidden) -->
+            <div class="flex flex-col gap-2" style="display: none">
               <!-- Spacer to align with weekday headers -->
               <div class="h-5"></div>
               <label class="text-xs text-gray-500 font-semibold dark:text-gray-400">End Time</label>
@@ -1036,7 +1029,7 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         @focus="(e) => (e.target as HTMLInputElement).select()"
         @blur="() => handleBlur(2, endFields, endValues, debouncedUpdateEndFromFields)"
       />
-      <span class="mx-1 text-gray-500 dark:text-gray-400"> </span>
+      <span class="mx-1 text-gray-500 dark:text-gray-400" style="display: none"> </span>
       <input
         ref="endHour"
         :value="endHourVal"
@@ -1045,12 +1038,13 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         maxlength="2"
         placeholder="HH"
         :class="fieldClass"
+        style="display: none"
         @input="(e) => handleInput(e, 3, endFields, endValues)"
         @keydown="(e) => handleKeyDown(e, 3, endFields)"
         @focus="(e) => (e.target as HTMLInputElement).select()"
         @blur="() => handleBlur(3, endFields, endValues, debouncedUpdateEndFromFields)"
       />
-      <span class="text-gray-500 dark:text-gray-400">:</span>
+      <span class="text-gray-500 dark:text-gray-400" style="display: none">:</span>
       <input
         ref="endMinute"
         :value="endMinuteVal"
@@ -1059,6 +1053,7 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
         maxlength="2"
         placeholder="mm"
         :class="fieldClass"
+        style="display: none"
         @input="(e) => handleInput(e, 4, endFields, endValues)"
         @keydown="(e) => handleKeyDown(e, 4, endFields)"
         @focus="(e) => (e.target as HTMLInputElement).select()"

@@ -44,8 +44,8 @@ export const useGroupSummary = (group_id: Ref<number | undefined>) => {
     enabled: computed(() => !!group_id.value), // Only run if group_id is defined
     queryFn: () =>
       fetchGroupSummary({
-        in_start_date: dateInterval.startUTC.value.toISOString(),
-        in_end_date: dateInterval.endUTC.value.toISOString(),
+        in_start_date: dateInterval.start.value.toISOString(),
+        in_end_date: dateInterval.end.value.toISOString(),
         in_group_id: group_id.value || 0,
       }),
     select: (data): GroupSummary => {

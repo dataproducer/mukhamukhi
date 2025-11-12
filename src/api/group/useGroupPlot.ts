@@ -38,8 +38,8 @@ export const useGroupPlot = (
   const params = computed(() => ({
     in_group_id: groupId.value ?? null,
     in_system_id: systemId?.value ?? null,
-    in_start_date: dateInterval.startUTC.value.toISOString(),
-    in_end_date: dateInterval.endUTC.value.toISOString(),
+    in_start_date: dateInterval.start.value.toISOString(),
+    in_end_date: dateInterval.end.value.toISOString(),
     in_time_bucket: dateInterval.bucket.value,
   }))
 
@@ -80,8 +80,8 @@ export const useGroupPlot = (
       groupId,
       systemId,
       'simple',
-      dateInterval.startUTC,
-      dateInterval.endUTC,
+      dateInterval.start,
+      dateInterval.end,
       dateInterval.bucket,
       measure,
       timezone,
@@ -120,8 +120,8 @@ export const useGroupPlot = (
       groupId,
       systemId,
       'detailed',
-      dateInterval.startUTC,
-      dateInterval.endUTC,
+      dateInterval.start,
+      dateInterval.end,
       dateInterval.bucket,
       measure,
       timezone,

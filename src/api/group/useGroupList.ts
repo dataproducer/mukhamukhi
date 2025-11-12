@@ -45,8 +45,8 @@ export const useGroupList = (
       fetchGroupList({
         in_system_id: systemId.value || 0,
         in_group_id: groupId?.value || 0,
-        in_start_date: dateInterval.startUTC.value.toISOString(),
-        in_end_date: dateInterval.endUTC.value.toISOString(),
+        in_start_date: dateInterval.start.value.toISOString(),
+        in_end_date: dateInterval.end.value.toISOString(),
       }),
 
     staleTime: 1000 * 60 * 5, // 5 minutes

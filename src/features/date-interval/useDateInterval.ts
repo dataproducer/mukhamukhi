@@ -152,9 +152,13 @@ export function useDateInterval(options: UseDateIntervalOptions = {}) {
     d.setHours(0, 0, 0, 0)
     return d
   })()
-  const tomorrowStart = new Date(todayStart.getTime() + 24 * 3600 * 1000)
+  const todayEnd = (() => {
+    const d = new Date()
+    d.setHours(23, 59, 0, 0)
+    return d
+  })()
   const resolvedDefaultStart = parseDate(options.defaultStart) ?? todayStart
-  const resolvedDefaultEnd = parseDate(options.defaultEnd) ?? tomorrowStart
+  const resolvedDefaultEnd = parseDate(options.defaultEnd) ?? todayEnd
 
   // Initialize from URL or defaults
   const start = ref<Date>(parseDate(route.query[startKey]) ?? resolvedDefaultStart)
@@ -165,7 +169,8 @@ export function useDateInterval(options: UseDateIntervalOptions = {}) {
   const availableBuckets = computed(() => getAvailableBuckets(rangeHours.value))
 
   // Initialize bucket with validation
-  const initialBucketRaw = parseBucket(route.query[bucketKey]) ?? options.defaultBucket ?? 'daily'
+  const initialBucketRaw =
+    parseBucket(route.query[bucketKey]) ?? options.defaultBucket ?? availableBuckets.value[0]
   const initialBucket = adjustBucket(initialBucketRaw, availableBuckets.value)
   const bucket = ref<TimeBucket>(initialBucket)
 

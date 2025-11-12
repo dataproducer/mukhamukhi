@@ -45,8 +45,8 @@ export const useGroupTrend = (
         fetchTrend<T>(endpoint, {
           in_system_id: systemId.value,
           in_group_id: groupId.value,
-          in_start_date: dateInterval.startUTC.value.toISOString(),
-          in_end_date: dateInterval.endUTC.value.toISOString(),
+          in_start_date: dateInterval.start.value.toISOString(),
+          in_end_date: dateInterval.end.value.toISOString(),
           in_time_bucket: dateInterval.bucket.value,
           ...(includeTimezone && timezone.value ? { tz: timezone.value } : {}),
         }),

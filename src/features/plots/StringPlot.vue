@@ -6,11 +6,11 @@ import { usePlotMeasuresUrlSync } from './hooks'
 import PlotChart from './components/PlotChart.vue'
 
 const labels = {
-  temp: 'Temperature',
-  soc: 'SoC',
-  voltage: 'Voltage',
-  current: 'Current',
-  power: 'Power',
+  temp: 'Temperature (°C)',
+  soc: 'SoC (%)',
+  voltage: 'Voltage (V)',
+  current: 'Current (A)',
+  power: 'Power (kW)',
 }
 
 const route = useRoute()
@@ -54,7 +54,7 @@ const overlayConfig = computed(() => {
     return {
       yAxisLabel: 'String Power (KW)',
       color: '#000',
-      transform: (val: number) => (val || 0) / 1000, // Convert to KW
+      transform: (val: number) => val || 0, // Convert to KW
     }
   }
   return undefined

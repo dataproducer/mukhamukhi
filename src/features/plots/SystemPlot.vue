@@ -7,11 +7,11 @@ import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
 import { useGroupList } from '@/api'
 
 const labels = {
-  temp: 'Temperature',
-  soc: 'SoC',
-  voltage: 'Voltage',
-  current: 'Current',
-  power: 'Power',
+  temp: 'Temperature (°C)',
+  soc: 'SoC (%)',
+  voltage: 'Voltage (V)',
+  current: 'Current (A)',
+  power: 'Power (kW)',
 }
 
 const store = useBreadcrumbsStore()
@@ -67,7 +67,7 @@ const overlayConfig = computed(() => {
     return {
       yAxisLabel: 'System Power (KW)',
       color: '#000',
-      transform: (val: number) => (val || 0) / 1000, // Convert to KW
+      transform: (val: number) => val || 0, // Convert to KW
     }
   }
   return undefined
