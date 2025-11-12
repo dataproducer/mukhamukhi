@@ -64,7 +64,7 @@ const handleLogout = () => {
       >
         {{ initials[0] }}
       </button>
-      <button @click="handleLogout">Logout</button>
+      <button @click="handleLogout" class="dark:text-white">Logout</button>
     </div>
   </header>
 </template>

@@ -206,40 +206,40 @@ const selectSystem = (id: number) => {
       <div class="flex gap-4">
         <DateInterval />
         <BucketDropdown />
-
-        <div class="relative">
-          <Input
-            name="search"
-            label="Search"
-            v-model="search"
-            placeholder="Search"
-            class="h-auto w-[380px] bg-transparent px-2 py-2 pl-12"
-            autocomplete="off"
-          />
-          <div class="absolute left-4 top-[50%] translate-y-[-50%] transform">
-            <Icon name="search" class="h-4 text-foreground" />
-          </div>
-
-          <ul
-            v-if="searchResults?.length"
-            class="blur-overlay absolute left-0 top-full z-10 mt-2 w-full border rounded-md bg-white p-1 shadow-lg"
-          >
-            <li
-              v-for="item in searchResults"
-              :key="item.system_id"
-              @click="selectSystem(item.system_id)"
-              class="cursor-pointer px-2 py-1 text-foreground hover:bg-foreground hover:text-background"
-            >
-              {{ item.system_name }}
-            </li>
-          </ul>
+      </div>
+      <div class="relative">
+        <Input
+          name="search"
+          label="Search"
+          v-model="search"
+          placeholder="Search"
+          class="h-auto w-[380px] bg-transparent px-2 py-2 pl-12"
+          autocomplete="off"
+        />
+        <div class="absolute left-4 top-[50%] translate-y-[-50%] transform">
+          <Icon name="search" class="h-4 text-foreground" />
         </div>
+
+        <ul
+          v-if="searchResults?.length"
+          class="blur-overlay absolute left-0 top-full z-10 mt-2 w-full border rounded-md bg-white p-1 shadow-lg"
+        >
+          <li
+            v-for="item in searchResults"
+            :key="item.system_id"
+            @click="selectSystem(item.system_id)"
+            class="cursor-pointer px-2 py-1 text-foreground hover:bg-foreground hover:text-background"
+          >
+            {{ item.system_name }}
+          </li>
+        </ul>
       </div>
 
-      <div class="flex gap-x-2">
+      <div class="flex items-center gap-4">
         <!-- <button class="aspect-square w-6 text-white">
           <AdjustmentsHorizontalIcon />
         </button> -->
+
         <ToggleFullScreen v-model:isFull="isFull" class="h-6 w-6 text-clover" />
       </div>
     </NavBar>
