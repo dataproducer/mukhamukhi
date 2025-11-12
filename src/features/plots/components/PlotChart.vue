@@ -380,7 +380,7 @@ onUnmounted(() => {
         <PlotInfoModal ref="plotInfoModal" />
       </div>
 
-      <ul class="bordered h-full flex flex-col gap-.5 bg-background p-4">
+      <ul v-if="children.length > 0" class="bordered h-full flex flex-col gap-.5 bg-background p-4">
         <PlotChartListItem
           v-for="(child, index) in children"
           :key="child.id"
