@@ -655,33 +655,35 @@ function onPopoverPointerDownOutside(e: {
 }
 
 // Shortcut functions
-function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
+function applyShortcut(type: 'today' | 'yesterday' | '7days' | '30days') {
   const now = new Date()
   let start: Date
   let end: Date = new Date(now)
 
   switch (type) {
-    case '6hours':
-      start = new Date(now.getTime() - 6 * 60 * 60 * 1000)
+    case 'today':
+      start = new Date(now)
+      start.setHours(0, 0, 0, 0)
+      end.setHours(23, 59, 0, 0)
       break
     case 'yesterday':
       start = new Date(now)
       start.setDate(start.getDate() - 1)
       start.setHours(0, 0, 0, 0)
       end = new Date(start)
-      end.setHours(23, 59, 59, 999)
+      end.setHours(23, 59, 0, 0)
       break
     case '7days':
       start = new Date(now)
       start.setDate(start.getDate() - 7)
       start.setHours(0, 0, 0, 0)
-      end.setHours(23, 59, 59, 999)
+      end.setHours(23, 59, 0, 0)
       break
     case '30days':
       start = new Date(now)
       start.setDate(start.getDate() - 30)
       start.setHours(0, 0, 0, 0)
-      end.setHours(23, 59, 59, 999)
+      end.setHours(23, 59, 0, 0)
       break
   }
 
@@ -908,10 +910,10 @@ function applyShortcut(type: '6hours' | 'yesterday' | '7days' | '30days') {
               <!-- Shortcuts -->
               <div class="w-full flex gap-2 border-t border-gray-200 pt-2 dark:border-gray-700">
                 <button
-                  @click="applyShortcut('6hours')"
+                  @click="applyShortcut('today')"
                   class="flex-1 whitespace-nowrap rounded px-2 py-1 text-xs text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
-                  Last 6 hours
+                  Today
                 </button>
                 <button
                   @click="applyShortcut('yesterday')"

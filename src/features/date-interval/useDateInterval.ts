@@ -70,7 +70,12 @@ function roundToFiveMinutes(d: Date): Date {
   const minutes = out.getMinutes()
   const rounded = Math.round(minutes / 5) * 5
   if (rounded === 60) {
-    out.setHours(out.getHours() + 1, 0, 0, 0)
+    // If it's 23:XX and rounds to 60, keep at 23:59 to avoid rolling to next day
+    if (out.getHours() === 23) {
+      out.setMinutes(59, 0, 0)
+    } else {
+      out.setHours(out.getHours() + 1, 0, 0, 0)
+    }
   } else {
     out.setMinutes(rounded, 0, 0)
   }
@@ -78,14 +83,54 @@ function roundToFiveMinutes(d: Date): Date {
 }
 
 function toQueryValue(d: Date): string {
-  // Format as local time (YYYY-MM-DDTHH:mm) - shorter and represents user's selection
-  const rounded = roundToFiveMinutes(d)
-  const year = rounded.getFullYear()
-  const month = String(rounded.getMonth() + 1).padStart(2, '0')
-  const day = String(rounded.getDate()).padStart(2, '0')
-  const hour = String(rounded.getHours()).padStart(2, '0')
-  const minute = String(rounded.getMinutes()).padStart(2, '0')
-  return `${year}-${month}-${day}T${hour}:${minute}`
+  // Format as date only (YYYY-MM-DD) - time is handled by defaults
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+// Parse date from URL and apply default time (00:00 for start, 23:59 for end)
+function parseDateFromUrl(val: unknown, isEnd: boolean): Date | null {
+  if (val == null) return null
+  if (typeof val === 'string') {
+    // Try parsing date-only format (YYYY-MM-DD)
+    const dateOnlyMatch = val.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+    if (dateOnlyMatch) {
+      const [, year, month, day] = dateOnlyMatch
+      const d = new Date(
+        parseInt(year, 10),
+        parseInt(month, 10) - 1,
+        parseInt(day, 10),
+        isEnd ? 23 : 0,
+        isEnd ? 59 : 0,
+      )
+      return isNaN(d.getTime()) ? null : d
+    }
+    // Try parsing old format with time (YYYY-MM-DDTHH:mm) for backwards compatibility
+    const localMatch = val.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/)
+    if (localMatch) {
+      const [, year, month, day, hour, minute] = localMatch
+      const d = new Date(
+        parseInt(year, 10),
+        parseInt(month, 10) - 1,
+        parseInt(day, 10),
+        parseInt(hour, 10),
+        parseInt(minute, 10),
+      )
+      return isNaN(d.getTime()) ? null : d
+    }
+  }
+  return null
+}
+
+// Compare dates by date portion only (ignoring time)
+function datesEqualByDateOnly(d1: Date, d2: Date): boolean {
+  return (
+    d1.getFullYear() === d2.getFullYear() &&
+    d1.getMonth() === d2.getMonth() &&
+    d1.getDate() === d2.getDate()
+  )
 }
 
 function parseBucket(val: unknown): TimeBucket | null {
@@ -161,8 +206,8 @@ export function useDateInterval(options: UseDateIntervalOptions = {}) {
   const resolvedDefaultEnd = parseDate(options.defaultEnd) ?? todayEnd
 
   // Initialize from URL or defaults
-  const start = ref<Date>(parseDate(route.query[startKey]) ?? resolvedDefaultStart)
-  const end = ref<Date>(parseDate(route.query[endKey]) ?? resolvedDefaultEnd)
+  const start = ref<Date>(parseDateFromUrl(route.query[startKey], false) ?? resolvedDefaultStart)
+  const end = ref<Date>(parseDateFromUrl(route.query[endKey], true) ?? resolvedDefaultEnd)
 
   // Calculate range hours for bucket validation
   const rangeHours = computed(() => getRangeHours(start.value, end.value))
@@ -233,26 +278,24 @@ export function useDateInterval(options: UseDateIntervalOptions = {}) {
   watch(
     () => [route.query[startKey], route.query[endKey], route.query[bucketKey]],
     ([qStart, qEnd, qBucket]) => {
-      const pStart = parseDate(qStart)
-      const pEnd = parseDate(qEnd)
+      const pStart = parseDateFromUrl(qStart, false)
+      const pEnd = parseDateFromUrl(qEnd, true)
       const pBucket = parseBucket(qBucket)
       let startChanged = false
       let endChanged = false
 
-      if (pStart && pStart.getTime() !== start.value.getTime()) {
-        const rounded = roundToFiveMinutes(pStart)
-        // Only update if the rounded date is valid
-        if (!isNaN(rounded.getTime())) {
-          start.value = rounded
+      if (pStart && !datesEqualByDateOnly(pStart, start.value)) {
+        // Only update if the date is valid and different
+        if (!isNaN(pStart.getTime())) {
+          start.value = pStart
           startChanged = true
         }
       }
 
-      if (pEnd && pEnd.getTime() !== end.value.getTime()) {
-        const rounded = roundToFiveMinutes(pEnd)
-        // Only update if the rounded date is valid
-        if (!isNaN(rounded.getTime())) {
-          end.value = rounded
+      if (pEnd && !datesEqualByDateOnly(pEnd, end.value)) {
+        // Only update if the date is valid and different
+        if (!isNaN(pEnd.getTime())) {
+          end.value = pEnd
           endChanged = true
         }
       }
