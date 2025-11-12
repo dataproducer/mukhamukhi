@@ -430,7 +430,16 @@ function selectDate(day: number) {
   if (isSelectingStart.value || !interval.start.value || !interval.end.value) {
     // Set start date - default to 00:00
     const newStart = new Date(selected.getFullYear(), selected.getMonth(), selected.getDate(), 0, 0)
-    interval.setStartDate(newStart)
+
+    // If both dates are already selected, reset end date to match start (clearing end selection)
+    if (interval.start.value && interval.end.value) {
+      // Reset end date to same as start date, effectively clearing the end selection
+      const newEnd = new Date(newStart)
+      newEnd.setHours(23, 59, 0, 0)
+      interval.setRange(newStart, newEnd)
+    } else {
+      interval.setStartDate(newStart)
+    }
     isSelectingStart.value = false
   } else {
     // Set end date - default to 23:59
@@ -442,6 +451,8 @@ function selectDate(day: number) {
       interval.setEndDate(newEnd)
     }
     isSelectingStart.value = true
+    // Close popover after selecting end date
+    isCalendarOpen.value = false
   }
 }
 
@@ -462,17 +473,36 @@ function isInRange(day: number) {
 }
 
 function isInHoverPreview(day: number) {
-  if (!isSelectingStart.value || hoveredDay.value == null) return false
-  const startDate = new Date(
+  if (hoveredDay.value == null) return false
+
+  // If no start date exists, don't show range preview
+  if (!interval.start.value) return false
+
+  // Check if both dates exist and are on different days
+  const startDateOnly = new Date(
     interval.start.value.getFullYear(),
     interval.start.value.getMonth(),
     interval.start.value.getDate(),
   )
+  const endDateOnly = interval.end.value
+    ? new Date(
+        interval.end.value.getFullYear(),
+        interval.end.value.getMonth(),
+        interval.end.value.getDate(),
+      )
+    : null
+
+  // If both dates exist AND they are on different days, only highlight the exact hovered day
+  if (interval.end.value && endDateOnly && startDateOnly.getTime() !== endDateOnly.getTime()) {
+    return day === hoveredDay.value
+  }
+
+  // If only start is selected OR both dates are on the same day (end was reset), show range preview
   const hoveredDate = calendarMonth.value.set('date', hoveredDay.value).toDate()
   const checkDate = calendarMonth.value.set('date', day).toDate()
 
   const [startD, endD] =
-    startDate < hoveredDate ? [startDate, hoveredDate] : [hoveredDate, startDate]
+    startDateOnly < hoveredDate ? [startDateOnly, hoveredDate] : [hoveredDate, startDateOnly]
   const check = new Date(checkDate.getFullYear(), checkDate.getMonth(), checkDate.getDate())
   return check >= startD && check <= endD
 }
@@ -871,7 +901,7 @@ function applyShortcut(type: 'today' | 'yesterday' | '7days' | '30days') {
 
               <!-- Weekday Headers -->
               <div
-                class="grid grid-cols-7 gap-1 text-center text-xs text-gray-500 font-semibold dark:text-gray-400"
+                class="grid grid-cols-7 mx-auto gap-0 text-center text-xs text-gray-500 font-semibold dark:text-gray-400"
               >
                 <span v-for="d in ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']" :key="d">{{
                   d
@@ -879,9 +909,9 @@ function applyShortcut(type: 'today' | 'yesterday' | '7days' | '30days') {
               </div>
 
               <!-- Calendar Days -->
-              <div class="grid grid-cols-7 gap-1 text-center">
+              <div class="grid grid-cols-7 mx-auto gap-0 text-center">
                 <!-- Blank days before month starts -->
-                <div v-for="i in firstDayOfMonth" :key="'pad-' + i" class="h-8 w-8 select-none" />
+                <div v-for="i in firstDayOfMonth" :key="'pad-' + i" class="h-10 w-10 select-none" />
 
                 <!-- Days -->
                 <button
@@ -890,12 +920,13 @@ function applyShortcut(type: 'today' | 'yesterday' | '7days' | '30days') {
                   @click="selectDate(day)"
                   @mouseenter="hoveredDay = day"
                   @mouseleave="hoveredDay = null"
-                  class="h-8 w-8 flex items-center justify-center rounded text-sm font-medium transition-colors"
+                  class="h-10 w-10 flex items-center justify-center text-sm font-medium transition-colors"
                   :class="{
                     'bg-green-600 text-white': isStartDate(day) || isEndDate(day),
                     'bg-green-600/20 text-gray-900 dark:text-gray-100':
                       isInRange(day) && !isStartDate(day) && !isEndDate(day),
-                    'bg-green-600/10 text-gray-800 dark:text-gray-200': isInHoverPreview(day),
+                    'bg-green-600/10 text-gray-800 dark:text-gray-200':
+                      isInHoverPreview(day) && !isStartDate(day) && !isEndDate(day),
                     'bg-transparent text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800':
                       !isInRange(day) &&
                       !isInHoverPreview(day) &&
@@ -1073,5 +1104,40 @@ function applyShortcut(type: 'today' | 'yesterday' | '7days' | '30days') {
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Opera */
+}
+
+/* Ensure calendar grid cells have no spacing between them and fixed column widths */
+.grid.grid-cols-7 {
+  gap: 0 !important;
+  row-gap: 0 !important;
+  column-gap: 0 !important;
+  grid-template-columns: repeat(7, 2.5rem) !important;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Ensure all calendar grid children (buttons, divs, spans) have no spacing */
+.grid.grid-cols-7 > * {
+  margin: 0 !important;
+  width: 2.5rem !important;
+  min-width: 2.5rem !important;
+  max-width: 2.5rem !important;
+}
+
+/* Ensure calendar day buttons touch each other with no gaps or borders */
+.grid.grid-cols-7 button {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  width: 2.5rem !important;
+  min-width: 2.5rem !important;
+  max-width: 2.5rem !important;
+}
+
+/* Remove focus ring that might create visual gaps */
+.grid.grid-cols-7 button:focus {
+  outline: none !important;
+  box-shadow: none !important;
 }
 </style>
