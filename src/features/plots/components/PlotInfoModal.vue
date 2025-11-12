@@ -30,12 +30,12 @@ const gestures: Gesture[] = [
     desc: 'shows every line again',
     video: 'https://storage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
   },
-  {
-    label: 'Shift + drag',
-    desc: 'selects a custom time‑range',
-    video:
-      'https://storage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4',
-  },
+  // {
+  //   label: 'Shift + drag',
+  //   desc: 'selects a custom time‑range',
+  //   video:
+  //     'https://storage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4',
+  // },
 ]
 
 const open = ref(false)
