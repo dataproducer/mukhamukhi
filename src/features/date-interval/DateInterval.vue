@@ -319,11 +319,11 @@ const endValues = [endMonthVal, endDayVal, endYearVal, endHourVal, endMinuteVal]
 
 // Input field class
 const fieldClass =
-  'w-5 h-9 border-0 bg-transparent  text-base text-gray-900 font-medium dark:text-white focus:outline-none focus:ring-0 text-center'
+  'w-5 h-8 border-0 bg-transparent  text-base text-gray-900 font-medium dark:text-white focus:outline-none focus:ring-0 text-center'
 
 // Wrapper class for the combined input
 const wrapperClass =
-  'px-2 inline-flex items-center border border-gray-300 rounded bg-white px-1  text-base dark:border-gray-700 dark:bg-gray-900 focus-within:outline-none focus-within:ring-2 focus-within:ring-blue-500'
+  'h-9 px-2  gap-2 flex items-center border border-gray-300 rounded bg-white  text-base dark:border-gray-700 dark:bg-gray-900 focus-within:outline-none focus-within:ring-2 focus-within:ring-blue-500'
 
 // Handle input and auto-advance
 function handleInput(
@@ -724,86 +724,13 @@ function applyShortcut(type: 'today' | 'yesterday' | '7days' | '30days') {
 <template>
   <div
     ref="rootEl"
-    class="inline-flex items-center gap-4"
+    :class="wrapperClass"
     @focusin="onContainerFocusIn"
     @focusout="onContainerFocusOut"
     @keydown="onContainerKeyDown"
     @input="onContainerInput"
   >
     <!-- Start Date Input -->
-    <div :class="wrapperClass">
-      <input
-        ref="startMonth"
-        :value="startMonthVal"
-        type="text"
-        inputmode="numeric"
-        maxlength="2"
-        placeholder="MM"
-        :class="fieldClass"
-        @input="(e) => handleInput(e, 0, startFields, startValues)"
-        @keydown="(e) => handleKeyDown(e, 0, startFields)"
-        @focus="(e) => (e.target as HTMLInputElement).select()"
-        @blur="() => handleBlur(0, startFields, startValues, debouncedUpdateStartFromFields)"
-      />
-      <span class="text-gray-500 dark:text-gray-400">/</span>
-      <input
-        ref="startDay"
-        :value="startDayVal"
-        type="text"
-        inputmode="numeric"
-        maxlength="2"
-        placeholder="DD"
-        :class="fieldClass"
-        @input="(e) => handleInput(e, 1, startFields, startValues)"
-        @keydown="(e) => handleKeyDown(e, 1, startFields)"
-        @focus="(e) => (e.target as HTMLInputElement).select()"
-        @blur="() => handleBlur(1, startFields, startValues, debouncedUpdateStartFromFields)"
-      />
-      <span class="text-gray-500 dark:text-gray-400">/</span>
-      <input
-        ref="startYear"
-        :value="startYearVal"
-        type="text"
-        inputmode="numeric"
-        maxlength="2"
-        placeholder="YY"
-        :class="fieldClass"
-        @input="(e) => handleInput(e, 2, startFields, startValues)"
-        @keydown="(e) => handleKeyDown(e, 2, startFields)"
-        @focus="(e) => (e.target as HTMLInputElement).select()"
-        @blur="() => handleBlur(2, startFields, startValues, debouncedUpdateStartFromFields)"
-      />
-      <span class="mx-1 text-gray-500 dark:text-gray-400" style="display: none"> </span>
-      <input
-        ref="startHour"
-        :value="startHourVal"
-        type="text"
-        inputmode="numeric"
-        maxlength="2"
-        placeholder="HH"
-        :class="fieldClass"
-        style="display: none"
-        @input="(e) => handleInput(e, 3, startFields, startValues)"
-        @keydown="(e) => handleKeyDown(e, 3, startFields)"
-        @focus="(e) => (e.target as HTMLInputElement).select()"
-        @blur="() => handleBlur(3, startFields, startValues, debouncedUpdateStartFromFields)"
-      />
-      <span class="text-gray-500 dark:text-gray-400" style="display: none">:</span>
-      <input
-        ref="startMinute"
-        :value="startMinuteVal"
-        type="text"
-        inputmode="numeric"
-        maxlength="2"
-        placeholder="mm"
-        :class="fieldClass"
-        style="display: none"
-        @input="(e) => handleInput(e, 4, startFields, startValues)"
-        @keydown="(e) => handleKeyDown(e, 4, startFields)"
-        @focus="(e) => (e.target as HTMLInputElement).select()"
-        @blur="() => handleBlur(4, startFields, startValues, debouncedUpdateStartFromFields)"
-      />
-    </div>
 
     <PopoverRoot v-model:open="isCalendarOpen">
       <PopoverTrigger as-child>
@@ -1019,8 +946,81 @@ function applyShortcut(type: 'today' | 'yesterday' | '7days' | '30days') {
       </PopoverPortal>
     </PopoverRoot>
 
-    <!-- End Date Input -->
-    <div :class="wrapperClass">
+    <div>
+      <input
+        ref="startMonth"
+        :value="startMonthVal"
+        type="text"
+        inputmode="numeric"
+        maxlength="2"
+        placeholder="MM"
+        :class="fieldClass"
+        @input="(e) => handleInput(e, 0, startFields, startValues)"
+        @keydown="(e) => handleKeyDown(e, 0, startFields)"
+        @focus="(e) => (e.target as HTMLInputElement).select()"
+        @blur="() => handleBlur(0, startFields, startValues, debouncedUpdateStartFromFields)"
+      />
+      <span class="text-gray-500 dark:text-gray-400">/</span>
+      <input
+        ref="startDay"
+        :value="startDayVal"
+        type="text"
+        inputmode="numeric"
+        maxlength="2"
+        placeholder="DD"
+        :class="fieldClass"
+        @input="(e) => handleInput(e, 1, startFields, startValues)"
+        @keydown="(e) => handleKeyDown(e, 1, startFields)"
+        @focus="(e) => (e.target as HTMLInputElement).select()"
+        @blur="() => handleBlur(1, startFields, startValues, debouncedUpdateStartFromFields)"
+      />
+      <span class="text-gray-500 dark:text-gray-400">/</span>
+      <input
+        ref="startYear"
+        :value="startYearVal"
+        type="text"
+        inputmode="numeric"
+        maxlength="2"
+        placeholder="YY"
+        :class="fieldClass"
+        @input="(e) => handleInput(e, 2, startFields, startValues)"
+        @keydown="(e) => handleKeyDown(e, 2, startFields)"
+        @focus="(e) => (e.target as HTMLInputElement).select()"
+        @blur="() => handleBlur(2, startFields, startValues, debouncedUpdateStartFromFields)"
+      />
+      <span class="mx-1 text-gray-500 dark:text-gray-400" style="display: none"> </span>
+      <input
+        ref="startHour"
+        :value="startHourVal"
+        type="text"
+        inputmode="numeric"
+        maxlength="2"
+        placeholder="HH"
+        :class="fieldClass"
+        style="display: none"
+        @input="(e) => handleInput(e, 3, startFields, startValues)"
+        @keydown="(e) => handleKeyDown(e, 3, startFields)"
+        @focus="(e) => (e.target as HTMLInputElement).select()"
+        @blur="() => handleBlur(3, startFields, startValues, debouncedUpdateStartFromFields)"
+      />
+      <span class="text-gray-500 dark:text-gray-400" style="display: none">:</span>
+      <input
+        ref="startMinute"
+        :value="startMinuteVal"
+        type="text"
+        inputmode="numeric"
+        maxlength="2"
+        placeholder="mm"
+        :class="fieldClass"
+        style="display: none"
+        @input="(e) => handleInput(e, 4, startFields, startValues)"
+        @keydown="(e) => handleKeyDown(e, 4, startFields)"
+        @focus="(e) => (e.target as HTMLInputElement).select()"
+        @blur="() => handleBlur(4, startFields, startValues, debouncedUpdateStartFromFields)"
+      />
+    </div>
+    <span class="text-gray-500 dark:text-gray-400"> - </span>
+    <div>
       <input
         ref="endMonth"
         :value="endMonthVal"
