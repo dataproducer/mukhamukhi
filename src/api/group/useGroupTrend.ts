@@ -86,11 +86,14 @@ export const useGroupTrend = (
   //       max: item.power_max,
   //     })),
   // )
-  const durationQuery = createQuery<DurationTrendResponse>('get_group_duration_trend', (data) =>
-    data.map((item) => ({
-      date: item.bucket,
-      avg: item.avg_discharge_duration,
-    })),
+  const durationQuery = createQuery<DurationTrendResponse>(
+    'get_group_duration_trend',
+    (data) =>
+      data.map((item) => ({
+        date: item.bucket,
+        avg: item.avg_discharge_duration,
+      })),
+    false,
   )
   const dischargeQuery = createQuery<DischargeTrendResponse>(
     'get_group_discharge_trend',
