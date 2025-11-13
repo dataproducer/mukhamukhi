@@ -323,7 +323,7 @@ const fieldClass =
 
 // Wrapper class for the combined input
 const wrapperClass =
-  'h-9 px-2  gap-2 flex items-center border border-gray-300 rounded bg-white  text-base dark:border-gray-700 dark:bg-gray-900 focus-within:outline-none focus-within:ring-2 focus-within:ring-blue-500'
+  'min-w-[216px] h-9 px-2  gap-2 flex items-center border border-gray-300 rounded bg-white  text-base dark:border-gray-700 dark:bg-gray-900 focus-within:outline-none focus-within:ring-2 focus-within:ring-blue-500'
 
 // Handle input and auto-advance
 function handleInput(
