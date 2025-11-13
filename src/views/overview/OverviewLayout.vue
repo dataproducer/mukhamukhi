@@ -202,12 +202,12 @@ const selectSystem = (id: number) => {
     </div>
 
     <!-- NavBar and search -->
-    <NavBar class="relative z-1 transition">
+    <NavBar class="relative z-10 min-w-[910px] transition">
       <div class="flex gap-4">
         <DateInterval />
-        <BucketDropdown />
+        <!-- <BucketDropdown /> -->
       </div>
-      <div class="relative">
+      <div class="absolute left-1/2 -translate-x-1/2">
         <Input
           name="search"
           label="Search"
