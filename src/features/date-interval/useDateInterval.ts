@@ -149,10 +149,10 @@ function getRangeHours(start: Date | null | undefined, end: Date | null | undefi
 }
 
 function getAvailableBuckets(rangeHours: number): TimeBucket[] {
-  if (rangeHours <= 48) {
+  if (rangeHours <= 72) {
     // Minute: allowed only if range ≤ 24 hours
     return ['minute', 'hourly', 'daily']
-  } else if (rangeHours <= 3 * 24) {
+  } else if (rangeHours <= 7 * 24) {
     // Hourly: allowed only if range ≤ 3 days (72 hours)
     return ['hourly', 'daily']
   } else if (rangeHours <= 90 * 24) {
