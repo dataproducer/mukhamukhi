@@ -81,7 +81,7 @@ const headers = computed(() => {
     <!-- <DateRange /> -->
     <SwitchView :views="['table', `trend`]" />
   </NavBar>
-  <FlexLayout class="contained flex-grow gap-9 pt-8">
+  <FlexLayout class="contained grow gap-9 pt-8">
     <div class="w-full flex gap-4">
       <SystemsCard
         :systems="summary?.count_system"

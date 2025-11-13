@@ -222,7 +222,7 @@ const pbuPalette = [
 <template>
   <!-- Main Content -->
   <main class="flex flex-1 overflow-auto bg-white">
-    <div class="flex-grow">
+    <div class="grow">
       <div id="plotly-container" class="h-full w-full"></div>
     </div>
     <div>

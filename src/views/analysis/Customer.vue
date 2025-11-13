@@ -103,7 +103,7 @@ const overlayOptionsForSelect = computed(
     </div>
     <SwitchView :views="['table', 'trend', 'plot']" />
   </NavBar>
-  <FlexLayout class="contained flex-grow gap-9 pt-8">
+  <FlexLayout class="contained grow gap-9 pt-8">
     <div class="w-full flex gap-4 overflow-hidden" v-if="view !== 'plot'">
       <SystemsCard
         :systems="summary?.count_system"
@@ -152,7 +152,7 @@ const overlayOptionsForSelect = computed(
       />
     </div>
 
-    <div class="w-full flex flex-grow flex-col overflow-hidden">
+    <div class="w-full flex grow flex-col overflow-hidden">
       <FullTableTrend
         v-if="view === 'table'"
         :data="list || []"
@@ -193,7 +193,7 @@ const overlayOptionsForSelect = computed(
 
       <TrendChart
         v-if="view === 'trend'"
-        class="max-h-full flex-grow overflow-hidden"
+        class="max-h-full grow overflow-hidden"
         :data="trends"
         :measurements="['temp', 'soc', 'discharge_duration', 'energy_discharged']"
         :is-loading="isTrendsLoading"

@@ -12,7 +12,7 @@ import MainHeader from '@/features/main-header/MainHeader.vue'
 <template>
   <div class="relative h-screen max-h-screen min-h-[1024px] flex flex-col overflow-hidden">
     <main-header />
-    <main class="flex flex-grow flex-col overflow-hidden">
+    <main class="flex grow flex-col overflow-hidden">
       <!-- TODO: Transitions? -->
       <router-view />
     </main>

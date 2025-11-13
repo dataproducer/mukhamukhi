@@ -22,7 +22,7 @@ const getIcon = (view: View) => `${view}-view`
       v-for="$view in allViews"
       @click="switchView.setView($view)"
       :key="$view"
-      class="text-clover transition-all disabled:cursor-not-allowed dark:text-eos-greenery disabled:text-zinc"
+      class="text-clover transition-all disabled:cursor-not-allowed dark:text-eos-greenery disabled:text-zinc dark:disabled:text-zinc"
       :class="{ 'opacity-50': switchView.view.value !== $view && availableViews.length !== 1 }"
       :aria-label="`Switch to ${$view} view`"
       :aria-pressed="switchView.view.value === $view || availableViews.length === 1"

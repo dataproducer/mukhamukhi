@@ -32,7 +32,7 @@ const headers = [
 const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
 </script>
 <template>
-  <FlexLayout class="flex-grow gap-4">
+  <FlexLayout class="grow gap-4">
     <div class="min-h-[169px] w-full flex gap-4 overflow-hidden" v-if="view !== 'plot'">
       <TempCard
         :temp="summary?.avg_temp"
@@ -70,7 +70,7 @@ const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
         class="w-[20%] flex-1"
       />
     </div>
-    <div class="w-full flex flex-grow flex-col overflow-hidden">
+    <div class="w-full flex grow flex-col overflow-hidden">
       <FullDataTable
         v-if="view === 'table' && pbuList !== undefined"
         :data="pbuList"
@@ -103,7 +103,7 @@ const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
 
       <TrendChart
         v-if="view === 'trend'"
-        class="max-h-full flex-grow overflow-hidden"
+        class="max-h-full grow overflow-hidden"
         :data="trends"
         :is-loading="isTrendsLoading"
         :measurements="['temp', 'soc', 'voltage', 'power']"

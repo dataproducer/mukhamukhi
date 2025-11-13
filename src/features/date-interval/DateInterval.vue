@@ -850,9 +850,9 @@ function applyShortcut(type: 'today' | 'yesterday' | '7days' | '30days') {
                   class="h-10 w-10 flex items-center justify-center text-sm font-medium transition-colors"
                   :class="{
                     'bg-green-600 text-white': isStartDate(day) || isEndDate(day),
-                    'bg-green-600/20 text-gray-900 dark:text-gray-100':
+                    'bg-green-600/[0.2] text-gray-900 dark:text-gray-100':
                       isInRange(day) && !isStartDate(day) && !isEndDate(day),
-                    'bg-green-600/10 text-gray-800 dark:text-gray-200':
+                    'bg-green-600/[0.1] text-gray-800 dark:text-gray-200':
                       isInHoverPreview(day) && !isStartDate(day) && !isEndDate(day),
                     'bg-transparent text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800':
                       !isInRange(day) &&

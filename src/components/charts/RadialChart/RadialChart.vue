@@ -2,14 +2,11 @@
 import { computed, ref } from 'vue'
 import { greenery, forest, pear, clover } from '@/config/colors'
 
-
 import { useDarkMode } from '@/composables/useDarkMode'
 const { isDark } = useDarkMode()
 
-// import uno from '@/../uno.config'
-// const colors = (uno as { theme?: { colors: Record<string, string> } }).theme?.colors
+// Note: UnoCSS config removed - migrated to Tailwind CSS 4
 const trackColor = computed(() => (isDark.value ? '#FFFFFF' : '#777777'))
-
 
 const series = ref([44, 55, 83])
 

@@ -26,7 +26,7 @@ provideLoadingState(computed(() => props.isLoading))
         <slot name="toggle"></slot>
         <div class="mt-2"><slot name="stats"></slot></div>
       </div>
-      <div class="flex-grow">
+      <div class="grow">
         <slot name="chart"></slot>
       </div>
     </div>

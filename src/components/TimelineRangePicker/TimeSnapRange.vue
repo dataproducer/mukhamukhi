@@ -208,7 +208,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative w-full flex-grow">
+  <div class="relative w-full grow">
     <TimeSnapTimeline :start="start" :end="end" />
     <div class="absolute inset-0 flex items-end">
       <SnapWindow :zone-labels="props.zoneLabels" @zone-change="handleZoneChange" />

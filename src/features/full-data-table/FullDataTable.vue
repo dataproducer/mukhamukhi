@@ -37,13 +37,13 @@ const slots = instance?.slots || {}
 </script>
 
 <template>
-  <div class="w-full flex flex-grow flex-col overflow-hidden">
+  <div class="w-full flex grow flex-col overflow-hidden">
     <div>
       <slot name="filter">
         <DataTableFilter @filter="setFilter" @reset="resetFilter" />
       </slot>
     </div>
-    <div class="mt-6 flex-grow overflow-hidden">
+    <div class="mt-6 grow overflow-hidden">
       <div class="h-full overflow-auto">
         <DataTable
           :data="filteredRecords"

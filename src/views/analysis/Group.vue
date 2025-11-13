@@ -38,7 +38,7 @@ const headers = [
 ]
 </script>
 <template>
-  <FlexLayout class="flex-grow gap-9">
+  <FlexLayout class="grow gap-9">
     <div class="min-h-[169px] w-full flex gap-4 overflow-hidden" v-if="view !== 'plot'">
       <!-- <GroupCard
         child_group_name="Strings"
@@ -87,7 +87,7 @@ const headers = [
       /> -->
     </div>
 
-    <div class="w-full flex flex-grow flex-col overflow-hidden">
+    <div class="w-full flex grow flex-col overflow-hidden">
       <FullTableTrend
         v-if="view === 'table'"
         :data="list || []"
@@ -130,7 +130,7 @@ const headers = [
 
       <TrendChart
         v-if="view === 'trend'"
-        class="max-h-full flex-grow overflow-hidden"
+        class="max-h-full grow overflow-hidden"
         :data="trends"
         :is-loading="isTrendsLoading"
         :measurements="

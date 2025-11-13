@@ -40,10 +40,10 @@ const handleLogout = () => {
         class="flex cursor-pointer items-center font-bold underline-transparent"
       >
         <div
-          class="h-full flex items-center border-b-2 px-7 hover:(border-eos-greenery)"
+          class="h-full flex items-center border-b-2 px-7 hover:border-eos-greenery"
           :class="
             isActive
-              ? 'border-eos-greenery dark:(border-transparent text-white)'
+              ? 'border-eos-greenery dark:border-transparent dark:text-white'
               : 'border-transparent'
           "
         >

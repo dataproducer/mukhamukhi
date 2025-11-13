@@ -1,19 +1,19 @@
-/* src/assets/css/global.css */
+@import 'tailwindcss';
 
 @font-face {
   font-family: 'UniNeue';
   src:
     url('/fonts/unineue-thin-webfont.woff2') format('woff2'),
     url('/fonts/unineue-thin-webfont.woff') format('woff');
-  font-weight: 100;
-  font-style: normal;
+  font-weight: thin;
+  font-style: regular;
 }
 @font-face {
   font-family: 'UniNeue';
   src:
     url('/fonts/unineue-thinitalic-webfont.woff2') format('woff2'),
     url('/fonts/unineue-thinitalic-webfont.woff') format('woff');
-  font-weight: 100;
+  font-weight: thin;
   font-style: italic;
 }
 
@@ -22,7 +22,7 @@
   src:
     url('/fonts/unineue-black-webfont.woff2') format('woff2'),
     url('/fonts/unineue-black-webfont.woff') format('woff');
-  font-weight: 900;
+  font-weight: black;
   font-style: normal;
 }
 
@@ -31,7 +31,7 @@
   src:
     url('/fonts/unineue-blackitalic-webfont.woff2') format('woff2'),
     url('/fonts/unineue-blackitalic-webfont.woff') format('woff');
-  font-weight: 900;
+  font-weight: black;
   font-style: italic;
 }
 
@@ -40,7 +40,7 @@
   src:
     url('/fonts/unineue-bold-webfont.woff2') format('woff2'),
     url('/fonts/unineue-bold-webfont.woff') format('woff');
-  font-weight: 700;
+  font-weight: bold;
   font-style: normal;
 }
 
@@ -49,7 +49,7 @@
   src:
     url('/fonts/unineue-bolditalic-webfont.woff2') format('woff2'),
     url('/fonts/unineue-bolditalic-webfont.woff') format('woff');
-  font-weight: 700;
+  font-weight: bold;
   font-style: italic;
 }
 
@@ -58,7 +58,7 @@
   src:
     url('/fonts/unineue-book-webfont.woff2') format('woff2'),
     url('/fonts/unineue-book-webfont.woff') format('woff');
-  font-weight: 400;
+  font-weight: book;
   font-style: normal;
 }
 
@@ -67,7 +67,7 @@
   src:
     url('/fonts/unineue-bookitalic-webfont.woff2') format('woff2'),
     url('/fonts/unineue-bookitalic-webfont.woff') format('woff');
-  font-weight: 400;
+  font-weight: book;
   font-style: italic;
 }
 
@@ -76,7 +76,7 @@
   src:
     url('/fonts/unineue-heavy-webfont.woff2') format('woff2'),
     url('/fonts/unineue-heavy-webfont.woff') format('woff');
-  font-weight: 800;
+  font-weight: heavy;
   font-style: normal;
 }
 
@@ -85,7 +85,7 @@
   src:
     url('/fonts/unineue-heavyitalic-webfont.woff2') format('woff2'),
     url('/fonts/unineue-heavyitalic-webfont.woff') format('woff');
-  font-weight: 800;
+  font-weight: heavy;
   font-style: italic;
 }
 
@@ -94,7 +94,7 @@
   src:
     url('/fonts/unineue-light-webfont.woff2') format('woff2'),
     url('/fonts/unineue-light-webfont.woff') format('woff');
-  font-weight: 300;
+  font-weight: light;
   font-style: normal;
 }
 
@@ -103,7 +103,7 @@
   src:
     url('/fonts/unineue-lightitalic-webfont.woff2') format('woff2'),
     url('/fonts/unineue-lightitalic-webfont.woff') format('woff');
-  font-weight: 300;
+  font-weight: light;
   font-style: italic;
 }
 
@@ -112,7 +112,7 @@
   src:
     url('/fonts/unineue-regular-webfont.woff2') format('woff2'),
     url('/fonts/unineue-regular-webfont.woff') format('woff');
-  font-weight: 400;
+  font-weight: normal;
   font-style: normal;
 }
 @font-face {
@@ -120,13 +120,25 @@
   src:
     url('/fonts/unineue-regularitalic-webfont.woff2') format('woff2'),
     url('/fonts/unineue-regularitalic-webfont.woff') format('woff');
-  font-weight: 400;
+  font-weight: normal;
   font-style: italic;
 }
 
 body {
-  @apply font-sans;
+  font-family: 'UniNeue', sans-serif;
   margin: 0;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+/* Skeleton helper: make all descendant content transparent while preserving layout */
+.skeleton-contents * {
+  opacity: 0 !important;
+}
+
+/* Prevent text color bleed-through during skeleton state */
+.skeleton-contents {
+  color: transparent !important;
 }
 
 /* THEME */
@@ -134,7 +146,8 @@ body {
   /* EOS */
   --eos-greenery: 84.1 100% 40%; /* 7ACC00 */
   --eos-forest: 163 75% 15.7%; /* 0A4635 */
-  --clover: #009a44: --pear: 64.6 100% 43.5%; /* CDDE00 */
+  --clover: 121.6 100% 30.2%; /* 009A43  */
+  --pear: 64.6 100% 43.5%; /* CDDE00 */
   --white: 0 0% 100%; /* FFFFFF */
   --black: 0 0% 0%; /* 000000 */
   --midnight: 0 0% 32.9%; /* 545454 */
@@ -189,6 +202,77 @@ body {
   --accent-foreground: var(--black);
 }
 
+.dark {
+  --background: var(--dark-background);
+  --foreground: var(--titanium);
+}
+
+@theme inline {
+  /* Custom font family */
+  --font-family-sans: 'UniNeue', sans-serif;
+
+  /* Custom colors - using CSS variables */
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-eos-greenery: hsl(var(--eos-greenery));
+  --color-eos-forest: hsl(var(--eos-forest));
+  --color-clover: hsl(var(--clover));
+  --color-pear: hsl(var(--pear));
+  --color-white: hsl(var(--white));
+  --color-black: hsl(var(--black));
+  --color-midnight: hsl(var(--midnight));
+  --color-zinc: hsl(var(--zinc));
+  --color-titanium: hsl(var(--titanium));
+  --color-mist: hsl(var(--mist));
+  --color-primary: hsl(var(--clover));
+  --color-primary-foreground: hsl(var(--white));
+  --color-secondary: hsl(var(--eos-forest));
+  --color-secondary-foreground: hsl(var(--white));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--white));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--black));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-outline: #ff0000;
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  /* Custom ring width */
+  --ring-width: 1px;
+  --ring-color: #d1d5db;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px #d1d5db;
+}
+
+.contained {
+  @apply px-11;
+}
+.bordered {
+  @apply border border-titanium border-solid;
+}
+.skeleton {
+  @apply bg-gray-200 animate-pulse;
+}
+.dark .skeleton {
+  @apply bg-gray-500;
+}
+.blur-overlay {
+  @apply bg-white/35 backdrop-blur-md;
+}
+.dark .blur-overlay {
+  @apply bg-[rgb(10,70,53)]/35 backdrop-blur-md;
+}
+
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.3s ease;
@@ -202,13 +286,11 @@ body {
   opacity: 1;
 }
 
-button {
-  background-color: transparent;
-}
-
-.dark {
-  --background: var(--dark-background);
-  --foreground: var(--titanium);
+@layer base {
+  button {
+    background-color: transparent;
+    cursor: pointer;
+  }
 }
 
 /* Scrollbar Styles */
@@ -231,4 +313,76 @@ button {
   /* Firefox */
   scrollbar-width: thin;
   scrollbar-color: #cdde00 transparent;
+}
+
+.dark #plotly-container {
+  background-color: #353331 !important;
+}
+/* keep every group on the same row */
+.js-plotly-plot .modebar {
+  left: 100px !important; /* anchor to the left edge           */
+  right: auto !important; /* cancel Plotly’s default right:2px */
+  justify-content: flex-start; /* keep buttons flush-left   */
+  /* optional – keep one row */
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow: visible !important;
+  padding-left: 40px;
+}
+
+/* make each inner “group” flex as well, just in case */
+.js-plotly-plot .modebar-group {
+  display: flex !important;
+}
+.js-plotly-plot .plotly [data-title]::before,
+.js-plotly-plot .plotly [data-title]::after {
+  left: 4px; /* anchor near the button’s left edge   */
+  transform: none; /* remove Plotly’s 50% centering shift  */
+  margin-right: 0; /* <-- cancel Plotly’s -18 px offset    */
+  right: auto !important; /* cancel Plotly’s right:12px            */
+}
+
+/* Tooltip arrow */
+.js-plotly-plot .modebar-btn::before {
+  left: 14px; /* ½ the button width keeps the arrow centred */
+  right: auto; /* stop using "right: 12px"                    */
+  transform: none;
+  margin-right: 0;
+}
+
+/* Modebar button colors - Light mode */
+.js-plotly-plot .modebar-btn {
+  color: #545454 !important;
+  background-color: rgba(255, 255, 255, 0.8) !important;
+  border-color: transparent !important;
+  height: 24px !important;
+  width: 24px !important;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.js-plotly-plot .modebar-btn .icon path {
+  fill: #545454 !important;
+}
+
+.js-plotly-plot .modebar-btn:hover .icon path,
+.js-plotly-plot .modebar-btn.active .icon path {
+  fill: #7acc00 !important;
+}
+
+.dark .js-plotly-plot .modebar-btn {
+  color: #ffffff !important;
+  background-color: #353331 !important;
+  border-color: transparent !important;
+}
+
+.dark .js-plotly-plot .modebar-btn .icon path {
+  fill: #ffffff !important;
+}
+
+.dark .js-plotly-plot .modebar-btn:hover .icon path,
+.dark .js-plotly-plot .modebar-btn.active .icon path {
+  fill: #7acc00 !important;
 }

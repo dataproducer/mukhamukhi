@@ -7,7 +7,7 @@ withDefaults(
     color?: string
   }>(),
   {
-    color: 'text-midnight dark:(text-white)',
+    color: 'text-midnight dark:text-white',
   },
 )
 

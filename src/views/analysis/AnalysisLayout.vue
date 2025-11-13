@@ -9,7 +9,7 @@ const layout = computed(() => route.meta.layout)
 </script>
 <template>
   <Breadcrumbs />
-  <div class="max-h-full flex flex-grow flex-col overflow-hidden pb-8">
+  <div class="max-h-full flex grow flex-col overflow-hidden pb-8">
     <Leaf v-if="layout === 'Leaf'">
       <router-view />
     </Leaf>

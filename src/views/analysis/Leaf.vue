@@ -187,14 +187,14 @@ const handleButtonClick = (value: number, level: Level) => {
     <!-- Vertical Toggle Button -->
     <button
       @click="isSidebarOpen = !isSidebarOpen"
-      class="relative h-full w-3 bg-gray-200 text-black transition hover:bg-gray-100"
+      class="relative h-full w-3 bg-gray-200 dark:bg-clover text-black transition hover:bg-gray-100 dark:hover:bg-clover/80 dark:text-white"
     >
       <span class="block whitespace-nowrap text-xs font-bold -rotate-90">
         <ChevronIcon class="h-2 w-2 transition-all" :class="!isSidebarOpen && 'rotate-180'" />
       </span>
     </button>
 
-    <FlexLayout class="ml-8 flex-grow gap-4" horizontal>
+    <FlexLayout class="ml-8 grow gap-4" horizontal>
       <RouterView />
     </FlexLayout>
   </div>

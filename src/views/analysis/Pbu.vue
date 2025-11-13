@@ -23,7 +23,7 @@ const { data: summary, isLoading: isSummaryLoading } = usePbuSummary(stringId, p
 const { trends, isLoading: isTrendsLoading } = usePbuTrends(pbuId, stringId)
 </script>
 <template>
-  <FlexLayout class="flex-grow gap-4">
+  <FlexLayout class="grow gap-4">
     <div class="min-h-[169px] w-full flex gap-4 overflow-hidden">
       <TempCard
         :temp="summary?.avg_temp"
@@ -52,7 +52,7 @@ const { trends, isLoading: isTrendsLoading } = usePbuTrends(pbuId, stringId)
     </div>
 
     <TrendChart
-      class="max-h-full flex-grow overflow-hidden"
+      class="max-h-full grow overflow-hidden"
       :data="trends"
       :is-loading="isTrendsLoading"
       :measurements="['temp', 'soc', 'voltage', 'power']"

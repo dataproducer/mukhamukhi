@@ -192,7 +192,7 @@ const chartOptions = computed(() => {
       </Button>
       <Switch v-model:checked="showDots" class="ml-auto"> Show Dots</Switch>
     </div>
-    <div id="chart" class="flex-grow pt-5">
+    <div id="chart" class="grow pt-5">
       <div class="skeleton h-full" v-if="props.isLoading" />
       <apexchart
         type="line"

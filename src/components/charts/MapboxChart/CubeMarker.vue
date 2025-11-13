@@ -6,17 +6,17 @@ const props = defineProps<{
 }>()
 
 const shadowClass = computed(() => ({
-  'bg-green': props.status === 'green',
-  'bg-red': props.status === 'red',
-  'bg-yellow-300': props.status === 'yellow',
-  'bg-blue-300': props.status === 'blue',
+  'bg-green-500/70': props.status === 'green',
+  'bg-red-500/70': props.status === 'red',
+  'bg-yellow-300/70': props.status === 'yellow',
+  'bg-blue-300/70': props.status === 'blue',
 }))
 </script>
 
 <template>
   <div class="marker-container">
     <CubeIcon class="z-1" />
-    <div class="oval-shadow z-0 bg-opacity-[.7]" :class="shadowClass"></div>
+    <div class="oval-shadow z-0" :class="shadowClass"></div>
   </div>
 </template>
 

@@ -9,9 +9,7 @@ import { vOnClickOutside } from '@vueuse/components'
 import App from './App.vue'
 import router from './router'
 
-import 'uno.css'
-// import '@unocss/reset/eric-meyer.css'
-import '@unocss/reset/tailwind-compat.css'
+import '@/assets/css/tailwind.css'
 import '@/assets/css/global.css'
 import { vSkeleton } from '@/directives/skeleton'
 

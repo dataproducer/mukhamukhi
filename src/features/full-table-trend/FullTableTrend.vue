@@ -36,7 +36,7 @@ const { view } = useSwitchView()
 </script>
 
 <template>
-  <div class="w-full flex flex-grow flex-col overflow-hidden">
+  <div class="w-full flex grow flex-col overflow-hidden">
     <div class="h-10 flex items-center justify-between">
       <slot name="filter">
         <transition name="fade" mode="out-in">
@@ -50,9 +50,9 @@ const { view } = useSwitchView()
     </div>
 
     <transition name="fade" mode="out-in">
-      <div v-if="view === 'table'" class="mt-6 flex-grow overflow-hidden">
+      <div v-if="view === 'table'" class="mt-6 grow overflow-hidden">
         <div class="h-full flex flex-col overflow-hidden">
-          <div class="flex-grow overflow-hidden">
+          <div class="grow overflow-hidden">
             <div class="h-full overflow-auto">
               <DataTable
                 :data="filteredRecords"
@@ -80,7 +80,7 @@ const { view } = useSwitchView()
         </div>
       </div>
       <template v-else>
-        <div class="mt-6 max-h-full flex-grow overflow-hidden">
+        <div class="mt-6 max-h-full grow overflow-hidden">
           <slot name="trend"></slot>
         </div>
       </template>

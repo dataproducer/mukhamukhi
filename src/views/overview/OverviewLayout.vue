@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { formatBucketDateTime } from '@/utils/date'
 import { type SystemStatusColor } from '@/components/charts/MapboxChart/OverviewChartMap.vue'
 import DateInterval from '@/features/date-interval/DateInterval.vue'
-import BucketDropdown from '@/features/date-interval/BucketDropdown.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -195,7 +194,7 @@ const selectSystem = (id: number) => {
 </script>
 
 <template>
-  <div class="relative max-h-full flex flex-grow flex-col">
+  <div class="relative max-h-full flex grow flex-col">
     <!-- map background -->
     <div class="absolute inset-0 z-0">
       <OverviewChartMap ref="mapRef" :map-info="mapInfo" @click="handleMapClick" />
@@ -306,7 +305,7 @@ const selectSystem = (id: number) => {
             >View Report</RouterLink
           >
         </div>
-        <div class="flex-grow overflow-auto">
+        <div class="grow overflow-auto">
           <div class="h-full">
             <MirrorBarChart :series="series" :categories="categories" />
           </div>
@@ -337,7 +336,7 @@ const selectSystem = (id: number) => {
     <!-- system card-->
     <!-- h-[514px]-->
     <div
-      class="bordered blur-overlay absolute right-[-392px] top-[68px] w-[392px] flex-grow px-6 py-6 transition-all"
+      class="bordered blur-overlay absolute right-[-392px] top-[68px] w-[392px] grow px-6 py-6 transition-all"
       :class="!isFull && system_id && 'translate-x-[-432px]'"
     >
       <div class="flex flex-none items-center justify-start gap-2">

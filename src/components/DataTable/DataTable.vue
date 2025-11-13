@@ -119,7 +119,7 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
           v-for="header in resolvedHeaders"
           :key="header.key"
           @click="header.sortByKey !== null && sortTable(header.sortByKey ?? header.key)"
-          class="bg-gray-50 p-4 dark:(backdrop-blur-md bg-[rgb(10,70,53)] bg-opacity-[.35])"
+          class="bg-gray-50 p-4 dark:backdrop-blur-md dark:bg-[rgb(10,70,53)]/35"
           :class="{
             'cursor-pointer': header.sortByKey !== null,
             'hidden sm:table-cell': props.hideOnMobile?.includes(header.key),

@@ -3,7 +3,8 @@ import vueTsEslintConfig from '@vue/eslint-config-typescript'
 // import pluginVitest from '@vitest/eslint-plugin'
 // import pluginPlaywright from 'eslint-plugin-playwright'
 import skipFormatting from '@vue/eslint-config-prettier/skip-formatting'
-import unocss from '@unocss/eslint-config/flat'
+// Note: eslint-plugin-tailwindcss doesn't support Tailwind 4 yet
+// import tailwindcss from 'eslint-plugin-tailwindcss'
 
 export default [
   {
@@ -30,7 +31,9 @@ export default [
   // },
 
   skipFormatting,
-  unocss,
+  // Note: Tailwind ESLint plugin disabled - doesn't support Tailwind 4 yet
+  // Will re-enable when eslint-plugin-tailwindcss adds Tailwind 4 support
+  // ...tailwindcss.configs['flat/recommended'],
   {
     name: 'app/custom-rules',
     rules: {
@@ -55,8 +58,9 @@ export default [
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       'no-debugger': 'warn',
 
-      'unocss/order': 'warn',
+      // Tailwind rules disabled until plugin supports Tailwind 4
       // 'tailwindcss/classnames-order': 'warn',
+      // 'tailwindcss/no-custom-classname': 'off',
     },
     // settings: {
     //   tailwindcss: {

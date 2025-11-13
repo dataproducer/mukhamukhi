@@ -347,33 +347,33 @@ onUnmounted(() => {
 
 <template>
   <!-- Main Content -->
-  <main class="flex flex-1 overflow-auto bg-white">
-    <div class="relative flex-grow overflow-hidden">
+  <main class="relative flex flex-1 overflow-auto bg-white">
+    <transition name="fade">
+      <div
+        v-if="isLoading"
+        class="absolute inset-0 flex flex-col items-center justify-center blur-overlay z-200"
+      >
+        <svg class="animate-spin mb-4" width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <circle
+            cx="24"
+            cy="24"
+            r="20"
+            class="stroke-eos-greenery"
+            stroke-width="4"
+            opacity="0.2"
+          />
+          <path
+            d="M44 24a20 20 0 0 0-20-20"
+            class="stroke-eos-greenery"
+            stroke-width="4"
+            stroke-linecap="round"
+          />
+        </svg>
+        <div class="text-lg text-eos-greenery font-semibold">Loading data...</div>
+      </div>
+    </transition>
+    <div class="relative grow overflow-hidden">
       <div id="plotly-container" class="h-full w-full" ref="plotlyContainerRef"></div>
-      <transition name="fade">
-        <div
-          v-if="isLoading"
-          class="backdrop-blur-sm absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/70"
-        >
-          <svg class="animate-spin mb-4" width="48" height="48" viewBox="0 0 48 48" fill="none">
-            <circle
-              cx="24"
-              cy="24"
-              r="20"
-              class="stroke-eos-greenery"
-              stroke-width="4"
-              opacity="0.2"
-            />
-            <path
-              d="M44 24a20 20 0 0 0-20-20"
-              class="stroke-eos-greenery"
-              stroke-width="4"
-              stroke-linecap="round"
-            />
-          </svg>
-          <div class="text-lg text-eos-greenery font-semibold">Loading data...</div>
-        </div>
-      </transition>
     </div>
     <div class="relative">
       <div class="absolute top-2 z-20 flex gap-2 -left-10">
