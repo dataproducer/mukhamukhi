@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/vue-query'
 import { computed, type Ref } from 'vue'
 import api from '../api'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
+import dayjs from '@/lib/dayjs'
 
 export type GroupList = {
   count_string: number
@@ -45,8 +46,8 @@ export const useGroupList = (
       fetchGroupList({
         in_system_id: systemId.value || 0,
         in_group_id: groupId?.value || 0,
-        in_start_date: dateInterval.start.value.toISOString(),
-        in_end_date: dateInterval.end.value.toISOString(),
+        in_start_date: dayjs(dateInterval.start.value).format('YYYY-MM-DDTHH:mm:ss'),
+        in_end_date: dayjs(dateInterval.end.value).format('YYYY-MM-DDTHH:mm:ss'),
       }),
 
     staleTime: 1000 * 60 * 5, // 5 minutes

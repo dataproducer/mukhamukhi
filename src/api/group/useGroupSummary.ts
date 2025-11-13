@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/vue-query'
 import { computed, type Ref } from 'vue'
 import api from '../api'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
+import dayjs from '@/lib/dayjs'
 
 export type GroupSummary = {
   count_string: number
@@ -44,8 +45,8 @@ export const useGroupSummary = (group_id: Ref<number | undefined>) => {
     enabled: computed(() => !!group_id.value), // Only run if group_id is defined
     queryFn: () =>
       fetchGroupSummary({
-        in_start_date: dateInterval.start.value.toISOString(),
-        in_end_date: dateInterval.end.value.toISOString(),
+        in_start_date: dayjs(dateInterval.start.value).format('YYYY-MM-DDTHH:mm:ss'),
+        in_end_date: dayjs(dateInterval.end.value).format('YYYY-MM-DDTHH:mm:ss'),
         in_group_id: group_id.value || 0,
       }),
     select: (data): GroupSummary => {

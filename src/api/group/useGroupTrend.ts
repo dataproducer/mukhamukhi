@@ -22,15 +22,9 @@ export const useGroupTrend = (
   groupId: Ref<number | undefined>,
 ) => {
   const dateInterval = useDateInterval()
-  const timezone = computed(() =>
-    dateInterval.bucket.value === 'daily' ? dayjs.tz.guess() : undefined,
-  )
+  const timezone = computed(() => dayjs.tz.guess())
 
-  const createQuery = <T extends TrendResponse>(
-    endpoint: string,
-    select: SelectTrend<T>,
-    includeTimezone = false,
-  ) => {
+  const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
     return useQuery<T[], unknown, TrendItem[]>({
       queryKey: [
         endpoint,
@@ -39,16 +33,16 @@ export const useGroupTrend = (
         dateInterval.bucket,
         dateInterval.start,
         dateInterval.end,
-        ...(includeTimezone ? [timezone] : []),
+        timezone,
       ],
       queryFn: () =>
         fetchTrend<T>(endpoint, {
           in_system_id: systemId.value,
           in_group_id: groupId.value,
-          in_start_date: dateInterval.start.value.toISOString(),
-          in_end_date: dateInterval.end.value.toISOString(),
+          in_start_date: dayjs(dateInterval.start.value).format('YYYY-MM-DDTHH:mm:ss'),
+          in_end_date: dayjs(dateInterval.end.value).format('YYYY-MM-DDTHH:mm:ss'),
           in_time_bucket: dateInterval.bucket.value,
-          ...(includeTimezone && timezone.value ? { tz: timezone.value } : {}),
+          tz: timezone.value,
         }),
       select,
       enabled: computed(() => !!groupId.value), // Only run if both systemId and groupId are truthy
@@ -86,23 +80,17 @@ export const useGroupTrend = (
   //       max: item.power_max,
   //     })),
   // )
-  const durationQuery = createQuery<DurationTrendResponse>(
-    'get_group_duration_trend',
-    (data) =>
-      data.map((item) => ({
-        date: item.bucket,
-        avg: item.avg_discharge_duration,
-      })),
-    false,
+  const durationQuery = createQuery<DurationTrendResponse>('get_group_duration_trend', (data) =>
+    data.map((item) => ({
+      date: item.bucket,
+      avg: item.avg_discharge_duration,
+    })),
   )
-  const dischargeQuery = createQuery<DischargeTrendResponse>(
-    'get_group_discharge_trend',
-    (data) =>
-      data.map((item) => ({
-        date: item.bucket,
-        total: item.total_energy_discharged,
-      })),
-    true,
+  const dischargeQuery = createQuery<DischargeTrendResponse>('get_group_discharge_trend', (data) =>
+    data.map((item) => ({
+      date: item.bucket,
+      total: item.total_energy_discharged,
+    })),
   )
 
   const powerQuery = createQuery<PowerVoltageCurrentTrendResponse>(

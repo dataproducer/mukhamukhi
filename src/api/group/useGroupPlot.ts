@@ -33,16 +33,12 @@ export const useGroupPlot = (
 
   const timezone = computed(() => dayjs.tz.guess())
 
-  const baseParams = computed(() => ({
+  const params = computed(() => ({
     in_group_id: groupId.value ?? null,
     in_system_id: systemId?.value ?? null,
-    in_start_date: dateInterval.start.value.toISOString(),
-    in_end_date: dateInterval.end.value.toISOString(),
+    in_start_date: dayjs(dateInterval.start.value).format('YYYY-MM-DDTHH:mm:ss'),
+    in_end_date: dayjs(dateInterval.end.value).format('YYYY-MM-DDTHH:mm:ss'),
     in_time_bucket: dateInterval.bucket.value,
-  }))
-
-  const paramsWithTimezone = computed(() => ({
-    ...baseParams.value,
     tz: timezone.value,
   }))
 
@@ -87,12 +83,11 @@ export const useGroupPlot = (
       dateInterval.end,
       dateInterval.bucket,
       measure,
-      timezone,
     ],
     queryFn: ({ signal }) => {
       // For overlay, use current measure's simple endpoint
       const endpoint = measure.value ? measureMap[measure.value].simpleEndpoint : ''
-      return fetchDetailed(`rpc/${endpoint}`, baseParams.value, signal)
+      return fetchDetailed(`rpc/${endpoint}`, params.value, signal)
     },
     enabled: computed(
       () =>
@@ -127,17 +122,12 @@ export const useGroupPlot = (
       dateInterval.end,
       dateInterval.bucket,
       measure,
-      timezone,
     ],
     queryFn: ({ signal }) => {
       if (!currentMeasureItem.value) {
         throw new Error('Measure item not available')
       }
-      return fetchDetailed(
-        `rpc/${currentMeasureItem.value.endpoint}`,
-        paramsWithTimezone.value,
-        signal,
-      )
+      return fetchDetailed(`rpc/${currentMeasureItem.value.endpoint}`, params.value, signal)
     },
     enabled: computed(
       () =>
