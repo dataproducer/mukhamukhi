@@ -37,29 +37,24 @@ const { view } = useSwitchView()
 
 <template>
   <div class="w-full flex grow flex-col overflow-hidden">
-    <div class="h-10 flex items-center justify-between">
-      <slot name="filter">
-        <transition name="fade" mode="out-in">
-          <div v-if="view === 'table'">
+    <transition name="fade" mode="out-in">
+      <div class="h-10 flex items-center justify-between" v-if="view === 'table'">
+        <slot name="filter">
+          <div>
             <DataTableFilter @filter="setFilter" @reset="resetFilter" v-if="view === 'table'" />
           </div>
-          <div v-else>&nbsp;</div>
-        </transition>
-        <!-- <SwitchView :views="{ 'table-view': 'table', 'trend-view': 'trend' }" /> -->
-      </slot>
-    </div>
+        </slot>
+      </div>
+    </transition>
 
     <transition name="fade" mode="out-in">
       <div v-if="view === 'table'" class="mt-6 grow overflow-hidden">
         <div class="h-full flex flex-col overflow-hidden">
           <div class="grow overflow-hidden">
-            <div class="h-full overflow-auto">
-              <DataTable
-                :data="filteredRecords"
-                :headers="headers"
-                :item-key="itemKey"
-                class="border-[.5px] border-border"
-              >
+            <div
+              class="h-full overflow-auto border-[.5px] border-border dark:border-gray-500 rounded"
+            >
+              <DataTable :data="filteredRecords" :headers="headers" :item-key="itemKey" class="">
                 <!-- Pass dynamic templates for rows to DataTable -->
                 <template v-for="(slot, name) in slots" #[name]="slotProps">
                   <slot :name="name" v-bind="slotProps || {}"></slot>
@@ -80,7 +75,7 @@ const { view } = useSwitchView()
         </div>
       </div>
       <template v-else>
-        <div class="mt-6 max-h-full grow overflow-hidden">
+        <div class="max-h-full grow overflow-hidden">
           <slot name="trend"></slot>
         </div>
       </template>

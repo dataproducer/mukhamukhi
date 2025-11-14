@@ -10,10 +10,6 @@ import {
   DataTablePagination,
   useDataTable,
 } from '@/components/DataTable'
-import { useDarkMode } from '@/composables/useDarkMode'
-
-const { isDark } = useDarkMode()
-const borderColor = isDark.value ? '#444444' : '#DDDDDD'
 
 const props = withDefaults(
   defineProps<{
@@ -44,13 +40,8 @@ const slots = instance?.slots || {}
       </slot>
     </div>
     <div class="mt-6 grow overflow-hidden">
-      <div class="h-full overflow-auto">
-        <DataTable
-          :data="filteredRecords"
-          :headers="headers"
-          :item-key="itemKey"
-          class="border-[.5px] border-border dark:border-gray-500"
-        >
+      <div class="h-full overflow-auto border-[.5px] border-border dark:border-gray-500 rounded">
+        <DataTable :data="filteredRecords" :headers="headers" :item-key="itemKey" class="">
           <!-- Pass dynamic templates for rows to DataTable -->
           <template v-for="(slot, name) in slots" #[name]="slotProps">
             <slot :name="name" v-bind="slotProps || {}"></slot>

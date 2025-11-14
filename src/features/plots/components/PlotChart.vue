@@ -351,25 +351,20 @@ onUnmounted(() => {
     <transition name="fade">
       <div
         v-if="isLoading"
-        class="absolute inset-0 flex flex-col items-center justify-center blur-overlay z-200"
+        class="absolute inset-0 flex flex-col items-center justify-center blur-overlay z-200 text-eos-forest dark:text-clover"
       >
-        <svg class="animate-spin mb-4" width="48" height="48" viewBox="0 0 48 48" fill="none">
-          <circle
-            cx="24"
-            cy="24"
-            r="20"
-            class="stroke-eos-greenery"
-            stroke-width="4"
-            opacity="0.2"
-          />
-          <path
-            d="M44 24a20 20 0 0 0-20-20"
-            class="stroke-eos-greenery"
-            stroke-width="4"
-            stroke-linecap="round"
-          />
+        <svg
+          class="animate-spin mb-4"
+          width="48"
+          height="48"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="currentColor"
+        >
+          <circle cx="24" cy="24" r="20" stroke-width="4" opacity="0.2" />
+          <path d="M44 24a20 20 0 0 0-20-20" stroke-width="4" stroke-linecap="round" />
         </svg>
-        <div class="text-lg text-eos-greenery font-semibold">Loading data...</div>
+        <div class="text-lg text-eos-forest font-semibold dark:text-clover">Loading data...</div>
       </div>
     </transition>
     <div class="relative grow overflow-hidden">

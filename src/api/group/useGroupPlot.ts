@@ -5,6 +5,7 @@ import api from '../api'
 import dayjs from '@/lib/dayjs'
 import type { BaseTrendResponse } from '@/api/trends/types'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
+import formatApiDate from '../utils/formatApiDate'
 
 export type TrendKey = 'temp' | 'soc' | 'current' | 'voltage' | 'power'
 
@@ -36,8 +37,8 @@ export const useGroupPlot = (
   const params = computed(() => ({
     in_group_id: groupId.value ?? null,
     in_system_id: systemId?.value ?? null,
-    in_start_date: dayjs(dateInterval.start.value).format('YYYY-MM-DDTHH:mm:ss'),
-    in_end_date: dayjs(dateInterval.end.value).format('YYYY-MM-DDTHH:mm:ss'),
+    in_start_date: formatApiDate(dateInterval.start.value),
+    in_end_date: formatApiDate(dateInterval.end.value),
     in_time_bucket: dateInterval.bucket.value,
     tz: timezone.value,
   }))

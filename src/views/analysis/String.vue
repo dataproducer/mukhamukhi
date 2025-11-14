@@ -76,7 +76,6 @@ const { trends, isLoading: isTrendsLoading } = useStringTrends(stringId)
         :data="pbuList"
         :headers="headers"
         item-key="pbu_pos"
-        class="border-[.5px] border-border"
       >
         <template #pbu_name="{ rowData }">
           <MainCell

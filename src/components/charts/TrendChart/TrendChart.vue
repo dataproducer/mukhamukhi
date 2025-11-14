@@ -185,6 +185,7 @@ const chartOptions = computed(() => {
         :key="measurement"
         @click="() => setCurrentTrend(measurement)"
         :variant="selectedMetric === measurement ? undefined : 'outline'"
+        class="border-border dark:border-gray-500"
       >
         {{
           measurementLabels?.[measurement] || defaultMeasurementLabels[measurement] || measurement

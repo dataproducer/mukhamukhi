@@ -16,6 +16,7 @@ import type {
 } from '../types'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
 import dayjs from '@/lib/dayjs'
+import formatApiDate from '../utils/formatApiDate'
 
 export const useGroupTrend = (
   systemId: Ref<number | undefined>,
@@ -39,8 +40,8 @@ export const useGroupTrend = (
         fetchTrend<T>(endpoint, {
           in_system_id: systemId.value,
           in_group_id: groupId.value,
-          in_start_date: dayjs(dateInterval.start.value).format('YYYY-MM-DDTHH:mm:ss'),
-          in_end_date: dayjs(dateInterval.end.value).format('YYYY-MM-DDTHH:mm:ss'),
+          in_start_date: formatApiDate(dateInterval.start.value),
+          in_end_date: formatApiDate(dateInterval.end.value),
           in_time_bucket: dateInterval.bucket.value,
           tz: timezone.value,
         }),

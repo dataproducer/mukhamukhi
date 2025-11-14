@@ -35,7 +35,7 @@ const normalizedOptions = computed(() =>
 <template>
   <SelectRoot>
     <SelectTrigger
-      class="h-[35px] min-w-[160px] inline-flex items-center justify-between gap-[5px] border border-border rounded bg-background px-[15px] text-foreground leading-none outline-none transition-colors data-[placeholder]:text-foreground"
+      class="h-[35px] min-w-[160px] inline-flex items-center justify-between gap-[5px] border border-border rounded bg-background px-[15px] text-foreground leading-none outline-none transition-colors data-placeholder:text-foreground dark:border-gray-500 dark:bg-gray-900"
       aria-label="Customise options"
     >
       <SelectValue :placeholder="placeholder" />
