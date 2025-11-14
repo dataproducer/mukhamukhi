@@ -179,7 +179,7 @@ body {
 
   /* Primary colors for <Button /> */
   --primary: var(--clover);
-  --primary-foreground: var(white) %;
+  --primary-foreground: var(--white) %;
 
   /* Secondary colors for <Button /> */
   --secondary: 210 40% 96.1%;
