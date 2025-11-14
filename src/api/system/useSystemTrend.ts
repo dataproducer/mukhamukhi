@@ -14,10 +14,11 @@ import type {
   SelectTrend,
   TrendItem,
   Trends,
+  TimeBucket,
 } from '../types'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
-export const useSystemTrends = (systemId: Ref<number | undefined>) => {
+export const useSystemTrends = (systemId: Ref<number | undefined>, bucketOverride?: TimeBucket) => {
   const dateInterval = useDateInterval()
 
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
@@ -28,7 +29,7 @@ export const useSystemTrends = (systemId: Ref<number | undefined>) => {
           in_system_id: systemId.value,
           in_start_date: dateInterval.startUTC.value.toISOString(),
           in_end_date: dateInterval.endUTC.value.toISOString(),
-          in_time_bucket: dateInterval.bucket.value,
+          in_time_bucket: bucketOverride || dateInterval.bucket.value,
         }),
       select,
       staleTime: 1000 * 60 * 5, // Cache for 5 minutes

@@ -60,7 +60,7 @@ const handleLogout = () => {
         <SunMoon class="h-7 w-7" />
       </button>
       <button
-        class="border-border border h-10 min-w-10 flex cursor-pointer items-center justify-center rounded-full p-2 text-2xl text-eos-forest font-bold hover:text-clover dark:border-gray-500 dark:text-white hover:dark:text-clover"
+        class="border-border border h-10 min-w-10 flex cursor-default items-center justify-center rounded-full p-2 text-2xl text-eos-forest font-bold dark:border-gray-500 dark:text-white"
       >
         {{ initials[0] }}
       </button>

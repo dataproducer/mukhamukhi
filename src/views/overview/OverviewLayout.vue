@@ -69,8 +69,8 @@ const selectedSystem = computed(() => {
   return fleetList.value?.find((system) => system.system_id === system_id.value)
 })
 
-const { trends: fleetTrends } = useFleetTrends()
-const { trends: systemTrends } = useSystemTrends(system_id)
+const { trends: fleetTrends } = useFleetTrends('daily')
+const { trends: systemTrends } = useSystemTrends(system_id, 'daily')
 
 const trends = computed(() => ({
   energyCharged: system_id.value

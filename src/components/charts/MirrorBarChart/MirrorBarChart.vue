@@ -10,10 +10,11 @@ const props = defineProps<{
   categories: string[]
 }>()
 
+const chartHeight = computed(() => props.categories.length * 30 + 60)
 const chartOptions = computed(() => ({
   chart: {
     type: 'bar',
-    height: 440,
+    height: chartHeight.value,
     stacked: true,
     toolbar: { show: false },
     margin: { top: 0, bottom: 0 },
@@ -95,7 +96,8 @@ const series = computed(() => {
       :options="chartOptions"
       :series="series"
       type="bar"
-      :height="categories.length * 30 + 60"
+      :height="chartHeight"
+      v-if="categories.length > 0"
     />
   </div>
 </template>
