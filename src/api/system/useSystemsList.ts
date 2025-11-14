@@ -3,6 +3,7 @@ import type { Ref } from 'vue'
 import { computed } from 'vue'
 import api from '../api'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
+import formatApiDate from '../utils/formatApiDate'
 
 export type SystemsList = {
   avg_duration: number
@@ -36,8 +37,8 @@ export const useSystemsList = (customerId: Ref<number | undefined>) => {
     queryFn: () =>
       fetchSystemsList({
         in_customer_id: customerId.value || 0,
-        in_start_date: dateInterval.startUTC.value.toISOString(),
-        in_end_date: dateInterval.endUTC.value.toISOString(),
+        in_start_date: formatApiDate(dateInterval.start.value),
+        in_end_date: formatApiDate(dateInterval.end.value),
       }),
     enabled: computed(() => !!customerId.value), // Only run if customerId is truthy
     staleTime: 1000 * 60 * 5, // 5 minutes
