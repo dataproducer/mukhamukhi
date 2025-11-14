@@ -850,6 +850,8 @@ function applyShortcut(type: 'today' | 'yesterday' | '7days' | '30days') {
                   class="h-10 w-10 flex items-center justify-center text-sm font-medium transition-colors"
                   :class="{
                     'bg-green-600 text-white': isStartDate(day) || isEndDate(day),
+                    'rounded-l-md': isStartDate(day),
+                    'rounded-r-md': isEndDate(day),
                     'bg-green-600/[0.2] text-gray-900 dark:text-gray-100':
                       isInRange(day) && !isStartDate(day) && !isEndDate(day),
                     'bg-green-600/[0.1] text-gray-800 dark:text-gray-200':
