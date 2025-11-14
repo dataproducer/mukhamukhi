@@ -46,12 +46,12 @@ defineExpose({ open })
 <template>
   <Button
     variant="secondary"
-    class="h-5 w-5 flex items-center justify-center rounded-full px-2 py-2 text-sm text-foreground bg-background dark:text-gray-800 dark:bg-gray-400 hover:bg-colover"
+    class="h-5 w-5 flex items-center justify-center rounded-full px-2 py-2 text-sm text-foreground bg-background dark:text-gray-800 dark:bg-gray-400 hover:bg-clover hover:text-white dark:hover:text-white"
     @click="open = true"
     title="Plot interactions"
     aria-label="Plot interactions"
   >
-    <Icon name="info" class="h-4 w-4" />
+    ?
   </Button>
   <!-- Modal -->
   <DialogRoot :open="open" @update:open="open = $event">
