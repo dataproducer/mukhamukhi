@@ -54,17 +54,22 @@ const handleLogout = () => {
 
     <div class="flex shrink-0 items-center gap-7">
       <button
-        class="h-10 w-10 flex items-center justify-center border border-foreground rounded-full text-foreground"
+        class="h-10 w-10 flex items-center justify-center border border-border rounded-full text-foreground hover:text-clover"
         @click="toggleDarkMode"
       >
         <SunMoon class="h-7 w-7" />
       </button>
       <button
-        class="h-10 min-w-10 flex cursor-pointer items-center justify-center rounded-full border-none bg-zinc p-2 text-2xl text-eos-forest font-bold"
+        class="border-border border h-10 min-w-10 flex cursor-pointer items-center justify-center rounded-full p-2 text-2xl text-eos-forest font-bold hover:text-clover dark:border-gray-500 dark:text-white hover:dark:text-clover"
       >
         {{ initials[0] }}
       </button>
-      <button @click="handleLogout" class="dark:text-white">Logout</button>
+      <button
+        @click="handleLogout"
+        class="dark:text-white hover:text-clover dark:hover:text-clover"
+      >
+        Logout
+      </button>
     </div>
   </header>
 </template>

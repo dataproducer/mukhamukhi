@@ -212,7 +212,7 @@ const selectSystem = (id: number) => {
           label="Search"
           v-model="search"
           placeholder="Search"
-          class="h-auto w-[380px] bg-transparent px-2 py-2 pl-12"
+          class="h-auto w-[380px] bg-transparent px-2 py-2 pl-12 dark:bg-gray-900 dark:border-gray-500 placeholder-gray-500 dark:placeholder-gray-400"
           autocomplete="off"
         />
         <div class="absolute left-4 top-[50%] translate-y-[-50%] transform">
@@ -239,7 +239,10 @@ const selectSystem = (id: number) => {
           <AdjustmentsHorizontalIcon />
         </button> -->
 
-        <ToggleFullScreen v-model:isFull="isFull" class="h-6 w-6 text-clover" />
+        <ToggleFullScreen
+          v-model:isFull="isFull"
+          class="h-6 w-6 text-clover hover:text-eos-greenery dark:text-eos-greenery dark:hover:text-clover"
+        />
       </div>
     </NavBar>
 
