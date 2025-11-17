@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/vue-query'
 import { type Ref, computed } from 'vue'
 import api from '../api'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
+import formatApiDate from '../utils/formatApiDate'
 
 export type PbuListItem = {
   avg_soc: number
@@ -32,8 +33,8 @@ export const usePbuList = (stringId: Ref<number | undefined>) => {
       stringId.value
         ? fetchPbuList({
             in_string_id: stringId.value,
-            in_start_date: dateInterval.startUTC.value.toISOString(),
-            in_end_date: dateInterval.endUTC.value.toISOString(),
+            in_start_date: formatApiDate(dateInterval.start.value),
+            in_end_date: formatApiDate(dateInterval.end.value),
           })
         : [],
 

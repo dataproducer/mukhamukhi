@@ -2,8 +2,10 @@ import { computed, type Ref } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 
 import api from '../api'
+import dayjs from '@/lib/dayjs'
 import type { BaseTrendResponse } from '@/api/trends/types'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
+import formatApiDate from '../utils/formatApiDate'
 
 export type TrendKey = 'temp' | 'soc' | 'current' | 'voltage' | 'power'
 
@@ -24,6 +26,7 @@ const fetchDetailed = async (
     in_end_date: string
     in_string_id: number
     in_time_bucket: string
+    tz?: string
   },
   signal?: AbortSignal,
 ) => {
@@ -37,11 +40,14 @@ export const useStringPlot = (
 ) => {
   const dateInterval = useDateInterval()
 
+  const timezone = computed(() => dayjs.tz.guess())
+
   const params = computed(() => ({
     in_string_id: stringId.value ?? 0,
-    in_start_date: dateInterval.startUTC.value.toISOString(),
-    in_end_date: dateInterval.endUTC.value.toISOString(),
+    in_start_date: formatApiDate(dateInterval.start.value),
+    in_end_date: formatApiDate(dateInterval.end.value),
     in_time_bucket: dateInterval.bucket.value,
+    tz: timezone.value,
   }))
 
   const measureMap: Record<TrendKey, { endpoint: string; field: string; simpleEndpoint: string }> =
@@ -80,8 +86,8 @@ export const useStringPlot = (
       'string',
       stringId,
       'simple',
-      dateInterval.startUTC,
-      dateInterval.endUTC,
+      dateInterval.start,
+      dateInterval.end,
       dateInterval.bucket,
     ],
     queryFn: ({ signal }) =>
@@ -108,8 +114,8 @@ export const useStringPlot = (
       'string',
       stringId,
       'detailed',
-      dateInterval.startUTC,
-      dateInterval.endUTC,
+      dateInterval.start,
+      dateInterval.end,
       dateInterval.bucket,
       measure,
     ],

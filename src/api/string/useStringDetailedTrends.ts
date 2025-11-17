@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/vue-query'
 import { createTrendFetcher } from '@/api/trends/utils'
 import type { TrendGroupData } from '@/api/trends/types'
 import { useDateInterval } from '@/features/date-interval'
+import dayjs from '@/lib/dayjs'
+import formatApiDate from '../utils/formatApiDate'
 
 export const trendFetchers = {
   temp: createTrendFetcher({
@@ -48,12 +50,15 @@ export const useStringDetailedTrends = (stringId: Ref<number | undefined>) => {
     return (trend in trendFetchers ? trend : 'temp') as TrendKey
   })
 
+  const timezone = computed(() => dayjs.tz.guess())
+
   const fetcher = computed(() => trendFetchers[currentTrend.value])
   const params = computed(() => ({
     in_string_id: stringId.value || 0,
-    in_start_date: dateInterval.startUTC.value.toISOString(),
-    in_end_date: dateInterval.endUTC.value.toISOString(),
+    in_start_date: formatApiDate(dateInterval.start.value),
+    in_end_date: formatApiDate(dateInterval.end.value),
     in_time_bucket: dateInterval.bucket.value,
+    tz: timezone.value,
   }))
 
   const simple = useQuery({

@@ -1,6 +1,8 @@
 import { computed, type Ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { fetchTrend, mapForChart } from '../utils/trends'
+import dayjs from '@/lib/dayjs'
+import formatApiDate from '../utils/formatApiDate'
 
 import type {
   SocTrendResponse,
@@ -21,6 +23,8 @@ export const usePbuTrends = (
 ) => {
   const dateInterval = useDateInterval()
 
+  const timezone = computed(() => dayjs.tz.guess())
+
   const createQuery = <T extends TrendResponse>(endpoint: string, select: SelectTrend<T>) => {
     return useQuery<T[], unknown, TrendItem[]>({
       queryKey: [
@@ -36,9 +40,10 @@ export const usePbuTrends = (
         fetchTrend<T>(endpoint, {
           in_pbu_position: pbuPosition.value,
           in_string_id: stringId.value,
-          in_start_date: dateInterval.startUTC.value.toISOString(),
-          in_end_date: dateInterval.endUTC.value.toISOString(),
+          in_start_date: formatApiDate(dateInterval.start.value),
+          in_end_date: formatApiDate(dateInterval.end.value),
           in_time_bucket: dateInterval.bucket.value,
+          tz: timezone.value,
         }),
       select,
       staleTime: 1000 * 60 * 5, // Cache for 5 minutes

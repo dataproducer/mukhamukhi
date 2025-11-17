@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/vue-query'
 import { type Ref } from 'vue'
 import api from '../api'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
+import formatApiDate from '../utils/formatApiDate'
 
 export type PbuSummary = {
   pbu_power: number
@@ -38,8 +39,8 @@ export const usePbuSummary = (
     enabled: !!string_id.value && in_pbu_position.value !== undefined,
     queryFn: () =>
       fetchPbuSummary({
-        in_start_date: dateInterval.startUTC.value.toISOString(),
-        in_end_date: dateInterval.endUTC.value.toISOString(),
+        in_start_date: formatApiDate(dateInterval.start.value),
+        in_end_date: formatApiDate(dateInterval.end.value),
         in_string_id: string_id?.value || 0,
         in_pbu_position: in_pbu_position?.value || 0,
       }),

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/vue-query'
 import { computed, type Ref } from 'vue'
 import api from '../api'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
+import formatApiDate from '../utils/formatApiDate'
 
 export type StringSummary = {
   count_active_string: number
@@ -41,8 +42,8 @@ export const useStringSummary = (string_id: Ref<number | undefined>) => {
     enabled: computed(() => !!string_id.value),
     queryFn: () =>
       fetchStringSummary({
-        in_start_date: dateInterval.startUTC.value.toISOString(),
-        in_end_date: dateInterval.endUTC.value.toISOString(),
+        in_start_date: formatApiDate(dateInterval.start.value),
+        in_end_date: formatApiDate(dateInterval.end.value),
         in_string_id: string_id?.value || 0,
       }),
     select: (data): StringSummary => {

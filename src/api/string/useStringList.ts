@@ -3,6 +3,7 @@ import { type Ref } from 'vue'
 import { computed } from 'vue'
 import api from '../api'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
+import formatApiDate from '../utils/formatApiDate'
 
 export type StringListItem = {
   avg_soc: null
@@ -32,8 +33,8 @@ export const useStringList = (groupId: Ref<number | undefined>) => {
     queryFn: () =>
       fetchStringList({
         in_group_id: groupId?.value || 0,
-        in_start_date: dateInterval.startUTC.value.toISOString(),
-        in_end_date: dateInterval.endUTC.value.toISOString(),
+        in_start_date: formatApiDate(dateInterval.start.value),
+        in_end_date: formatApiDate(dateInterval.end.value),
       }),
 
     staleTime: 1000 * 60 * 5, // 5 minutes
