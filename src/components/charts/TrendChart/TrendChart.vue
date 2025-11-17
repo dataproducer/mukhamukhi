@@ -65,7 +65,12 @@ const defaultMeasurementLabels = {
   current: 'Current (A)',
 }
 
-const selectedMetric = computed(() => (route.query.trend || 'temp') as TrendTypes)
+const selectedMetric = computed(
+  () =>
+    (route.query.trend && props.measurements?.includes(route.query.trend as TrendTypes)
+      ? route.query.trend
+      : 'temp') as TrendTypes,
+)
 
 const reference = [
   { color: greenery, label: 'min' },
