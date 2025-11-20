@@ -38,3 +38,5 @@ dev/
 !cicd/dev/
 .terraform/
 .terraform.lock.hcl
+
+meta.json

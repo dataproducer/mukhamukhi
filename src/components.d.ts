@@ -8,6 +8,7 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     AdjustmentsHorizontalIcon: typeof import('./components/ui/Icon/icons/AdjustmentsHorizontalIcon.vue')['default']
+    AppUpdateModal: typeof import('./components/AppUpdateModal.vue')['default']
     ArrowIcon: typeof import('./components/ui/Icon/icons/ArrowIcon.vue')['default']
     ArrowRightIcon: typeof import('./components/ui/Icon/icons/ArrowRightIcon.vue')['default']
     ArrowsPointingInIcon: typeof import('./components/ui/Icon/icons/ArrowsPointingInIcon.vue')['default']
