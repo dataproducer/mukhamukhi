@@ -3,7 +3,7 @@ import { FullDataTable } from '@/features/full-data-table'
 
 import { useFleetCycleList } from '@/api/fleet/useFleetCycleList'
 import TriStat from './TriStat.vue'
-import { formatEffiency, formatValue } from '@/utils/number'
+import { formatValue } from '@/utils/number'
 import MainCell from '@/features/full-data-table/MainCell.vue'
 import { formatHoursToTime } from '@/utils/time'
 
@@ -23,9 +23,13 @@ const headers = [
 <template>
   <FullDataTable :data="data" :headers="headers" itemKey="id" :loading="isLoading" v-if="data">
     <template #system_name="{ rowData }">
-      <MainCell :label="rowData.system_name" :id="rowData.system_id" :url="`/intelligence/system/${rowData.system_id}`">
+      <MainCell
+        :label="rowData.system_name"
+        :id="rowData.system_id"
+        :url="`/intelligence/system/${rowData.system_id}`"
+      >
         <div class="bg-eos-greenery h-2 w-2 rounded-full"></div>
-        <div>{{ rowData.system_name }}</div>
+        <div>{{ rowData.system_name }} ({{ rowData.customer_name }})</div>
       </MainCell>
     </template>
 
@@ -35,25 +39,34 @@ const headers = [
     </template>
 
     <template #discharge_duration="{ rowData }">
-      <TriStat :min="formatHoursToTime(Number(rowData.min_charging_duration_hours))"
+      <TriStat
+        :min="formatHoursToTime(Number(rowData.min_charging_duration_hours))"
         :avg="formatHoursToTime(Number(rowData.avg_charging_duration_hours))"
-        :max="formatHoursToTime(Number(rowData.max_charging_duration_hours))" />
+        :max="formatHoursToTime(Number(rowData.max_charging_duration_hours))"
+      />
     </template>
 
     <template #zero_hundred="{ rowData }">
-      <TriStat :min="formatEffiency(Number(rowData.min_efficiency ?? 0))"
-        :avg="formatEffiency(Number(rowData.avg_efficiency ?? 0))"
-        :max="formatEffiency(Number(rowData.max_efficiency ?? 0))" />
+      <TriStat
+        :min="`${rowData.min_efficiency ?? '-'} %`"
+        :avg="`${rowData.avg_efficiency ?? '-'} %`"
+        :max="`${rowData.max_efficiency ?? '-'} %`"
+      />
     </template>
 
     <template #twenty_eighty="{ rowData }">
-      <TriStat :min="formatEffiency(Number(rowData.min_efficiency_208020 ?? 0))"
-        :avg="formatEffiency(Number(rowData?.avg_efficiency_208020 ?? 0))"
-        :max="formatEffiency(Number(rowData?.max_efficiency_208020 ?? 0))" />
+      <TriStat
+        :min="`${rowData.min_efficiency_208020 ?? '-'} %`"
+        :avg="`${rowData.avg_efficiency_208020 ?? '-'} %`"
+        :max="`${rowData.max_efficiency_208020 ?? '-'} %`"
+      />
     </template>
     <template #temperature="{ rowData }">
-      <TriStat :min="rowData.min_discharging_duration_hours" :avg="rowData.avg_discharging_duration_hours"
-        :max="rowData.max_discharging_duration_hours" />
+      <TriStat
+        :min="rowData.min_discharging_duration_hours"
+        :avg="rowData.avg_discharging_duration_hours"
+        :max="rowData.max_discharging_duration_hours"
+      />
     </template>
   </FullDataTable>
 </template>

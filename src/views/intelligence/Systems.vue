@@ -4,8 +4,6 @@ import SystemsTable from './components/SystemsTable.vue'
 import GenericCard from '@/features/cards/GenericCard.vue'
 import { useFleetCycleSummary } from '@/api/fleet/useFleetCycleSummary'
 
-import { formatEffiency } from '@/utils/number'
-
 const { data, isLoading } = useFleetCycleSummary()
 </script>
 <template>
@@ -16,7 +14,7 @@ const { data, isLoading } = useFleetCycleSummary()
     <div class="min-h-[169px] w-full flex gap-4 overflow-hidden">
       <GenericCard
         title="Discharge Energy"
-        :value="data?.total_discharged_energy ?? 0"
+        :value="data?.total_discharged_energy ?? '-'"
         unit="kWh"
         :isLoading="isLoading"
         class="w-full max-w-[250px]"
@@ -37,14 +35,14 @@ const { data, isLoading } = useFleetCycleSummary()
       />
       <GenericCard
         title="0-100-0 RTE %"
-        :value="formatEffiency(data?.avg_efficiency)"
+        :value="data?.avg_efficiency ?? '-'"
         unit="%"
         :isLoading="isLoading"
         class="w-full max-w-[250px]"
       />
       <GenericCard
         title="20-80-20 RTE %"
-        :value="formatEffiency(data?.avg_efficiency_208020)"
+        :value="data?.avg_efficiency_208020 ?? '-'"
         unit="%"
         :isLoading="isLoading"
         class="w-full max-w-[250px]"

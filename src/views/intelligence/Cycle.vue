@@ -5,7 +5,7 @@ import GenericCard from '@/features/cards/GenericCard.vue'
 import { FullDataTable } from '@/features/full-data-table'
 import type { Header } from '@/components/DataTable'
 import SanKey from '@/components/charts/SanKey.vue'
-import { formatEffiency, formatValue } from '@/utils/number'
+import { formatValue } from '@/utils/number'
 import {
   useSystemCycleGroupList,
   type SystemCycleGroupList,
@@ -127,23 +127,41 @@ const sankeyNodeColorOverrides = computed(() =>
 <template>
   <FlexLayout class="contained grow gap-9 pt-8">
     <div class="w-full flex flex-col gap-6 lg:flex-row">
-      <div class="w-full grow rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-900">
+      <div
+        class="w-full grow rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-900"
+      >
         <div class="relative h-[430px] w-full">
-          <SanKey class="absolute inset-0" :nodes="sankeyNodes" :links="sankeyLinks" :height="chartHeight"
-            :colors="sankeyColors" :value-formatter="formatSankeyValue"
-            :node-color-overrides="sankeyNodeColorOverrides" />
+          <SanKey
+            class="absolute inset-0"
+            :nodes="sankeyNodes"
+            :links="sankeyLinks"
+            :height="chartHeight"
+            :colors="sankeyColors"
+            :value-formatter="formatSankeyValue"
+            :node-color-overrides="sankeyNodeColorOverrides"
+          />
         </div>
       </div>
 
       <div class="flex w-full shrink-0 flex-col gap-4 lg:max-w-xs">
-        <GenericCard v-for="card in sankeyCardStats" :key="card.title" :title="card.title" :value="card.value"
-          :unit="card.unit" :isLoading="isGroupSummaryLoading" />
+        <GenericCard
+          v-for="card in sankeyCardStats"
+          :key="card.title"
+          :title="card.title"
+          :value="card.value"
+          :unit="card.unit"
+          :isLoading="isGroupSummaryLoading"
+        />
       </div>
     </div>
 
     <div class="w-full flex grow flex-col overflow-hidden -mt-4">
-      <FullDataTable :data="groupList || []" :headers="cycleTableHeaders" item-key="group_id"
-        :loading="isGroupListLoading">
+      <FullDataTable
+        :data="groupList || []"
+        :headers="cycleTableHeaders"
+        item-key="group_id"
+        :loading="isGroupListLoading"
+      >
         <template #filter><span></span></template>
 
         <template #group_name="{ rowData }">
@@ -158,12 +176,10 @@ const sankeyNodeColorOverrides = computed(() =>
           {{ formatValue(Number(rowData.total_discharged_energy), 2) }} kWh
         </template>
 
-        <template #avg_efficiency="{ rowData }">
-          {{ formatEffiency(Number(rowData.avg_efficiency)) }}%
-        </template>
+        <template #avg_efficiency="{ rowData }"> {{ rowData.avg_efficiency ?? '-' }}% </template>
 
         <template #avg_efficiency_208020="{ rowData }">
-          {{ formatEffiency(Number(rowData.avg_efficiency_208020)) }}%
+          {{ rowData.avg_efficiency_208020 ?? '-' }}%
         </template>
       </FullDataTable>
     </div>

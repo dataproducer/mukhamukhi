@@ -14,12 +14,3 @@ export const formatValue = (apiNumber: number | null, precision?: number) => {
     ? `${formattedInteger}.${decimalPart}`
     : formattedInteger
 }
-
-export const formatEffiency = (apiNumber: number | null | undefined) => {
-  // Ensure the number is valid
-  if (apiNumber === undefined || apiNumber === null || isNaN(apiNumber)) return '-'
-
-  const percentage = Math.min(apiNumber * 100, 100)
-
-  return Number(`${percentage.toFixed(2)}`)
-}

@@ -7,7 +7,7 @@ import DateInterval from '@/features/date-interval/DateInterval.vue'
 import VerticalBarChart from '@/components/charts/VerticalBarChart/VerticalBarChart.vue'
 import { FullDataTable } from '@/features/full-data-table'
 import type { Header } from '@/components/DataTable'
-import { formatEffiency, formatValue } from '@/utils/number'
+import { formatValue } from '@/utils/number'
 import { useSystemCycleList } from '@/api/system/useSystemCycleList'
 import { useSystemCycleSummary } from '@/api/system/useSystemCycleSummary'
 import dayjs from '@/lib/dayjs'
@@ -50,14 +50,33 @@ const formatCycleDate = (value: string) => dayjs(value).format('MMM DD, YYYY HH:
 
   <FlexLayout class="contained grow gap-9 pt-8">
     <div class="w-full flex justify-between gap-4">
-      <GenericCard title="Total Cycles" :value="summary?.cycle_count || 0" :isLoading="isSummaryLoading"
-        class="w-full max-w-[250px]" />
-      <GenericCard title="Discharge Energy" :value="summary?.total_discharged_energy || 0" unit="kWh"
-        :isLoading="isSummaryLoading" class="w-full max-w-[250px]" />
-      <GenericCard title="0-100-0 RTE" :value="formatEffiency(summary?.avg_cycle_efficiency)" unit="%"
-        :isLoading="isSummaryLoading" class="w-full max-w-[250px]" />
-      <GenericCard title="20-80-20 RTE" :value="formatEffiency(summary?.avg_cycle_efficiency_208020)" unit="%"
-        :isLoading="isSummaryLoading" class="w-full max-w-[250px]" />
+      <GenericCard
+        title="Total Cycles"
+        :value="summary?.cycle_count ?? '-'"
+        :isLoading="isSummaryLoading"
+        class="w-full max-w-[250px]"
+      />
+      <GenericCard
+        title="Discharge Energy"
+        :value="summary?.total_discharged_energy ?? '-'"
+        unit="kWh"
+        :isLoading="isSummaryLoading"
+        class="w-full max-w-[250px]"
+      />
+      <GenericCard
+        title="0-100-0 RTE"
+        :value="summary?.avg_cycle_efficiency ?? '-'"
+        unit="%"
+        :isLoading="isSummaryLoading"
+        class="w-full max-w-[250px]"
+      />
+      <GenericCard
+        title="20-80-20 RTE"
+        :value="summary?.avg_cycle_efficiency_208020 ?? '-'"
+        unit="%"
+        :isLoading="isSummaryLoading"
+        class="w-full max-w-[250px]"
+      />
     </div>
 
     <div class="w-full flex flex-col border border-gray-300 px-6 py-4">
@@ -67,11 +86,19 @@ const formatCycleDate = (value: string) => dayjs(value).format('MMM DD, YYYY HH:
     </div>
 
     <div class="w-full flex grow flex-col overflow-hidden -mt-4">
-      <FullDataTable :data="cycles || []" :headers="systemTableHeaders" item-key="cycle_id" :loading="isCyclesLoading">
+      <FullDataTable
+        :data="cycles || []"
+        :headers="systemTableHeaders"
+        item-key="cycle_id"
+        :loading="isCyclesLoading"
+      >
         <template #filter><span></span></template>
         <template #cycle_id="{ rowData }">
-          <MainCell :label="rowData.cycle_id" :id="rowData.cycle_id"
-            :url="`/intelligence/detail/${systemId}/${rowData.cycle_id}`" />
+          <MainCell
+            :label="rowData.cycle_id"
+            :id="rowData.cycle_id"
+            :url="`/intelligence/detail/${systemId}/${rowData.cycle_id}`"
+          />
         </template>
 
         <template #start_time="{ rowData }">
@@ -83,11 +110,9 @@ const formatCycleDate = (value: string) => dayjs(value).format('MMM DD, YYYY HH:
           <div>{{ formatValue(Number(rowData.discharged_energy_per_pbu), 2) }} / PBU</div>
         </template>
 
-        <template #zero_hundred="{ rowData }"> {{ formatEffiency(Number(rowData.efficiency)) }}% </template>
+        <template #zero_hundred="{ rowData }"> {{ rowData.efficiency ?? '-' }}% </template>
 
-        <template #twenty_eighty="{ rowData }">
-          {{ formatEffiency(Number(rowData.efficiency_208020)) }}%
-        </template>
+        <template #twenty_eighty="{ rowData }"> {{ rowData.efficiency_208020 ?? '-' }}% </template>
       </FullDataTable>
     </div>
   </FlexLayout>
