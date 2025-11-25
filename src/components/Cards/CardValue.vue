@@ -24,7 +24,7 @@ const textSize = computed(() => 'text-4xl')
 
     <p class="inline-flex items-end gap-1 font-bold" v-else>
       <span :class="[textSize, color]"><slot name="default" /></span>
-      <span class="text-base font-normal"><slot name="unit" /></span>
+      <span class="text-2xl font-thin text-dimmed"><slot name="unit" /></span>
     </p>
   </transition>
 </template>

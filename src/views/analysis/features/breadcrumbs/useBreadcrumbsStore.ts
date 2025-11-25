@@ -2,8 +2,8 @@ import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api'
+import type { Breadcrumb } from '@/features/breadcrumbs'
 
-export type Breadcrumb = { label: string; url: string }
 export type BreadcrumbLevel = '' | 'customer' | 'system' | 'groups' | 'group' | 'string' | 'pbu'
 
 interface ApiGroup {

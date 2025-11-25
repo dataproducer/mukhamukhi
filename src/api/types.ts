@@ -124,3 +124,152 @@ export type TrendTypes =
   | 'voltage'
   | 'current'
 export type Trends = { [K in TrendTypes]?: Ref<Trend> }
+
+// Fleet Cycle types
+export type FleetCycleSummary = {
+  total_charged_energy: number
+  total_discharged_energy: number
+  avg_efficiency: number
+  total_charged_energy_208020: number | null
+  total_discharged_energy_208020: number | null
+  avg_efficiency_208020: number | null
+  avg_temperature: number
+  avg_charging_duration_hours: number
+  avg_discharging_duration_hours: number
+}
+
+export type FleetCycleList = {
+  system_id: number
+  system_name: string
+  customer_id: number
+  customer_name: string
+  state: string
+  cycle_count: number
+  total_charged_energy: number
+  total_discharged_energy: number
+  total_discharged_energy_per_pbu: number
+  min_efficiency: number
+  max_efficiency: number
+  avg_efficiency: number
+  total_charged_energy_208020: number | null
+  total_discharged_energy_208020: number | null
+  total_discharged_energy_208020_per_pbu: number | null
+  min_efficiency_208020: number | null
+  max_efficiency_208020: number | null
+  avg_efficiency_208020: number | null
+  avg_string_count: number
+  min_temperature: number
+  max_temperature: number
+  avg_temperature: number
+  min_charging_duration_hours: number
+  max_charging_duration_hours: number
+  avg_charging_duration_hours: number
+  min_discharging_duration_hours: number
+  max_discharging_duration_hours: number
+  avg_discharging_duration_hours: number
+}
+
+// System Cycle types
+export type SystemCycleSummary = {
+  system_id: number
+  system_name: string
+  cycle_count: number
+  total_charged_energy: number
+  total_discharged_energy: number
+  system_efficiency: number
+  min_cycle_charged_energy: number
+  min_cycle_discharged_energy: number
+  max_cycle_charged_energy: number
+  max_cycle_discharged_energy: number
+  avg_cycle_charged_energy: number
+  avg_cycle_discharged_energy: number
+  min_cycle_efficiency: number
+  max_cycle_efficiency: number
+  avg_cycle_efficiency: number
+  total_charged_energy_208020: number | null
+  total_discharged_energy_208020: number | null
+  min_cycle_charged_energy_208020: number | null
+  min_cycle_discharged_energy_208020: number | null
+  max_cycle_charged_energy_208020: number | null
+  max_cycle_discharged_energy_208020: number | null
+  avg_cycle_charged_energy_208020: number | null
+  avg_cycle_discharged_energy_208020: number | null
+  min_cycle_efficiency_208020: number | null
+  max_cycle_efficiency_208020: number | null
+  avg_cycle_efficiency_208020: number | null
+  min_cycle_string_count: number
+  max_cycle_string_count: number
+  avg_cycle_string_count: number
+  avg_cycle_start_soc: number
+  avg_cycle_end_soc: number
+}
+
+export type SystemCycleList = {
+  cycle_id: number
+  start_time: string
+  end_time: string
+  charged_energy: number
+  discharged_energy: number
+  discharged_energy_per_pbu: number
+  efficiency: number
+  charged_energy_208020: number | null
+  discharged_energy_208020: number | null
+  efficiency_208020: number | null
+  min_string_charged_energy: number
+  max_string_charged_energy: number
+  avg_string_charged_energy: number
+  min_string_discharged_energy: number
+  max_string_discharged_energy: number
+  avg_string_discharged_energy: number
+  string_count: number
+  completed: boolean
+}
+
+export type SystemCycleGroupSummary = {
+  system_id: number
+  system_name: string
+  total_charged_energy: number
+  total_discharged_energy: number
+  efficiency: number
+  total_charged_energy_208020: number | null
+  total_discharged_energy_208020: number | null
+  efficiency_208020: number | null
+  min_charging_duration_hours: number
+  max_charging_duration_hours: number
+  avg_charging_duration_hours: number
+  min_discharging_duration_hours: number
+  max_discharging_duration_hours: number
+  avg_discharging_duration_hours: number
+  string_count: number
+  avg_cycle_start_soc: number
+  avg_cycle_end_soc: number
+  nameplate_energy: number
+  remaining_energy: number
+  unused_energy: number
+}
+
+export type SystemCycleGroupList = {
+  group_id: number
+  group_name: string
+  total_charged_energy: number
+  total_discharged_energy: number
+  avg_efficiency: number
+  min_cycle_charged_energy: number
+  min_cycle_discharged_energy: number
+  max_cycle_charged_energy: number
+  max_cycle_discharged_energy: number
+  min_efficiency: number
+  max_efficiency: number
+  total_charged_energy_208020: number | null
+  total_discharged_energy_208020: number | null
+  avg_efficiency_208020: number | null
+  min_cycle_charged_energy_208020: number | null
+  min_cycle_discharged_energy_208020: number | null
+  max_cycle_charged_energy_208020: number | null
+  max_cycle_discharged_energy_208020: number | null
+  min_efficiency_208020: number | null
+  max_efficiency_208020: number | null
+  string_count: number
+  start_avg_soc: number
+  end_avg_soc: number
+}

@@ -19,7 +19,7 @@ import {
 } from '@/features/full-data-table/'
 
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
-import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
+import { useBreadcrumbsStore } from '@/views/analysis/features/breadcrumbs/useBreadcrumbsStore'
 import { GroupPlot } from '@/features/plots'
 import { usePlotMeasuresUrlSync, usePlotSwitchesUrlSync } from '@/features/plots/hooks'
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { FullTableTrend } from '@/features/full-table-trend'
-import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
+import { useBreadcrumbsStore } from '@/views/analysis/features/breadcrumbs/useBreadcrumbsStore'
 import { useSwitchView } from '@/features/switch-view'
 
 import { useGroupSummary, useGroupTrend, useStringList } from '@/api'

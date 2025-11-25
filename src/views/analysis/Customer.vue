@@ -11,7 +11,7 @@ import { useCustomerSummary, useSystemsList, useCustomerTrends } from '@/api'
 
 import { FullTableTrend } from '@/features/full-table-trend'
 
-import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
+import { useBreadcrumbsStore } from '@/views/analysis/features/breadcrumbs/useBreadcrumbsStore'
 
 import {
   MainCell,

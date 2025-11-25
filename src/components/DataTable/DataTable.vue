@@ -135,7 +135,7 @@ const formatCellSlotName = (key: string): string => key.replace('.', '_')
               </template>
               <div
                 v-if="header.sortByKey !== null"
-                class="absolute right-0 top-[-1px] h-5 w-5 flex translate-x-full items-center justify-center"
+                class="absolute right-0 -top-px h-5 w-5 flex translate-x-full items-center justify-center"
                 :class="{ invisible: sortBy.key !== header.sortByKey && sortBy.key !== header.key }"
               >
                 <Icon

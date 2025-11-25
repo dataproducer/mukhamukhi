@@ -16,7 +16,7 @@ provideLoadingState(computed(() => props.isLoading))
 </script>
 <template>
   <div
-    class="blur-overlay relative border border-border border-titanium border-solid bg-white px-5 pb-4 pt-3 text-foreground"
+    class="blur-overlay relative border border-border border-solid bg-white px-5 pb-4 pt-3 text-foreground"
   >
     <div class="h-6"><slot name="title"></slot></div>
 

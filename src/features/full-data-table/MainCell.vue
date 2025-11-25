@@ -27,6 +27,11 @@ const to = computed(
 </script>
 <template>
   <td>
-    <router-link :to="to" class="font-bold"> {{ label }}</router-link>
+    <router-link
+      :to="to"
+      class="font-bold text-eos-forest dark:text-eos-greenery inline-flex items-center gap-2 hover:underline"
+    >
+      <slot>{{ label }}</slot>
+    </router-link>
   </td>
 </template>

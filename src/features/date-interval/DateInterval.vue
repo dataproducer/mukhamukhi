@@ -754,7 +754,7 @@ function applyShortcut(type: 'today' | 'yesterday' | '7days' | '30days') {
           @focus-outside="onPopoverFocusOutside"
           @pointer-down-outside="onPopoverPointerDownOutside"
           @close-auto-focus.prevent
-          class="z-[100] w-auto border border-gray-200 rounded-lg bg-white p-4 shadow-xl dark:border-gray-700 dark:bg-gray-900"
+          class="z-100 w-auto border border-gray-200 rounded-lg bg-white p-4 shadow-xl dark:border-gray-700 dark:bg-gray-900"
         >
           <div class="flex gap-6">
             <!-- Start Time (hidden) -->
@@ -852,9 +852,9 @@ function applyShortcut(type: 'today' | 'yesterday' | '7days' | '30days') {
                     'bg-green-600 text-white': isStartDate(day) || isEndDate(day),
                     'rounded-l-md': isStartDate(day),
                     'rounded-r-md': isEndDate(day),
-                    'bg-green-600/[0.2] text-gray-900 dark:text-gray-100':
+                    'bg-green-600/20 text-gray-900 dark:text-gray-100':
                       isInRange(day) && !isStartDate(day) && !isEndDate(day),
-                    'bg-green-600/[0.1] text-gray-800 dark:text-gray-200':
+                    'bg-green-600/10 text-gray-800 dark:text-gray-200':
                       isInHoverPreview(day) && !isStartDate(day) && !isEndDate(day),
                     'bg-transparent text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800':
                       !isInRange(day) &&

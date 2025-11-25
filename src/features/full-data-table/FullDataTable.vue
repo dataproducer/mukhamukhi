@@ -19,11 +19,13 @@ const props = withDefaults(
     page?: number
     total?: number
     perPage?: number
+    loading?: boolean
   }>(),
   {
     page: 1,
     total: 0,
     perPage: 10,
+    loading: false,
   },
 )
 
@@ -41,7 +43,13 @@ const slots = instance?.slots || {}
     </div>
     <div class="mt-6 grow overflow-hidden">
       <div class="h-full overflow-auto border-[.5px] border-border dark:border-gray-500 rounded">
-        <DataTable :data="filteredRecords" :headers="headers" :item-key="itemKey" class="">
+        <DataTable
+          :data="filteredRecords"
+          :headers="headers"
+          :item-key="itemKey"
+          :loading="loading"
+          class=""
+        >
           <!-- Pass dynamic templates for rows to DataTable -->
           <template v-for="(slot, name) in slots" #[name]="slotProps">
             <slot :name="name" v-bind="slotProps || {}"></slot>

@@ -43,7 +43,7 @@ const transform = computed(() => {
         <Icon
           v-if="icon"
           :name="icon"
-          class="h-full w-full transform text-titanium transition-all transition-duration-300"
+          class="h-full w-full transform text-white transition-all transition-duration-300"
           :class="[transform]"
         />
       </slot>

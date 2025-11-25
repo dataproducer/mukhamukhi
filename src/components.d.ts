@@ -53,6 +53,7 @@ declare module 'vue' {
     RadialViewIcon: typeof import('./components/ui/Icon/icons/RadialViewIcon.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SanKey: typeof import('./components/charts/SanKey.vue')['default']
     SearchIcon: typeof import('./components/ui/Icon/icons/SearchIcon.vue')['default']
     Select: typeof import('./components/ui/Select/Select.vue')['default']
     SnapHandle: typeof import('./components/TimelineRangePicker/SnapHandle.vue')['default']
@@ -72,5 +73,6 @@ declare module 'vue' {
     TrendViewIcon: typeof import('./components/ui/Icon/icons/TrendViewIcon.vue')['default']
     UiTooltip: typeof import('./components/ui/tooltip/UiTooltip.vue')['default']
     VerdantIcon: typeof import('./components/ui/Icon/icons/VerdantIcon.vue')['default']
+    VerticalBarChart: typeof import('./components/charts/VerticalBarChart/VerticalBarChart.vue')['default']
   }
 }

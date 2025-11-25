@@ -3,7 +3,7 @@ import { computed, type Ref } from 'vue'
 import { useSystemPlot } from '@/api/system/useSystemPlot'
 import { usePlotMeasuresUrlSync } from './hooks'
 import PlotChart from './components/PlotChart.vue'
-import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
+import { useBreadcrumbsStore } from '@/views/analysis/features/breadcrumbs/useBreadcrumbsStore'
 import { useGroupList } from '@/api'
 
 const labels = {

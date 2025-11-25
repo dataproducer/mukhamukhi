@@ -30,6 +30,15 @@ const normalizedOptions = computed(() =>
     return { ...option, disabled: option.disabled ?? false }
   }),
 )
+
+const ItemClass = [
+  'relative h-[25px] flex select-none items-center rounded-[3px]  pl-[25px] pr-[35px]',
+  'data-disabled:pointer-events-none',
+  'data-highlighted:bg-clover/80 data-highlighted:text-white data-highlighted:outline-none',
+  'data-[state=checked]:bg-clover data-[state=checked]:text-white data-highlighted:data-[state=checked]:bg-clover data-highlighted:data-[state=checked]:text-white',
+  'data-disabled:opacity-50',
+  'bg-background text-foreground leading-none hover:bg-gray-100',
+]
 </script>
 
 <template>
@@ -44,7 +53,7 @@ const normalizedOptions = computed(() =>
 
     <SelectPortal>
       <SelectContent
-        class="will-change-[opacity,transform] data-[side=top]:animate-slideDownAndFade data-[side=right]:animate-slideLeftAndFade data-[side=bottom]:animate-slideUpAndFade data-[side=left]:animate-slideRightAndFade z-[100] min-w-[160px] rounded bg-background text-foreground shadow-[0px_10px_38px_-10px_rgba(22,_23,_24,_0.35),_0px_10px_20px_-15px_rgba(22,_23,_24,_0.2)]"
+        class="will-change-[opacity,transform] data-[side=top]:animate-slideDownAndFade data-[side=right]:animate-slideLeftAndFade data-[side=bottom]:animate-slideUpAndFade data-[side=left]:animate-slideRightAndFade z-100 min-w-[160px] rounded bg-background text-foreground shadow-[0px_10px_38px_-10px_rgba(22,23,24,0.35),0px_10px_20px_-15px_rgba(22,23,24,0.2)]"
         :side-offset="5"
       >
         <SelectScrollUpButton
@@ -64,7 +73,7 @@ const normalizedOptions = computed(() =>
             <SelectItem
               v-for="(option, index) in normalizedOptions"
               :key="index"
-              class="relative h-[25px] flex select-none items-center rounded-[3px] bg-background pl-[25px] pr-[35px] text-foreground leading-none data-[disabled]:pointer-events-none data-[highlighted]:bg-eos-greenery data-[state=checked]:(bg-clover text-white) hover:bg-gray-100 data-[highlighted]:text-black data-[disabled]:opacity-50 data-[highlighted]:outline-none dark:data-[highlighted]:bg-eos-greenery dark:hover:bg-gray-700 data-[highlighted]:data-[state=checked]:(bg-clover text-white) dark:data-[highlighted]:text-black"
+              :class="ItemClass"
               :value="option.value as string"
               :disabled="option.disabled"
             >

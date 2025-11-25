@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
-
+import type { Breadcrumb } from '@/features/breadcrumbs'
+const props = defineProps<{
+  breadcrumbs: Breadcrumb[]
+}>()
 const route = useRoute()
-const breadcrumbsStore = useBreadcrumbsStore()
+// const breadcrumbsStore = useBreadcrumbsStore()
 
-const totalBreadcrumbs = computed(() =>
-  breadcrumbsStore.breadcrumbs.map((b) => ({ ...b, class: [] })),
-)
+const totalBreadcrumbs = computed(() => props.breadcrumbs.map((b) => ({ ...b, class: [] })))
 
 const queryString = computed(() =>
   route.query ? '?' + new URLSearchParams(route.query as Record<string, string>).toString() : '',

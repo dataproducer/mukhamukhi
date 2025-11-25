@@ -38,8 +38,11 @@ const resetSearch = () => {
         @keypress.enter="handleSearch"
         class="h-auto w-[380px] bg-transparent px-2 py-2 pl-12 placeholder-gray-500 dark:placeholder-gray-400"
       />
-      <div class="absolute left-4 top-[50%] translate-y-[-50%] transform">
+      <div class="absolute left-2 top-[50%] translate-y-[-50%] transform">
         <Icon name="search" class="h-4 text-foreground" />
+      </div>
+      <div class="absolute right-2 top-[50%] translate-y-[-50%] transform" v-if="search">
+        <button @click="resetSearch" class="h-6 w-6 text-foreground">x</button>
       </div>
     </div>
     <Button @click="handleSearch" size="sm" class="hidden">Apply</Button>

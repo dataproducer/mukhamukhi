@@ -32,15 +32,15 @@ const card = computed(() => cards.value[cardIndex.value])
 <template>
   <Card :card="card" :isLoading="isLoading" :size="size" class="min-w-[250px]">
     <template #title>
-      <div class="flex items-center gap-2">
-        <div class="text-lg font-bold">Global Energy</div>
+      <CardTitle>
+        Global Energy
         <UiTooltip
           tooltip-text="Shows total energy charged and discharged during the selected date range. Excludes any active charge or discharge events currently taking place"
           class="max-w-[300px]"
         >
           <InfoIcon class="h-5 w-5" />
         </UiTooltip>
-      </div>
+      </CardTitle>
     </template>
     <template #value v-if="card.value !== undefined && card.value !== null && card.value !== ''">
       <CardValue>
@@ -55,14 +55,14 @@ const card = computed(() => cards.value[cardIndex.value])
             class="mx-auto inline-flex overflow-hidden border border-titanium rounded-lg border-solid divide-x divide-titanium"
           >
             <button
-              class="100 inline-flex items-center gap-2 px-2 px-4 py-1 text-sm text-midnight transition-all transition-duration-300"
+              class="100 inline-flex items-center gap-2 px-4 py-1 text-sm text-midnight transition-all transition-duration-300"
               :class="cardIndex === 1 ? 'bg-green-100' : 'bg-gray-100 '"
               @click="cardIndex = 1"
             >
               Charged
             </button>
             <button
-              class="inline-flex items-center gap-2 px-2 py-1 text-sm text-midnight transition-all transition-duration-300"
+              class="inline-flex items-center gap-2 px-4 py-1 text-sm text-midnight transition-all transition-duration-300"
               :class="cardIndex === 0 ? 'bg-green-100' : 'bg-gray-100 '"
               @click="cardIndex = 0"
             >

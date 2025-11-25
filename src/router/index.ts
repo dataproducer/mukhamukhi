@@ -78,7 +78,25 @@ const routes = [
       {
         path: '/intelligence',
         name: 'intelligence',
+        meta: { breadcrumb: 'Cycle Analytics' },
         component: IntelligenceLayout,
+        children: [
+          {
+            path: '',
+            name: 'cycleSystems',
+            component: () => import('@/views/intelligence/Systems.vue'),
+          },
+          {
+            path: 'system/:systemId',
+            name: 'cycleSystem',
+            component: () => import('@/views/intelligence/System.vue'),
+          },
+          {
+            path: 'detail/:systemId/:cycleId',
+            name: 'cycleDetail',
+            component: () => import('@/views/intelligence/Cycle.vue'),
+          },
+        ],
       },
       {
         path: '/test',

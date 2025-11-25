@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import { useGroupPlot } from '@/api/group/useGroupPlot'
 import { usePlotMeasuresUrlSync } from './hooks'
 import PlotChart from './components/PlotChart.vue'
-import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
+import { useBreadcrumbsStore } from '@/views/analysis/features/breadcrumbs/useBreadcrumbsStore'
 import { useGroupList, useStringList } from '@/api'
 
 const labels = {

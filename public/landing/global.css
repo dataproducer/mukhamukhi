@@ -150,6 +150,7 @@ body {
   --pear: 64.6 100% 43.5%; /* CDDE00 */
   --white: 0 0% 100%; /* FFFFFF */
   --black: 0 0% 0%; /* 000000 */
+  --dimmed: 0 0% 50%;
   --midnight: 0 0% 32.9%; /* 545454 */
   --zinc: 0 0% 65.5%; /* A7A7A7 */
   --titanium: 0 0% 78.8%; /* C9C9C9 */
@@ -220,6 +221,7 @@ body {
   --color-pear: hsl(var(--pear));
   --color-white: hsl(var(--white));
   --color-black: hsl(var(--black));
+  --color-dimmed: hsl(var(--dimmed));
   --color-midnight: hsl(var(--midnight));
   --color-zinc: hsl(var(--zinc));
   --color-titanium: hsl(var(--titanium));

@@ -368,7 +368,7 @@ const selectSystem = (id: number) => {
           </div> -->
 
           <div
-            class="flex flex-1 flex-col items-center rounded-sm bg-gray-300 p-3 p-3 dark:bg-gray-600 dark:text-teal-300"
+            class="flex flex-1 flex-col items-center rounded-sm bg-gray-300 p-3 dark:bg-gray-600 dark:text-teal-300"
           >
             <div
               class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-500"
@@ -379,7 +379,7 @@ const selectSystem = (id: number) => {
           </div>
 
           <div
-            class="flex flex-1 flex-col items-center rounded-sm bg-gray-300 p-3 p-3 dark:bg-gray-600 dark:text-indigo-300"
+            class="flex flex-1 flex-col items-center rounded-sm bg-gray-300 p-3 dark:bg-gray-600 dark:text-indigo-300"
           >
             <div
               class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-500"

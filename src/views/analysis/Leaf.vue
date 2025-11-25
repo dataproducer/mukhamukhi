@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import { useBreadcrumbsStore } from '@/stores/useBreadcrumbsStore'
+import { useBreadcrumbsStore } from '@/views/analysis/features/breadcrumbs/useBreadcrumbsStore'
 import DateInterval from '@/features/date-interval/DateInterval.vue'
 import BucketDropdown from '@/features/date-interval/BucketDropdown.vue'
 import { SwitchView, useSwitchView, type View } from '@/features/switch-view'

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import Leaf from './Leaf.vue'
-import { Breadcrumbs } from '@/features/breadcrumbs'
+import { Breadcrumbs } from './features/breadcrumbs'
 const route = useRoute()
 
 const layout = computed(() => route.meta.layout)

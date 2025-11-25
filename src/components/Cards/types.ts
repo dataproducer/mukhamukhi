@@ -15,7 +15,7 @@ type CardToggle = {
 
 export type Card = {
   title: string
-  value?: number | string
+  value?: number | string | null
   unit?: string
   chart?: { component: string; series: number[]; labels?: string[]; colors?: string[] }
   stats?: CardStat[]
