@@ -173,9 +173,7 @@ const overlayOptionsForSelect = computed(
           <StatusCell :status="rowData.status as unknown as StatusCellStatus" />
         </template>
         <template #avg_duration="{ rowData }">
-          <AverageDurationCell
-            :value="rowData.avg_duration ? formatValue(Number(rowData.avg_duration)) : null"
-          />
+          <AverageDurationCell :value="formatValue(Number(rowData?.avg_duration)) ?? ''" />
         </template>
         <template #avg_soc="{ rowData }">
           <SocCell :value="rowData.avg_soc" />

@@ -43,12 +43,12 @@ const sankeyCardStats = computed<CardStat[]>(() => [
   },
   {
     title: '20-80-20 RTE %',
-    value: formatEffiency(groupSummary.value?.efficiency_208020),
+    value: formatValue(groupSummary.value?.efficiency_208020, 2) ?? 0,
     unit: '%',
   },
   {
     title: '0-100-0 RTE %',
-    value: formatEffiency(groupSummary.value?.efficiency),
+    value: formatValue(groupSummary.value?.efficiency, 2) ?? 0,
     unit: '%',
   },
 ])

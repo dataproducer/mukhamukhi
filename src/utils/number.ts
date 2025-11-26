@@ -1,9 +1,12 @@
-export const formatValue = (apiNumber: number | null, precision?: number) => {
+export const formatValue = (apiNumber: number | null | undefined, precision?: number) => {
   // Ensure the number is valid
-  if (apiNumber === null || isNaN(apiNumber)) return apiNumber
+  if (apiNumber === null || apiNumber === undefined || isNaN(apiNumber)) return apiNumber
 
   // Convert to string and split into integer and decimal parts
-  const [integerPart, decimalPart] = (apiNumber || 0).toFixed(precision).toString().split('.')
+  const [integerPart, decimalPart] = (Number(apiNumber) || 0)
+    .toFixed(precision)
+    .toString()
+    .split('.')
 
   // Add thousands separator if integer part > 999
   const formattedInteger =
