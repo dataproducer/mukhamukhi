@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Card } from '@/components/Cards/types'
+import type { CardWithIconType } from '@/components/Cards/CardWithIcon.vue'
 import { formatValue } from '@/utils/number'
+
+export type GenericCardIcon = CardWithIconType
 
 const props = defineProps<{
   title: string
@@ -9,14 +12,16 @@ const props = defineProps<{
   unit?: string
   isLoading: boolean
   size?: 'sm' | 'base'
+  icon?: GenericCardIcon
 }>()
 
 const card = computed(() => {
+  const numericValue = Number(props.value)
+  const isNumeric = !isNaN(numericValue)
+
   const card: Card = {
     title: props.title,
-    value: isNaN(props.value as number)
-      ? props.value
-      : formatValue((props?.value as number) ?? 0, 2) ?? `-`,
+    value: isNumeric ? (formatValue(numericValue, 2) ?? `-`) : props.value,
     unit: props.unit,
   }
 
@@ -24,18 +29,11 @@ const card = computed(() => {
 })
 </script>
 <template>
-  <Card :isLoading="isLoading" :size="size">
+  <CardWithIcon :isLoading="isLoading" :size="size" :icon="icon">
     <template #title>
-      <CardTitle>
-        {{ card.title }}
-      </CardTitle>
+      {{ card.title }}
     </template>
-    <template #value>
-      <CardValue>
-        <span>{{ card.value }}</span>
-
-        <template v-if="card.unit" #unit> {{ card.unit }} </template>
-      </CardValue>
-    </template>
-  </Card>
+    <template #value>{{ card.value }}</template>
+    <template #unit>{{ card.unit }}</template>
+  </CardWithIcon>
 </template>

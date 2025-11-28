@@ -57,9 +57,9 @@ const toRgba = (hex: string, alpha: number) => {
   const full =
     normalized.length === 3
       ? normalized
-        .split('')
-        .map((char) => char + char)
-        .join('')
+          .split('')
+          .map((char) => char + char)
+          .join('')
       : normalized
   const r = parseInt(full.substring(0, 2), 16)
   const g = parseInt(full.substring(2, 4), 16)
@@ -106,15 +106,15 @@ const plotPayload = computed(() => {
 
     const shouldApply =
       direction === 'incoming'
-        ? override.applyToIncomingLinks ?? true
-        : override.applyToOutgoingLinks ?? true
+        ? (override.applyToIncomingLinks ?? true)
+        : (override.applyToOutgoingLinks ?? true)
     if (!shouldApply) return null
 
     const baseColor = override.color || nodeBaseColors[nodeIndex]
     const explicitOpacity =
       direction === 'incoming'
-        ? override.incomingLinkOpacity ?? override.linkOpacity
-        : override.outgoingLinkOpacity ?? override.linkOpacity
+        ? (override.incomingLinkOpacity ?? override.linkOpacity)
+        : (override.outgoingLinkOpacity ?? override.linkOpacity)
 
     if (explicitOpacity !== undefined) {
       return toRgba(baseColor, explicitOpacity)
@@ -162,7 +162,6 @@ const renderPlotly = async () => {
       color: payload.nodeColors,
       line: { color: isDark.value ? '#1f2937' : '#ffffff', width: resolvedNodeBorderWidth.value },
       hoverinfo: 'none',
-      hovertemplate: '%{customdata}<extra></extra>',
     },
     link: {
       source: payload.linkSources,
@@ -170,9 +169,8 @@ const renderPlotly = async () => {
       value: payload.linkValues,
       color: payload.linkColors,
       customdata: payload.formattedValues,
-      hoverinfo: 'none',
-      //hovertemplate: '%{source.label} → %{target.label}<br>%{customdata}<extra></extra>',
-      hovertemplate: '<extra></extra>',
+      //hoverinfo: 'all',
+      hovertemplate: '%{source.label} → %{target.label}<br>%{customdata}<extra></extra>',
     },
   }
 

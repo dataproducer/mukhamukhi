@@ -191,19 +191,21 @@ export function useDateInterval(options: UseDateIntervalOptions = {}) {
   // Flag to suppress URL updates (e.g., while popover is open)
   const suppressUrlUpdates = ref(false)
 
-  // Resolve defaults
-  const todayStart = (() => {
+  const defaultStart = (() => {
     const d = new Date()
-    d.setHours(0, 0, 0, 0)
+    d.setHours(0, 0, 0, 0) // today at midnight
+    d.setDate(d.getDate() - 7) // go back 7 days
     return d
   })()
-  const todayEnd = (() => {
+
+  const defaultEnd = (() => {
     const d = new Date()
-    d.setHours(23, 59, 0, 0)
+    d.setHours(23, 59, 0, 0) // today end of day
     return d
   })()
-  const resolvedDefaultStart = parseDate(options.defaultStart) ?? todayStart
-  const resolvedDefaultEnd = parseDate(options.defaultEnd) ?? todayEnd
+
+  const resolvedDefaultStart = parseDate(options.defaultStart) ?? defaultStart
+  const resolvedDefaultEnd = parseDate(options.defaultEnd) ?? defaultEnd
 
   // Initialize from URL or defaults
   const start = ref<Date>(parseDateFromUrl(route.query[startKey], false) ?? resolvedDefaultStart)

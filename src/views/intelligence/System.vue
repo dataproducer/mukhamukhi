@@ -2,16 +2,12 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
-import GenericCard from '@/features/cards/GenericCard.vue'
+import GenericCard, { type GenericCardIcon } from '@/features/cards/GenericCard.vue'
 import DateInterval from '@/features/date-interval/DateInterval.vue'
 import VerticalBarChart from '@/components/charts/VerticalBarChart/VerticalBarChart.vue'
-import { FullDataTable } from '@/features/full-data-table'
-import type { Header } from '@/components/DataTable'
-import { formatValue } from '@/utils/number'
 import { useSystemCycleList } from '@/api/system/useSystemCycleList'
 import { useSystemCycleSummary } from '@/api/system/useSystemCycleSummary'
-import dayjs from '@/lib/dayjs'
-import MainCell from '@/features/full-data-table/MainCell.vue'
+import SystemCyclesTable from './components/SystemTable.vue'
 
 const route = useRoute()
 const systemId = computed(() => {
@@ -22,13 +18,39 @@ const systemId = computed(() => {
 const { data: cycles, isLoading: isCyclesLoading } = useSystemCycleList(systemId)
 const { data: summary, isLoading: isSummaryLoading } = useSystemCycleSummary(systemId)
 
-const systemTableHeaders: Header[] = [
-  { key: 'cycle_id', label: 'Cycle ID', sortByKey: 'cycle_id' },
-  { key: 'start_time', label: 'Start Time', sortByKey: 'start_time' },
-  { key: 'discharged_energy', label: 'Discharge Energy (kWh)', sortByKey: 'discharged_energy' },
-  { key: 'zero_hundred', label: '0-100-0 RTE (%)', sortByKey: 'efficiency' },
-  { key: 'twenty_eighty', label: '20-80-20 RTE (%)', sortByKey: 'efficiency_208020' },
-]
+type SummaryCard = { title: string; value: number | string; unit?: string; icon?: GenericCardIcon }
+
+const summaryCards = computed<SummaryCard[]>(() => [
+  {
+    title: 'Total Cycles',
+    value: summary.value?.cycle_count ?? '-',
+    icon: 'cycle',
+  },
+  {
+    title: 'Total Discharge Energy',
+    value: summary.value?.total_discharged_energy ?? '-',
+    unit: 'kWh',
+    icon: 'discharge',
+  },
+  {
+    title: 'Average Discharge Energy',
+    value: summary.value?.avg_cycle_discharged_energy ?? '-',
+    unit: 'kWh',
+    icon: 'discharge',
+  },
+  {
+    title: '0-100-0 RTE',
+    value: summary.value?.avg_cycle_efficiency ?? '-',
+    unit: '%',
+    icon: 'power',
+  },
+  {
+    title: '20-80-20 RTE',
+    value: summary.value?.avg_cycle_efficiency_208020 ?? '-',
+    unit: '%',
+    icon: 'power',
+  },
+])
 
 const cycleCategories = computed(() => cycles.value?.map((row) => row.cycle_id.toString()) ?? [])
 const systemEnergySeries = computed(() => [
@@ -40,8 +62,6 @@ const systemEnergySeries = computed(() => [
       ) ?? [],
   },
 ])
-
-const formatCycleDate = (value: string) => dayjs(value).format('MMM DD, YYYY HH:mm')
 </script>
 <template>
   <NavBar>
@@ -49,33 +69,16 @@ const formatCycleDate = (value: string) => dayjs(value).format('MMM DD, YYYY HH:
   </NavBar>
 
   <FlexLayout class="contained grow gap-9 pt-8">
-    <div class="w-full flex justify-between gap-4">
+    <div class="min-h-[90px] w-full flex gap-4 overflow-hidden">
       <GenericCard
-        title="Total Cycles"
-        :value="summary?.cycle_count ?? '-'"
+        v-for="card in summaryCards"
+        :key="card.title"
+        :title="card.title"
+        :value="card.value"
+        :unit="card.unit"
+        :icon="card.icon"
         :isLoading="isSummaryLoading"
-        class="w-full max-w-[250px]"
-      />
-      <GenericCard
-        title="Discharge Energy"
-        :value="summary?.total_discharged_energy ?? '-'"
-        unit="kWh"
-        :isLoading="isSummaryLoading"
-        class="w-full max-w-[250px]"
-      />
-      <GenericCard
-        title="0-100-0 RTE"
-        :value="summary?.avg_cycle_efficiency ?? '-'"
-        unit="%"
-        :isLoading="isSummaryLoading"
-        class="w-full max-w-[250px]"
-      />
-      <GenericCard
-        title="20-80-20 RTE"
-        :value="summary?.avg_cycle_efficiency_208020 ?? '-'"
-        unit="%"
-        :isLoading="isSummaryLoading"
-        class="w-full max-w-[250px]"
+        class="basis-1/5"
       />
     </div>
 
@@ -86,34 +89,7 @@ const formatCycleDate = (value: string) => dayjs(value).format('MMM DD, YYYY HH:
     </div>
 
     <div class="w-full flex grow flex-col overflow-hidden -mt-4">
-      <FullDataTable
-        :data="cycles || []"
-        :headers="systemTableHeaders"
-        item-key="cycle_id"
-        :loading="isCyclesLoading"
-      >
-        <template #filter><span></span></template>
-        <template #cycle_id="{ rowData }">
-          <MainCell
-            :label="rowData.cycle_id"
-            :id="rowData.cycle_id"
-            :url="`/intelligence/detail/${systemId}/${rowData.cycle_id}`"
-          />
-        </template>
-
-        <template #start_time="{ rowData }">
-          {{ formatCycleDate(String(rowData.start_time)) }}
-        </template>
-
-        <template #discharged_energy="{ rowData }">
-          <div>{{ formatValue(Number(rowData.discharged_energy), 2) }} kWh</div>
-          <div>{{ formatValue(Number(rowData.discharged_energy_per_pbu), 2) }} / PBU</div>
-        </template>
-
-        <template #zero_hundred="{ rowData }"> {{ rowData.efficiency ?? '-' }}% </template>
-
-        <template #twenty_eighty="{ rowData }"> {{ rowData.efficiency_208020 ?? '-' }}% </template>
-      </FullDataTable>
+      <SystemCyclesTable :cycles="cycles" :loading="isCyclesLoading" :system-id="systemId" />
     </div>
   </FlexLayout>
 </template>

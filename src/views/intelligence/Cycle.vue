@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import GenericCard from '@/features/cards/GenericCard.vue'
-import { FullDataTable } from '@/features/full-data-table'
-import type { Header } from '@/components/DataTable'
+import GenericCard, { type GenericCardIcon } from '@/features/cards/GenericCard.vue'
 import SanKey from '@/components/charts/SanKey.vue'
 import { formatValue } from '@/utils/number'
 import {
@@ -12,6 +10,7 @@ import {
 } from '@/api/system/useSystemCycleGroupList'
 import { useSystemCycleGroupSummary } from '@/api/system/useSystemCycleGroupSummary'
 import { formatHoursToTime } from '@/utils/time'
+import CycleGroupsTable from './components/CycleTable.vue'
 import {
   CHARGE_NODE_ID,
   DISCHARGED_NODE_ID,
@@ -33,37 +32,34 @@ const cycleId = computed(() => {
 const { data: groupList, isLoading: isGroupListLoading } = useSystemCycleGroupList(cycleId)
 const { data: groupSummary, isLoading: isGroupSummaryLoading } = useSystemCycleGroupSummary(cycleId)
 
-type CardStat = { title: string; value: number | string; unit: string }
+type CardStat = { title: string; value: number | string; unit: string; icon: GenericCardIcon }
 
 const sankeyCardStats = computed<CardStat[]>(() => [
   {
     title: 'Average Discharge Duration',
     value: formatHoursToTime(groupSummary.value?.avg_discharging_duration_hours),
     unit: '',
+    icon: 'time',
   },
   {
-    title: '20-80-20 RTE %',
+    title: '20-80-20 RTE',
     value: formatValue(groupSummary.value?.efficiency_208020, 2) ?? 0,
     unit: '%',
+    icon: 'power',
   },
   {
-    title: '0-100-0 RTE %',
+    title: '0-100-0 RTE',
     value: formatValue(groupSummary.value?.efficiency, 2) ?? 0,
     unit: '%',
+    icon: 'power',
+  },
+  {
+    title: 'Cycle Start/End Time (Hrs)',
+    value: `00:00-00:00`,
+    unit: '',
+    icon: 'time',
   },
 ])
-
-const cycleTableHeaders: Header[] = [
-  { key: 'group_name', label: 'Group Name', sortByKey: 'group_name' },
-  { key: 'total_charged_energy', label: 'Charge Energy', sortByKey: 'total_charged_energy' },
-  {
-    key: 'total_discharged_energy',
-    label: 'Discharge Energy',
-    sortByKey: 'total_discharged_energy',
-  },
-  { key: 'avg_efficiency', label: '0-100-0 RTE', sortByKey: 'avg_efficiency' },
-  { key: 'avg_efficiency_208020', label: '20-80-20 RTE', sortByKey: 'avg_efficiency_208020' },
-]
 
 const chartHeight = 430
 const sankeyColors = ['#7ACC00', '#ADE45C', '#B7F0A5', '#00A45B', '#C7D500', '#D9DADD', '#CAD2E1']
@@ -127,10 +123,8 @@ const sankeyNodeColorOverrides = computed(() =>
 <template>
   <FlexLayout class="contained grow gap-9 pt-8">
     <div class="w-full flex flex-col gap-6 lg:flex-row">
-      <div
-        class="w-full grow rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-900"
-      >
-        <div class="relative h-[430px] w-full">
+      <div class="w-full grow rounded-xl bg-white p-6dark:bg-gray-900">
+        <div class="relative h-[460px] w-full">
           <SanKey
             class="absolute inset-0"
             :nodes="sankeyNodes"
@@ -143,45 +137,22 @@ const sankeyNodeColorOverrides = computed(() =>
         </div>
       </div>
 
-      <div class="flex w-full shrink-0 flex-col gap-4 lg:max-w-xs">
+      <div class="flex w-full shrink-0 flex-col justify-between lg:max-w-[270px]">
         <GenericCard
           v-for="card in sankeyCardStats"
           :key="card.title"
           :title="card.title"
+          :icon="card.icon"
           :value="card.value"
           :unit="card.unit"
+          :size="'sm'"
           :isLoading="isGroupSummaryLoading"
         />
       </div>
     </div>
 
     <div class="w-full flex grow flex-col overflow-hidden -mt-4">
-      <FullDataTable
-        :data="groupList || []"
-        :headers="cycleTableHeaders"
-        item-key="group_id"
-        :loading="isGroupListLoading"
-      >
-        <template #filter><span></span></template>
-
-        <template #group_name="{ rowData }">
-          {{ rowData.group_name }}
-        </template>
-
-        <template #total_charged_energy="{ rowData }">
-          {{ formatValue(Number(rowData.total_charged_energy), 2) }} kWh
-        </template>
-
-        <template #total_discharged_energy="{ rowData }">
-          {{ formatValue(Number(rowData.total_discharged_energy), 2) }} kWh
-        </template>
-
-        <template #avg_efficiency="{ rowData }"> {{ rowData.avg_efficiency ?? '-' }}% </template>
-
-        <template #avg_efficiency_208020="{ rowData }">
-          {{ rowData.avg_efficiency_208020 ?? '-' }}%
-        </template>
-      </FullDataTable>
+      <CycleGroupsTable :groups="groupList" :loading="isGroupListLoading" />
     </div>
   </FlexLayout>
 </template>
