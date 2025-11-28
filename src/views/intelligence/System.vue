@@ -70,7 +70,7 @@ const systemEnergySeries = computed(() => [
   </NavBar>
 
   <FlexLayout class="contained grow gap-9 pt-8">
-    <div class="min-h-[90px] w-full flex gap-4 overflow-hidden">
+    <div class="w-full flex gap-4">
       <GenericCard
         v-for="card in summaryCards"
         :key="card.title"
@@ -89,8 +89,9 @@ const systemEnergySeries = computed(() => [
         </div>
       </div>
 
-    <div class="w-full flex grow flex-col overflow-hidden -mt-4">
-      <SystemCyclesTable :cycles="cycles" :loading="isCyclesLoading" :system-id="systemId" />
+      <div class="w-full flex grow flex-col mt-10">
+        <SystemCyclesTable :cycles="cycles" :loading="isCyclesLoading" :system-id="systemId" />
+      </div>
     </div>
   </FlexLayout>
 </template>

@@ -23,7 +23,7 @@ const headers: Header[] = [
 const formatCycleDate = (value: string) => dayjs(value).format('MMM DD, YYYY HH:mm')
 </script>
 <template>
-  <FullDataTable :data="cycles || []" :headers="headers" itemKey="cycle_id" :loading="loading">
+  <DataTable :data="cycles || []" :headers="headers" itemKey="cycle_id" :loading="loading">
     <template #filter><span></span></template>
     <template #cycle_id="{ rowData }">
       <MainCell
@@ -45,5 +45,5 @@ const formatCycleDate = (value: string) => dayjs(value).format('MMM DD, YYYY HH:
     <template #zero_hundred="{ rowData }"> {{ rowData.efficiency ?? '-' }}% </template>
 
     <template #twenty_eighty="{ rowData }"> {{ rowData.efficiency_208020 ?? '-' }}% </template>
-  </FullDataTable>
+  </DataTable>
 </template>
