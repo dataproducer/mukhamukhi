@@ -6,7 +6,7 @@ import GenericCard from '@/features/cards/GenericCard.vue'
 import DateInterval from '@/features/date-interval/DateInterval.vue'
 import VerticalBarChart from '@/components/charts/VerticalBarChart/VerticalBarChart.vue'
 import { FullDataTable } from '@/features/full-data-table'
-import type { Header } from '@/components/DataTable'
+import { DataTable, type Header } from '@/components/DataTable'
 import { formatValue } from '@/utils/number'
 import { useSystemCycleList } from '@/api/system/useSystemCycleList'
 import { useSystemCycleSummary } from '@/api/system/useSystemCycleSummary'
@@ -78,42 +78,46 @@ const formatCycleDate = (value: string) => dayjs(value).format('MMM DD, YYYY HH:
         class="w-full max-w-[250px]"
       />
     </div>
-
-    <div class="w-full flex flex-col border border-gray-300 px-6 py-4">
-      <div class="grow">
-        <VerticalBarChart :series="systemEnergySeries" :categories="cycleCategories" />
+    <div class="w-full flex flex-col overflow-auto grow">
+      <div class="w-full flex flex-col border border-gray-300 px-6 py-4">
+        <div class="grow">
+          <VerticalBarChart :series="systemEnergySeries" :categories="cycleCategories" />
+        </div>
       </div>
-    </div>
 
-    <div class="w-full flex grow flex-col overflow-hidden -mt-4">
-      <FullDataTable
-        :data="cycles || []"
-        :headers="systemTableHeaders"
-        item-key="cycle_id"
-        :loading="isCyclesLoading"
-      >
-        <template #filter><span></span></template>
-        <template #cycle_id="{ rowData }">
-          <MainCell
-            :label="rowData.cycle_id"
-            :id="rowData.cycle_id"
-            :url="`/intelligence/detail/${systemId}/${rowData.cycle_id}`"
-          />
-        </template>
+      <div class="w-full flex grow mt-10">
+        <DataTable
+          :data="cycles || []"
+          :headers="systemTableHeaders"
+          item-key="cycle_id"
+          :loading="isCyclesLoading"
+          class="h-auto overflow-visible"
+        >
+          <template #filter><span></span></template>
+          <template #cycle_id="{ rowData }">
+            <MainCell
+              :label="rowData.cycle_id"
+              :id="rowData.cycle_id"
+              :url="`/intelligence/detail/${systemId}/${rowData.cycle_id}`"
+            />
+          </template>
 
-        <template #start_time="{ rowData }">
-          {{ formatCycleDate(String(rowData.start_time)) }}
-        </template>
+          <template #start_time="{ rowData }">
+            {{ formatCycleDate(String(rowData.start_time)) }}
+          </template>
 
-        <template #discharged_energy="{ rowData }">
-          <div>{{ formatValue(Number(rowData.discharged_energy), 2) }} kWh</div>
-          <div>{{ formatValue(Number(rowData.discharged_energy_per_pbu), 2) }} / PBU</div>
-        </template>
+          <template #discharged_energy="{ rowData }">
+            <div>{{ formatValue(Number(rowData.discharged_energy), 2) }} kWh</div>
+            <div>{{ formatValue(Number(rowData.discharged_energy_per_pbu), 2) }} / PBU</div>
+          </template>
 
-        <template #zero_hundred="{ rowData }"> {{ rowData.efficiency ?? '-' }}% </template>
+          <template #zero_hundred="{ rowData }"> {{ rowData.efficiency ?? '-' }}% </template>
 
-        <template #twenty_eighty="{ rowData }"> {{ rowData.efficiency_208020 ?? '-' }}% </template>
-      </FullDataTable>
+          <template #twenty_eighty="{ rowData }">
+            {{ rowData.efficiency_208020 ?? '-' }}%
+          </template>
+        </DataTable>
+      </div>
     </div>
   </FlexLayout>
 </template>
