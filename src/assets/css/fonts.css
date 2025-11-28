@@ -1,0 +1,123 @@
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-thin-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-thin-webfont.woff') format('woff');
+  font-weight: thin;
+  font-style: regular;
+}
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-thinitalic-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-thinitalic-webfont.woff') format('woff');
+  font-weight: thin;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-black-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-black-webfont.woff') format('woff');
+  font-weight: black;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-blackitalic-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-blackitalic-webfont.woff') format('woff');
+  font-weight: black;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-bold-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-bold-webfont.woff') format('woff');
+  font-weight: bold;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-bolditalic-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-bolditalic-webfont.woff') format('woff');
+  font-weight: bold;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-book-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-book-webfont.woff') format('woff');
+  font-weight: book;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-bookitalic-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-bookitalic-webfont.woff') format('woff');
+  font-weight: book;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-heavy-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-heavy-webfont.woff') format('woff');
+  font-weight: heavy;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-heavyitalic-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-heavyitalic-webfont.woff') format('woff');
+  font-weight: heavy;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-light-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-light-webfont.woff') format('woff');
+  font-weight: light;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-lightitalic-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-lightitalic-webfont.woff') format('woff');
+  font-weight: light;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-regular-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-regular-webfont.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'UniNeue';
+  src:
+    url('/fonts/unineue-regularitalic-webfont.woff2') format('woff2'),
+    url('/fonts/unineue-regularitalic-webfont.woff') format('woff');
+  font-weight: normal;
+  font-style: italic;
+}

@@ -11,41 +11,46 @@ const { data, isLoading } = useFleetCycleSummary()
     <DateInterval />
   </NavBar>
   <FlexLayout class="contained grow gap-9 pt-8">
-    <div class="min-h-[169px] w-full flex gap-4 overflow-hidden">
+    <div class="min-h-[90px] w-full flex gap-4 overflow-hidden">
       <GenericCard
         title="Discharge Energy"
         :value="data?.total_discharged_energy ?? '-'"
         unit="kWh"
         :isLoading="isLoading"
-        class="w-full max-w-[250px]"
+        icon="discharge"
+        class="basis-1/5"
       />
       <GenericCard
         title="Average Discharge Duration"
         :value="data?.avg_charging_duration_hours ?? `00:00:00`"
         unit="Hrs"
         :isLoading="isLoading"
-        class="w-full max-w-[250px]"
+        icon="time"
+        class="basis-1/5"
       />
       <GenericCard
         title="Average Temperature"
         :value="data?.avg_temperature ?? `-`"
         unit="°C"
-        :isLoading="false"
-        class="w-full max-w-[250px]"
+        :isLoading="isLoading"
+        icon="temp"
+        class="basis-1/5"
       />
       <GenericCard
-        title="0-100-0 RTE %"
+        title="0-100-0 RTE"
         :value="data?.avg_efficiency ?? '-'"
         unit="%"
         :isLoading="isLoading"
-        class="w-full max-w-[250px]"
+        icon="power"
+        class="basis-1/5"
       />
       <GenericCard
-        title="20-80-20 RTE %"
+        title="20-80-20 RTE"
         :value="data?.avg_efficiency_208020 ?? '-'"
         unit="%"
         :isLoading="isLoading"
-        class="w-full max-w-[250px]"
+        icon="power"
+        class="basis-1/5"
       />
     </div>
     <div class="w-full flex grow flex-col overflow-hidden">

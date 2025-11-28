@@ -11,7 +11,7 @@ const { data, isLoading } = useFleetCycleList()
 
 const headers = [
   { key: 'system_name', label: 'Name' },
-  { key: 'state', label: 'State' },
+  // { key: 'state', label: 'State' },
   { key: 'cycle_count', label: 'Cycle Count' },
   { key: 'discharged_energy', label: 'Discharge Energy (kWh)' },
   { key: 'discharge_duration', label: 'Discharge Duration (Hrs)' },
