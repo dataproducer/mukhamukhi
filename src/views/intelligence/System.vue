@@ -26,6 +26,7 @@ const summaryCards = computed<SummaryCard[]>(() => [
     title: 'Total Cycles',
     value: summary.value?.cycle_count ?? '-',
     icon: 'cycle',
+    unit: 'Cycles',
   },
   {
     title: 'Total Discharge Energy',

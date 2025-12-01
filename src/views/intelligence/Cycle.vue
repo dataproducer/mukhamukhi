@@ -19,6 +19,7 @@ import {
   makeNodeOverrides,
   makeSankey,
 } from '@/views/intelligence/features/cycle.helper'
+import dayjs from '@/lib/dayjs'
 
 type SankeyNode = { id: string; title: string }
 type SankeyLink = { from: string; to: string; value: number }
@@ -53,12 +54,12 @@ const sankeyCardStats = computed<CardStat[]>(() => [
     unit: '%',
     icon: 'power',
   },
-  {
-    title: 'Cycle Start/End Time (Hrs)',
-    value: `00:00-00:00`,
-    unit: '',
-    icon: 'time',
-  },
+  // {
+  //   title: 'Cycle Start/End Time (Hrs)',
+  //   value: groupSummary.value?.start_time,
+  //   unit: '',
+  //   icon: 'time',
+  // },
 ])
 
 const chartHeight = 430
@@ -119,12 +120,18 @@ const sankeyNodeColorOverrides = computed(() =>
     sourceNodeColor,
   ),
 )
+
+const cycleStartTime = computed(() => groupSummary.value?.start_time)
+const cycleEndTime = computed(() => groupSummary.value?.end_time)
+
+const formatCycleDate = (value?: string | null) => (value ? dayjs(value).format('DD/MM/YY') : '-')
+const formatCycleTime = (value?: string | null) => (value ? dayjs(value).format('HH:mm') : '-')
 </script>
 <template>
   <FlexLayout class="contained grow gap-9 pt-8">
     <div class="w-full flex flex-col gap-6 lg:flex-row">
       <div class="w-full grow rounded-xl bg-white p-6dark:bg-gray-900">
-        <div class="relative h-[460px] w-full">
+        <div class="relative h-[490px] w-full">
           <SanKey
             class="absolute inset-0"
             :nodes="sankeyNodes"
@@ -148,6 +155,34 @@ const sankeyNodeColorOverrides = computed(() =>
           :size="'sm'"
           :isLoading="isGroupSummaryLoading"
         />
+        <GenericCard
+          key="Start/End Cycle Time"
+          title="Start/End Cycle Time"
+          :size="'sm'"
+          icon="time"
+          :isLoading="isGroupSummaryLoading"
+        >
+          <template #value>
+            <div class="flex flex-col text-left font-inter">
+              <div class="flex gap-1 items-baseline">
+                <span class="font-bold text-black text-4xl">{{
+                  formatCycleTime(cycleStartTime)
+                }}</span>
+                <span class="text-sm text-midnight font-normal">{{
+                  formatCycleDate(cycleStartTime)
+                }}</span>
+              </div>
+              <div class="flex gap-1 items-baseline">
+                <span class="font-bold text-black text-4xl">{{
+                  formatCycleTime(cycleEndTime)
+                }}</span>
+                <span class="text-sm text-midnight font-normal">{{
+                  formatCycleDate(cycleEndTime)
+                }}</span>
+              </div>
+            </div>
+          </template>
+        </GenericCard>
       </div>
     </div>
 

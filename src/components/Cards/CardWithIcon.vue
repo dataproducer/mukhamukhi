@@ -5,16 +5,9 @@ import { provideLoadingState } from '@/composables/useLoadingState'
 import { ClockIcon, BoltIcon, ArrowPathIcon } from '@heroicons/vue/24/outline'
 import ThermometerIcon from '@/components/ui/Icon/icons/ThermometerIcon.vue'
 import DischargeIcon from '@/components/ui/Icon/icons/DischargeIcon.vue'
+import ReloadWithCheck from '@/components/ui/Icon/icons/ReloadWithCheck.vue'
 
 export type CardWithIconType = 'power' | 'time' | 'discharge' | 'temp' | 'cycle'
-
-const ICON_COLORS: Record<CardWithIconType, string> = {
-  time: '#009A44',
-  power: '#545454',
-  discharge: '#1447E6',
-  cycle: '#009A44',
-  temp: '#009A44',
-}
 
 const props = withDefaults(
   defineProps<{
@@ -45,7 +38,7 @@ const unitSkeletonClass = computed(() => (props.size === 'sm' ? 'h-4 w-5' : 'h-5
 const iconComponent = computed<Component | null>(() => {
   switch (props.icon) {
     case 'power':
-      return BoltIcon
+      return ReloadWithCheck
     case 'time':
       return ClockIcon
     case 'cycle':
@@ -59,7 +52,7 @@ const iconComponent = computed<Component | null>(() => {
   }
 })
 
-const iconColor = computed(() => (props.icon ? ICON_COLORS[props.icon] : '#545454'))
+const iconColor = computed(() => '#009A44')
 const showIcon = computed(() => Boolean(iconComponent.value || (isLoading.value && props.icon)))
 </script>
 <template>
@@ -101,7 +94,7 @@ const showIcon = computed(() => Boolean(iconComponent.value || (isLoading.value 
               <slot />
             </slot>
           </div>
-          <span class="font-semibold text-midnight" :class="unitTextClass">
+          <span class="text-sm text-midnight font-inter" :class="unitTextClass">
             <slot name="unit" />
           </span>
         </div>

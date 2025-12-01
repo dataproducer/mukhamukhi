@@ -231,6 +231,8 @@ export type SystemCycleGroupSummary = {
   total_charged_energy: number
   total_discharged_energy: number
   efficiency: number
+  start_time: string
+  end_time: string
   total_charged_energy_208020: number | null
   total_discharged_energy_208020: number | null
   efficiency_208020: number | null

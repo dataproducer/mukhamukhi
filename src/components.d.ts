@@ -53,6 +53,7 @@ declare module 'vue' {
     PlotViewIcon: typeof import('./components/ui/Icon/icons/PlotViewIcon.vue')['default']
     RadialChart: typeof import('./components/charts/RadialChart/RadialChart.vue')['default']
     RadialViewIcon: typeof import('./components/ui/Icon/icons/RadialViewIcon.vue')['default']
+    ReloadWithCheck: typeof import('./components/ui/Icon/icons/ReloadWithCheck.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SanKey: typeof import('./components/charts/SanKey.vue')['default']
