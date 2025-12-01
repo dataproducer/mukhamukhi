@@ -5,7 +5,6 @@ import { SwitchView, useSwitchView } from '@/features/switch-view'
 
 import { useSystemSummary, useGroupList, useSystemTrends } from '@/api'
 
-import { FullTableTrend } from '@/features/full-table-trend'
 import { type Header } from '@/components/DataTable'
 
 import { useBreadcrumbsStore } from '@/views/analysis/features/breadcrumbs/useBreadcrumbsStore'
@@ -31,6 +30,12 @@ import { SystemPlot } from '@/features/plots'
 import { usePlotMeasuresUrlSync, usePlotSwitchesUrlSync } from '@/features/plots/hooks'
 import DateInterval from '@/features/date-interval/DateInterval.vue'
 import BucketDropdown from '@/features/date-interval/BucketDropdown.vue'
+import FullDataTable from '@/features/full-data-table/FullDataTable.vue'
+import { type TrendTypes } from '@/api/types'
+
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
+
+const dateInterval = useDateInterval()
 
 const store = useBreadcrumbsStore()
 const systemId = computed(() => store.levelIds.system)
@@ -152,7 +157,7 @@ const overlayOptionsForSelect = computed(
     </div>
 
     <div class="w-full flex grow flex-col overflow-hidden">
-      <FullTableTrend
+      <FullDataTable
         v-if="view === 'table'"
         :data="list || []"
         :headers="headers"
@@ -181,22 +186,17 @@ const overlayOptionsForSelect = computed(
         <template #avg_soc="{ rowData }"> {{ rowData.avg_soc }} % </template>
 
         <template #sum_power="{ rowData }"> <PowerCell :value="rowData.sum_power" /> </template>
-
-        <template #trend>
-          <TrendChart
-            class="h-full"
-            :data="trends"
-            :metrics="['temp', 'soc', 'discharge_duration', 'energy_discharged']"
-            :is-loading="isTrendsLoading"
-          />
-        </template>
-      </FullTableTrend>
+      </FullDataTable>
 
       <TrendChart
         v-if="view === 'trend'"
         class="max-h-full grow overflow-hidden"
         :data="trends"
-        :metrics="['temp', 'soc', 'discharge_duration', 'energy_discharged']"
+        :measurements="
+          ['temp', 'soc', dateInterval.bucket.value === 'daily' && 'energy_discharged'].filter(
+            Boolean,
+          ) as TrendTypes[]
+        "
         :is-loading="isTrendsLoading"
       />
 

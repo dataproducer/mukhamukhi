@@ -13,6 +13,7 @@ import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 import { GroupPlot } from '@/features/plots'
 import { redirectToAllowedView } from '@/utils/view'
+import { type TrendTypes } from '@/api/types'
 
 redirectToAllowedView(['table', 'trend'])
 
@@ -120,7 +121,7 @@ const headers = [
             :data="trends"
             :measurements="
               dateInterval.bucket.value !== 'minute'
-                ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
+                ? ['temp', 'soc', 'energy_discharged']
                 : ['temp', 'soc']
             "
             :is-loading="isTrendsLoading"
@@ -134,9 +135,9 @@ const headers = [
         :data="trends"
         :is-loading="isTrendsLoading"
         :measurements="
-          dateInterval.bucket.value !== 'minute'
-            ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
-            : ['temp', 'soc']
+          ['temp', 'soc', dateInterval.bucket.value === 'daily' && 'energy_discharged'].filter(
+            Boolean,
+          ) as TrendTypes[]
         "
       />
 

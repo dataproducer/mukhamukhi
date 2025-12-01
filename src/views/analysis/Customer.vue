@@ -33,6 +33,10 @@ import {
 import { CustomerPlot } from '@/features/plots'
 import { usePlotMeasuresUrlSync, usePlotSwitchesUrlSync } from '@/features/plots/hooks'
 
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
+
+const dateInterval = useDateInterval()
+
 // const route = useRoute()
 const store = useBreadcrumbsStore()
 const customerId = computed(() => store.levelIds.customer)
@@ -193,7 +197,11 @@ const overlayOptionsForSelect = computed(
         v-if="view === 'trend'"
         class="max-h-full grow overflow-hidden"
         :data="trends"
-        :measurements="['temp', 'soc', 'discharge_duration', 'energy_discharged']"
+        :measurements="
+          dateInterval.bucket.value === 'daily'
+            ? ['temp', 'soc', 'energy_discharged']
+            : ['temp', 'soc']
+        "
         :is-loading="isTrendsLoading"
       />
 

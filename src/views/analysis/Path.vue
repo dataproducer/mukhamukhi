@@ -22,6 +22,7 @@ import { useDateInterval } from '@/features/date-interval/useDateInterval'
 import { useBreadcrumbsStore } from '@/views/analysis/features/breadcrumbs/useBreadcrumbsStore'
 import { GroupPlot } from '@/features/plots'
 import { usePlotMeasuresUrlSync, usePlotSwitchesUrlSync } from '@/features/plots/hooks'
+import { type TrendTypes } from '@/api/types'
 
 const store = useBreadcrumbsStore()
 const systemId = computed(() => store.levelIds.system)
@@ -202,10 +203,10 @@ const headers = computed(() => [
         v-if="view === 'trend'"
         class="max-h-full grow overflow-hidden"
         :data="trends"
-        :metrics="
-          dateInterval.bucket.value !== 'minute'
-            ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
-            : ['temp', 'soc']
+        :measurements="
+          ['temp', 'soc', dateInterval.bucket.value === 'daily' && 'energy_discharged'].filter(
+            Boolean,
+          ) as TrendTypes[]
         "
         :is-loading="isTrendsLoading"
       />

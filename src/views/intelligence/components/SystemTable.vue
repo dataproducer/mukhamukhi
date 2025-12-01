@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import dayjs from '@/lib/dayjs'
-import { FullDataTable } from '@/features/full-data-table'
 import MainCell from '@/features/full-data-table/MainCell.vue'
 import type { Header } from '@/components/DataTable'
 import { formatValue } from '@/utils/number'

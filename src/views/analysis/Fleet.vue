@@ -31,6 +31,10 @@ import {
 import { useRoute } from 'vue-router'
 import { redirectToAllowedView } from '@/utils/view'
 
+import { useDateInterval } from '@/features/date-interval/useDateInterval'
+
+const dateInterval = useDateInterval()
+
 redirectToAllowedView(['table', 'trend'])
 
 const { view } = useSwitchView()
@@ -152,7 +156,11 @@ const headers = computed(() => {
         <TrendChart
           class="h-full"
           :data="trends"
-          :measurements="['temp', 'soc', 'discharge_duration', 'energy_discharged']"
+          :measurements="
+            dateInterval.bucket.value === 'daily'
+              ? ['temp', 'soc', 'energy_discharged']
+              : ['temp', 'soc']
+          "
           :is-loading="isTrendsLoading"
         />
       </template>
