@@ -57,16 +57,16 @@ const showIcon = computed(() => Boolean(iconComponent.value || (isLoading.value 
 </script>
 <template>
   <div
-    class="blur-overlay relative border border-border border-solid bg-white text-foreground"
+    class="blur-overlay flex flex-col justify-between relative border border-border border-solid bg-white text-foreground"
     :class="padding"
   >
-    <div class="flex items-center justify-between">
-      <p class="uppercase font-medium text-midnight" :class="titleTextClass">
+    <div class="flex items-center justify-between relative">
+      <p class="uppercase font-medium text-midnight max-w-10/12" :class="titleTextClass">
         <slot name="title" />
       </p>
       <div
         v-if="showIcon || $slots.icon"
-        class="flex shrink-0 items-center justify-center text-midnight"
+        class="flex shrink-0 items-center justify-center text-midnight absolute -top-1 right-0"
         :class="iconSize"
       >
         <slot name="icon">

@@ -55,6 +55,7 @@ const chartOptions = computed(() => ({
     y: {
       formatter: (value: number) => `${formatValue(value ?? 0)} %`,
     },
+    followCursor: true,
   },
   xaxis: {
     categories: props.categories,
@@ -92,8 +93,14 @@ const seriesToRender = computed(() => {
 
 <template>
   <div class="w-full flex items-center justify-center">
-    <apexchart v-if="seriesToRender.length > 0" :options="chartOptions" :series="seriesToRender" type="bar"
-      :height="chartHeight" class="w-full" />
+    <apexchart
+      v-if="seriesToRender.length > 0"
+      :options="chartOptions"
+      :series="seriesToRender"
+      type="bar"
+      :height="chartHeight"
+      class="w-full"
+    />
     <div v-else class="text-sm text-muted-foreground">No data available</div>
   </div>
 </template>

@@ -37,7 +37,7 @@ type CardStat = { title: string; value: number | string; unit: string; icon: Gen
 
 const sankeyCardStats = computed<CardStat[]>(() => [
   {
-    title: 'Average Discharge Duration',
+    title: 'Avg. Discharge Duration',
     value: formatHoursToTime(groupSummary.value?.avg_discharging_duration_hours),
     unit: '',
     icon: 'time',

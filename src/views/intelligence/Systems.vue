@@ -21,7 +21,7 @@ const { data, isLoading } = useFleetCycleSummary()
         class="basis-1/5"
       />
       <GenericCard
-        title="Average Discharge Duration"
+        title="Avg. Discharge Duration"
         :value="data?.avg_charging_duration_hours ?? `00:00:00`"
         unit="Hrs"
         :isLoading="isLoading"
@@ -29,7 +29,7 @@ const { data, isLoading } = useFleetCycleSummary()
         class="basis-1/5"
       />
       <GenericCard
-        title="Average Temperature"
+        title="Avg. Temperature"
         :value="data?.avg_temperature ?? `-`"
         unit="°C"
         :isLoading="isLoading"

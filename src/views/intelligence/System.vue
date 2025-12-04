@@ -35,7 +35,7 @@ const summaryCards = computed<SummaryCard[]>(() => [
     icon: 'discharge',
   },
   {
-    title: 'Average Discharge Energy',
+    title: 'Avg. Discharge Energy',
     value: summary.value?.avg_cycle_discharged_energy ?? '-',
     unit: 'kWh',
     icon: 'discharge',
