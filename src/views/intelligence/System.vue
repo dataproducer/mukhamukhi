@@ -57,11 +57,8 @@ const summaryCards = computed<SummaryCard[]>(() => [
 const cycleCategories = computed(() => cycles.value?.map((row) => row.cycle_id.toString()) ?? [])
 const systemEnergySeries = computed(() => [
   {
-    name: '20-80-20 RTE (%)',
-    data:
-      cycles.value?.map((row) =>
-        row.efficiency_208020 ? row.efficiency_208020 * 100 : row.efficiency,
-      ) ?? [],
+    name: '0-100-0 RTE (%)',
+    data: cycles.value?.map((row) => row.efficiency) ?? [],
   },
 ])
 </script>

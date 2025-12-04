@@ -124,7 +124,7 @@ const sankeyNodeColorOverrides = computed(() =>
 const cycleStartTime = computed(() => groupSummary.value?.start_time)
 const cycleEndTime = computed(() => groupSummary.value?.end_time)
 
-const formatCycleDate = (value?: string | null) => (value ? dayjs(value).format('DD/MM/YY') : '-')
+const formatCycleDate = (value?: string | null) => (value ? dayjs(value).format('MM/DD/YY') : '-')
 const formatCycleTime = (value?: string | null) => (value ? dayjs(value).format('HH:mm') : '-')
 </script>
 <template>
