@@ -5,7 +5,7 @@ import { useDarkMode } from '@/composables/useDarkMode'
 import { greenery, pear } from '@/config/colors'
 import Switch from '@/components/ui/Switch/Switch.vue'
 import Plotly from 'plotly.js-dist'
-import type { Data } from 'plotly.js'
+import type { Data, Layout } from 'plotly.js'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
 
@@ -139,7 +139,6 @@ const allColors = [
 const apexChartOptions = computed(() => {
   const axisLabelColor = isDark.value ? '#ffffff' : undefined
   const gridBorderColor = isDark.value ? '#444444' : '#DDDDDD'
-  const tooltipTextColor = isDark.value ? '#0f172a' : undefined
 
   // Filter colors to match visible traces
   const colors = Array.from(visibleTraces.value)
@@ -278,13 +277,13 @@ const echartsData = computed(() => {
       const trace = allTracesData.value[index]
       return {
         name: trace.name,
-        type: 'line',
+        type: 'line' as const,
         data: trace.data.map((point) => [point.x.getTime(), point.y]),
         lineStyle: {
           color: allColors[index],
           width: 3,
         },
-        symbol: showDots.value ? 'circle' : 'none',
+        symbol: showDots.value ? ('circle' as const) : ('none' as const),
         symbolSize: showDots.value ? 3 : 0,
         smooth: false, // straight lines
         animation: true, // Always show animations for ECharts
@@ -293,7 +292,7 @@ const echartsData = computed(() => {
 })
 
 // Plotly layout configuration
-const plotlyLayout = computed(() => {
+const plotlyLayout = computed((): Partial<Layout> => {
   const axisLabelColor = isDark.value ? '#ffffff' : '#545454'
   const gridBorderColor = isDark.value ? '#444444' : '#DDDDDD'
   const bgColor = isDark.value ? '#353331' : '#ffffff'
@@ -309,7 +308,7 @@ const plotlyLayout = computed(() => {
       size: 12,
     },
     xaxis: {
-      type: 'date',
+      type: 'date' as const,
       tickformat: '%H:%M',
       tickangle: 0,
       automargin: true,
@@ -317,7 +316,7 @@ const plotlyLayout = computed(() => {
       showgrid: false, // No vertical grid lines
       linecolor: gridBorderColor, // Match horizontal grid line color
       fixedrange: false, // Always allow zoom/pan for Plotly
-      tickmode: 'linear',
+      tickmode: 'linear' as const,
       dtick: 3600000 * 6, // Show ticks every 6 hours (more values)
       nticks: undefined, // Let Plotly determine number of ticks
       tickfont: {
@@ -329,7 +328,7 @@ const plotlyLayout = computed(() => {
     yaxis: {
       fixedrange: false, // Always allow zoom/pan for Plotly
       range: [0, 100],
-      tickmode: 'linear',
+      tickmode: 'linear' as const,
       dtick: 10, // Match ApexCharts: 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 (10 steps)
       tickformat: ',d',
       tickcolor: gridBorderColor, // Match grid line color
@@ -355,9 +354,7 @@ const plotlyLayout = computed(() => {
         color: '#333',
       },
       namelength: -1,
-      padding: 12,
-      align: 'left',
-      split: false, // Don't split into separate boxes
+      align: 'left' as const,
     },
   }
 })
@@ -395,18 +392,21 @@ const echartsOption = computed((): EChartsOption => {
       // Use extraCssText to override ECharts default inline styles
       extraCssText:
         'background-color: rgba(255, 255, 255, 0.9) !important; border: none !important; border-radius: 0 !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important; padding: 12px !important;',
-      formatter: function (params: any) {
+      formatter: function (params: unknown) {
         if (!Array.isArray(params) || !params.length) return ''
-        const firstParam = params[0]
+        const firstParam = params[0] as {
+          value?: unknown[]
+          dataIndex?: number
+          series?: { data?: unknown[] }
+        }
         if (!firstParam.value || !Array.isArray(firstParam.value)) return ''
 
         // Extract timestamp from the first param (all params share the same timestamp)
-        const timestamp = firstParam.value[0]
-        const date = new Date(timestamp)
+        const timestamp = firstParam.value[0] as number
         const full =
           firstParam.dataIndex === 0 ||
           firstParam.dataIndex === (firstParam.series?.data?.length || 0) - 1 ||
-          (date.getHours() === 0 && date.getMinutes() === 0)
+          (new Date(timestamp).getHours() === 0 && new Date(timestamp).getMinutes() === 0)
 
         const timeLabel = formatLabel(timestamp, full)
 
@@ -423,13 +423,23 @@ const echartsOption = computed((): EChartsOption => {
         }
 
         // Show all traces with their y values (extract y from value[1])
-        const seriesItems = params
-          .map((p: any) => {
+        const seriesItems = (
+          params as Array<{
+            value?: unknown[]
+            seriesIndex?: number
+            seriesName?: string
+          }>
+        )
+          .map((p) => {
             // Extract y value from data: value is [timestamp, yValue]
-            const yValue = Array.isArray(p.value) ? p.value[1] : p.value
+            const yValue =
+              Array.isArray(p.value) && p.value[1] !== undefined
+                ? (p.value[1] as number)
+                : ((p.value as number | undefined) ?? 0)
             // Get the trace color: p.seriesIndex corresponds to the index in visibleTraceIndices
-            const traceIndex = visibleTraceIndices[p.seriesIndex]
-            const traceColor = allColors[traceIndex] || '#000000'
+            const traceIndex =
+              p.seriesIndex !== undefined ? visibleTraceIndices[p.seriesIndex] : undefined
+            const traceColor = traceIndex !== undefined ? allColors[traceIndex] : '#000000'
             return `<div style="color: #000000;"><span style="color: ${traceColor};">${p.seriesName || ''}</span>: ${yValue}</div>`
           })
           .join('')
@@ -453,11 +463,10 @@ const echartsOption = computed((): EChartsOption => {
     },
     xAxis: {
       type: 'time',
-      boundaryGap: false,
+      // boundaryGap removed for time axis (not compatible with boolean)
       axisLabel: {
         color: axisLabelColor,
         formatter: (value: number) => {
-          const date = new Date(value)
           return formatLabel(value, false)
         },
         fontSize: 12,
@@ -518,16 +527,22 @@ const renderPlotly = async () => {
   const tracesWithHovertext = plotlyData.value.map((trace, idx) => {
     const traceIndex = Array.from(visibleTraces.value).sort((a, b) => a - b)[idx]
     const traceColor = allColors[traceIndex]
-    const traceData = trace as { x: Date[]; y: number[]; name: string }
-    const traceObj = trace as any // Plotly Data type is complex, use any for flexibility
+    const traceData = trace as {
+      x: Date[]
+      y: number[]
+      name: string
+      line?: unknown
+      hovertemplate?: string
+      hoverinfo?: string
+    }
     return {
-      x: traceObj.x,
-      y: traceObj.y,
-      name: traceObj.name,
-      type: 'scatter',
+      x: traceData.x,
+      y: traceData.y,
+      name: traceData.name,
+      type: 'scatter' as const,
       // Always explicitly set mode and marker based on current showDots value
       mode: showDots.value ? ('lines+markers' as const) : ('lines' as const),
-      line: traceObj.line,
+      line: traceData.line,
       marker: showDots.value
         ? {
             size: 4, // Increased size for better visibility
@@ -541,12 +556,12 @@ const renderPlotly = async () => {
         : {
             size: 0,
           },
-      hovertemplate: traceObj.hovertemplate,
-      hoverinfo: traceObj.hoverinfo,
+      hovertemplate: traceData.hovertemplate,
+      hoverinfo: (traceData.hoverinfo || 'skip') as 'skip',
       hovertext: traceData.y.map((y) => {
         return `<span style="color: ${traceColor};">${traceData.name}</span>: <span style="color: ${traceColor};">${y.toFixed(2)}</span>`
       }),
-    }
+    } as Data
   })
 
   Plotly.react(plotlyContainerRef.value, tracesWithHovertext, plotlyLayout.value, {
@@ -631,12 +646,7 @@ const handleResize = () => {
 }
 
 onMounted(() => {
-  console.log('Chart Performance Test - Dataset generated:')
-  console.log(`- Points per trace: ${allTracesData.value[0]?.data.length || 0}`)
-  console.log(`- Number of traces: ${allTracesData.value.length}`)
-  console.log(
-    `- Total data points: ${allTracesData.value.reduce((sum, trace) => sum + trace.data.length, 0)}`,
-  )
+  // Dataset initialized - Chart Performance Test ready
 
   window.addEventListener('resize', handleResize)
 })
