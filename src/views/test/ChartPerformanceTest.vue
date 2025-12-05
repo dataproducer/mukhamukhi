@@ -24,10 +24,10 @@ type ApexLabelFormatterCtx = {
   }
 }
 
-// Generate the dataset: 4320 points (3 days by minute), 10 traces total
+// Generate the dataset: 4320 points (3 days by minute), 28 traces total
 // plateauNoise: 0.3 - small variations within plateaus
 // maxSpread: 8 - keeps traces separated but following similar patterns
-const allTracesData = ref(generateChartData(4320, 10, 0, 100, 0.3, 8))
+const allTracesData = ref(generateChartData(4320, 28, 0, 100, 0.3, 8))
 // Convert allTracesData to ApexCharts format - use same data source as Plotly/ECharts
 const allApexData = computed(() =>
   allTracesData.value.map((trace) => ({
@@ -59,7 +59,7 @@ const toggleTrace = (index: number) => {
 }
 
 const regenerateData = () => {
-  allTracesData.value = generateChartData(4320, 10, 0, 100, 0.3, 8)
+  allTracesData.value = generateChartData(4320, 28, 0, 100, 0.3, 8)
 }
 
 // Chart library selection
@@ -103,7 +103,7 @@ const createTooltipHTML = (
   `
 }
 
-// All available colors for traces
+// All available colors for traces (28 colors)
 const allColors = [
   greenery,
   pear,
@@ -115,6 +115,24 @@ const allColors = [
   '#98D8C8',
   '#F7DC6F',
   '#BB8FCE',
+  '#95A5A6',
+  '#E74C3C',
+  '#3498DB',
+  '#2ECC71',
+  '#F39C12',
+  '#9B59B6',
+  '#1ABC9C',
+  '#E67E22',
+  '#34495E',
+  '#16A085',
+  '#27AE60',
+  '#2980B9',
+  '#8E44AD',
+  '#C0392B',
+  '#D35400',
+  '#7F8C8D',
+  '#BDC3C7',
+  '#ECF0F1',
 ]
 
 // ApexCharts options matching TrendChart configuration
@@ -395,6 +413,15 @@ const echartsOption = computed((): EChartsOption => {
         // Get visible trace indices to map seriesIndex to color
         const visibleTraceIndices = Array.from(visibleTraces.value).sort((a, b) => a - b)
 
+        // Determine number of columns based on number of traces
+        const traceCount = params.length
+        let columns = 1
+        if (traceCount > 10) {
+          columns = 3
+        } else if (traceCount > 5) {
+          columns = 2
+        }
+
         // Show all traces with their y values (extract y from value[1])
         const seriesItems = params
           .map((p: any) => {
@@ -410,7 +437,9 @@ const echartsOption = computed((): EChartsOption => {
         return `
           <div style="font-family: sans-serif;">
             <div style="font-weight: 600; margin-bottom: 4px; color: #000000;">${timeLabel}</div>
-            ${seriesItems}
+            <div style="display: grid; grid-template-columns: repeat(${columns}, 1fr); gap: 4px 12px;">
+              ${seriesItems}
+            </div>
           </div>
         `
       },
