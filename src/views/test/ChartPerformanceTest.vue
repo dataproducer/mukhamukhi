@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, nextTick, onUnmounted } from 'vue'
-import { generateChartData, generateApexChartData } from './utils/generateChartData'
+import { generateChartData } from './utils/generateChartData'
 import { useDarkMode } from '@/composables/useDarkMode'
 import { greenery, pear } from '@/config/colors'
 import Switch from '@/components/ui/Switch/Switch.vue'
@@ -96,7 +96,7 @@ const createTooltipHTML = (
     .join('')
 
   return `
-    <div style="padding: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.95); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); font-family: sans-serif;">
+    <div style="padding: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.95); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); font-family: sans-serif; background:">
       <div style="font-weight: 600; margin-bottom: 6px; color: #333; font-size: 13px;">${timeLabel}</div>
       ${seriesItems}
     </div>
@@ -234,9 +234,19 @@ const plotlyData = computed(() => {
           width: 3,
           shape: 'linear', // straight line
         },
-        marker: {
-          size: showDots.value ? 3 : 0,
-        },
+        marker: showDots.value
+          ? {
+              size: 4, // Increased size for better visibility
+              color: traceColor,
+              line: {
+                color: traceColor,
+                width: 0,
+              },
+              opacity: 1,
+            }
+          : {
+              size: 0,
+            },
         hovertemplate: `<span style="color: ${traceColor};">${trace.name}</span>: <span style="color: ${traceColor};">%{y:.2f}</span><extra></extra>`,
         hoverinfo: 'skip' as const, // Use unified hover mode instead
       }
@@ -259,7 +269,7 @@ const echartsData = computed(() => {
         symbol: showDots.value ? 'circle' : 'none',
         symbolSize: showDots.value ? 3 : 0,
         smooth: false, // straight lines
-        animation: !performanceMode.value,
+        animation: true, // Always show animations for ECharts
       }
     })
 })
@@ -288,7 +298,7 @@ const plotlyLayout = computed(() => {
       tickcolor: gridBorderColor, // Match grid line color
       showgrid: false, // No vertical grid lines
       linecolor: gridBorderColor, // Match horizontal grid line color
-      fixedrange: performanceMode.value,
+      fixedrange: false, // Always allow zoom/pan for Plotly
       tickmode: 'linear',
       dtick: 3600000 * 6, // Show ticks every 6 hours (more values)
       nticks: undefined, // Let Plotly determine number of ticks
@@ -299,7 +309,7 @@ const plotlyLayout = computed(() => {
       },
     },
     yaxis: {
-      fixedrange: performanceMode.value,
+      fixedrange: false, // Always allow zoom/pan for Plotly
       range: [0, 100],
       tickmode: 'linear',
       dtick: 10, // Match ApexCharts: 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 (10 steps)
@@ -314,7 +324,7 @@ const plotlyLayout = computed(() => {
       },
     },
     transition: {
-      duration: performanceMode.value ? 0 : 750,
+      duration: 750, // Always show transitions for Plotly
       easing: 'linear',
     },
     hovermode: 'x unified' as const, // Keep hover mode for events, but hide tooltip
@@ -342,24 +352,37 @@ const echartsOption = computed((): EChartsOption => {
 
   return {
     backgroundColor: bgColor,
-    animation: !performanceMode.value,
+    animation: true, // Always show animations for ECharts
+    toolbox: {
+      feature: {
+        dataZoom: {
+          yAxisIndex: 'none', // Only zoom X-axis (time axis)
+          title: {
+            zoom: 'Box Zoom',
+            back: 'Restore Zoom',
+          },
+        },
+        restore: {
+          title: 'Restore',
+        },
+      },
+      right: 10,
+      top: 10,
+    },
     tooltip: {
       trigger: 'axis',
       axisPointer: {
         type: 'line',
       },
-      backgroundColor: 'rgba(255, 255, 255, 0.95)',
-      borderColor: 'rgba(0, 0, 0, 0.1)',
-      borderWidth: 1,
-      textStyle: {
-        color: '#333',
-        fontFamily: 'sans-serif',
-        fontSize: 12,
-      },
-      formatter: (params: any) => {
+      // Use extraCssText to override ECharts default inline styles
+      extraCssText:
+        'background-color: rgba(255, 255, 255, 0.9) !important; border: none !important; border-radius: 0 !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important; padding: 12px !important;',
+      formatter: function (params: any) {
         if (!Array.isArray(params) || !params.length) return ''
         const firstParam = params[0]
         if (!firstParam.value || !Array.isArray(firstParam.value)) return ''
+
+        // Extract timestamp from the first param (all params share the same timestamp)
         const timestamp = firstParam.value[0]
         const date = new Date(timestamp)
         const full =
@@ -367,21 +390,29 @@ const echartsOption = computed((): EChartsOption => {
           firstParam.dataIndex === (firstParam.series?.data?.length || 0) - 1 ||
           (date.getHours() === 0 && date.getMinutes() === 0)
 
-        // Get colors for each series
-        const visibleTraceIndices = Array.from(visibleTraces.value).sort((a, b) => a - b)
-        const seriesData = params.map((p: any, idx: number) => {
-          const value = Array.isArray(p.value) ? p.value[1] : p.value
-          const traceIndex = visibleTraceIndices[idx] ?? 0
-          const traceColor = allColors[traceIndex] || '#000000'
-          return {
-            name: p.seriesName || '',
-            value: value,
-            color: traceColor,
-          }
-        })
+        const timeLabel = formatLabel(timestamp, full)
 
-        // Use shared HTML template
-        return createTooltipHTML(timestamp, seriesData, full)
+        // Get visible trace indices to map seriesIndex to color
+        const visibleTraceIndices = Array.from(visibleTraces.value).sort((a, b) => a - b)
+
+        // Show all traces with their y values (extract y from value[1])
+        const seriesItems = params
+          .map((p: any) => {
+            // Extract y value from data: value is [timestamp, yValue]
+            const yValue = Array.isArray(p.value) ? p.value[1] : p.value
+            // Get the trace color: p.seriesIndex corresponds to the index in visibleTraceIndices
+            const traceIndex = visibleTraceIndices[p.seriesIndex]
+            const traceColor = allColors[traceIndex] || '#000000'
+            return `<div style="color: #000000;"><span style="color: ${traceColor};">${p.seriesName || ''}</span>: ${yValue}</div>`
+          })
+          .join('')
+
+        return `
+          <div style="font-family: sans-serif;">
+            <div style="font-weight: 600; margin-bottom: 4px; color: #000000;">${timeLabel}</div>
+            ${seriesItems}
+          </div>
+        `
       },
     },
     grid: {
@@ -436,6 +467,14 @@ const echartsOption = computed((): EChartsOption => {
         },
       },
     },
+    dataZoom: [
+      {
+        type: 'inside', // Enable zoom via mouse wheel and drag
+        xAxisIndex: 0,
+        throttle: 50,
+        zoomLock: false,
+      },
+    ],
     series: echartsData.value,
   }
 })
@@ -446,12 +485,35 @@ const renderPlotly = async () => {
   if (!plotlyContainerRef.value || plotlyData.value.length === 0) return
 
   // Prepare data with custom hovertext for unified mode
+  // Always use current showDots value to ensure markers are properly shown/hidden
   const tracesWithHovertext = plotlyData.value.map((trace, idx) => {
     const traceIndex = Array.from(visibleTraces.value).sort((a, b) => a - b)[idx]
     const traceColor = allColors[traceIndex]
     const traceData = trace as { x: Date[]; y: number[]; name: string }
+    const traceObj = trace as any // Plotly Data type is complex, use any for flexibility
     return {
-      ...trace,
+      x: traceObj.x,
+      y: traceObj.y,
+      name: traceObj.name,
+      type: 'scatter',
+      // Always explicitly set mode and marker based on current showDots value
+      mode: showDots.value ? ('lines+markers' as const) : ('lines' as const),
+      line: traceObj.line,
+      marker: showDots.value
+        ? {
+            size: 4, // Increased size for better visibility
+            color: traceColor,
+            line: {
+              color: traceColor,
+              width: 0,
+            },
+            opacity: 1,
+          }
+        : {
+            size: 0,
+          },
+      hovertemplate: traceObj.hovertemplate,
+      hoverinfo: traceObj.hoverinfo,
       hovertext: traceData.y.map((y) => {
         return `<span style="color: ${traceColor};">${traceData.name}</span>: <span style="color: ${traceColor};">${y.toFixed(2)}</span>`
       }),
@@ -491,7 +553,7 @@ const renderECharts = async () => {
 
   echartsInstance.setOption(echartsOption.value, {
     notMerge: true,
-    lazyUpdate: performanceMode.value,
+    lazyUpdate: false, // Always update immediately for ECharts
   })
 
   // Ensure chart is resized to fit container
@@ -515,13 +577,19 @@ watch(
 )
 
 // Watch for data/option changes and re-render current chart
-watch([visibleTraces, showDots, performanceMode, allTracesData, isDark], async () => {
+watch([visibleTraces, showDots, allTracesData, isDark], async () => {
   await nextTick()
   if (selectedLibrary.value === 'plotly') {
     renderPlotly()
   } else if (selectedLibrary.value === 'echarts') {
     renderECharts()
   }
+})
+
+// Watch performanceMode only for ApexCharts (ApexCharts will react automatically via computed)
+watch([performanceMode], () => {
+  // ApexCharts will update automatically via its computed options
+  // No need to manually re-render
 })
 
 // Handle resize
@@ -611,7 +679,7 @@ onUnmounted(() => {
     </div>
 
     <!-- Chart Container -->
-    <div class="bordered none h-full flex flex-col p-4">
+    <div class="bordered none flex-1 flex flex-col p-4 min-h-0">
       <!-- Controls -->
       <div class="flex items-center gap-5 mb-4">
         <!-- Trace Overlays -->
@@ -633,7 +701,9 @@ onUnmounted(() => {
         </div>
         <div class="ml-auto flex items-center gap-4">
           <Switch v-model:checked="showDots"> Show Dots</Switch>
-          <Switch v-model:checked="performanceMode"> Performance Mode</Switch>
+          <Switch v-if="selectedLibrary === 'apexcharts'" v-model:checked="performanceMode">
+            Performance Mode
+          </Switch>
         </div>
       </div>
 
@@ -659,6 +729,119 @@ onUnmounted(() => {
         <div v-if="selectedLibrary === 'echarts'" class="h-full w-full">
           <div ref="echartsContainerRef" class="h-full w-full" />
         </div>
+      </div>
+    </div>
+
+    <!-- Capabilities Comparison Table -->
+    <div class="bordered rounded-lg p-4 bg-gray-50 dark:bg-gray-800/50">
+      <h3 class="text-lg font-semibold mb-3 text-gray-700 dark:text-gray-300">
+        Chart Library Comparison
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead>
+            <tr class="border-b border-gray-200 dark:border-gray-700">
+              <th class="text-left py-2 px-3 font-semibold text-gray-700 dark:text-gray-300">
+                Aspect / Dimension
+              </th>
+              <th class="text-left py-2 px-3 font-semibold text-gray-700 dark:text-gray-300">
+                ApexCharts
+              </th>
+              <th class="text-left py-2 px-3 font-semibold text-gray-700 dark:text-gray-300">
+                Plotly.js
+              </th>
+              <th class="text-left py-2 px-3 font-semibold text-gray-700 dark:text-gray-300">
+                Apache ECharts
+              </th>
+            </tr>
+          </thead>
+          <tbody class="text-gray-600 dark:text-gray-400">
+            <tr class="border-b border-gray-100 dark:border-gray-700/50">
+              <td class="py-2 px-3 font-medium">Rendering Engine</td>
+              <td class="py-2 px-3">SVG (pure, DOM-based)</td>
+              <td class="py-2 px-3">SVG by default; WebGL support (scattergl, heatmapgl)</td>
+              <td class="py-2 px-3">Canvas / zrender (optimized for performance)</td>
+            </tr>
+            <tr class="border-b border-gray-100 dark:border-gray-700/50">
+              <td class="py-2 px-3 font-medium">Chart Types</td>
+              <td class="py-2 px-3">
+                Common charts (12+ types): line, bar, area, pie, radar, heatmap
+              </td>
+              <td class="py-2 px-3">
+                Very broad: basic + scientific/statistical/3D/financial plots
+              </td>
+              <td class="py-2 px-3">
+                Broad set: line, bar, area, heatmap, candlestick, maps, dashboards
+              </td>
+            </tr>
+            <tr class="border-b border-gray-100 dark:border-gray-700/50">
+              <td class="py-2 px-3 font-medium">Interactivity</td>
+              <td class="py-2 px-3">Responsive, animations, tooltips, zoom/pan (basic)</td>
+              <td class="py-2 px-3">
+                Very interactive: hover, zoom, pan, selection, subplots, 3D rotations
+              </td>
+              <td class="py-2 px-3">
+                Rich interactivity: zoom/pan, responsive, theming, dynamic updates
+              </td>
+            </tr>
+            <tr class="border-b border-gray-100 dark:border-gray-700/50">
+              <td class="py-2 px-3 font-medium">Performance & Data Volume</td>
+              <td class="py-2 px-3">
+                Good for small–medium datasets. Performance degrades with large data (SVG/DOM)
+              </td>
+              <td class="py-2 px-3">
+                Strong, especially with WebGL mode — suitable for large datasets
+              </td>
+              <td class="py-2 px-3">
+                Designed to scale: handles large datasets, optimized Canvas rendering
+              </td>
+            </tr>
+            <tr class="border-b border-gray-100 dark:border-gray-700/50">
+              <td class="py-2 px-3 font-medium">Data Points (no perf loss)</td>
+              <td class="py-2 px-3">~1K-5K points</td>
+              <td class="py-2 px-3">10K+ points (with WebGL: 100K+)</td>
+              <td class="py-2 px-3">10K+ points (optimized for big data)</td>
+            </tr>
+            <tr class="border-b border-gray-100 dark:border-gray-700/50">
+              <td class="py-2 px-3 font-medium">Traces/Series (no perf loss)</td>
+              <td class="py-2 px-3">~5-10 traces</td>
+              <td class="py-2 px-3">20+ traces</td>
+              <td class="py-2 px-3">20+ traces</td>
+            </tr>
+            <tr class="border-b border-gray-100 dark:border-gray-700/50">
+              <td class="py-2 px-3 font-medium">Bundle Size / Ease of Use</td>
+              <td class="py-2 px-3">
+                Relatively lightweight, simpler setup, good for quick dashboards
+              </td>
+              <td class="py-2 px-3">Larger bundle, more complex, steeper learning curve</td>
+              <td class="py-2 px-3">Moderate complexity, more configuration but powerful</td>
+            </tr>
+            <tr class="border-b border-gray-100 dark:border-gray-700/50">
+              <td class="py-2 px-3 font-medium">Typical Use Cases</td>
+              <td class="py-2 px-3">
+                Dashboards with moderate data, business charts, ease-of-setup
+              </td>
+              <td class="py-2 px-3">
+                Scientific/analytics/data-heavy/financial, 3D, complex interactivity
+              </td>
+              <td class="py-2 px-3">
+                High-volume dashboards, real-time streams, large datasets, financial
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2 px-3 font-medium">Trade-offs / Weaknesses</td>
+              <td class="py-2 px-3">
+                SVG/DOM performance degrades with large data; not ideal for big data
+              </td>
+              <td class="py-2 px-3">
+                Larger bundle; performance depends on mode; more complex configuration
+              </td>
+              <td class="py-2 px-3">
+                More complex configuration; requires more setup; documentation gaps
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -709,12 +892,14 @@ onUnmounted(() => {
   display: block !important;
 }
 
-/* ECharts tooltip styling */
+/* ECharts tooltip styling - basic black and white */
+/* Using extraCssText in config, but keeping CSS as fallback */
 :deep(.echarts-tooltip) {
-  background-color: rgba(255, 255, 255, 0.95) !important;
+  background-color: #ffffff !important;
   border: none !important;
-  border-radius: 6px !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   font-family: sans-serif !important;
+  color: #ff0000 !important;
 }
 </style>
