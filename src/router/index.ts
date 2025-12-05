@@ -101,7 +101,7 @@ const routes = [
       {
         path: '/test',
         name: 'timeline-test',
-        component: () => import('@/views/test.vue'),
+        component: () => import('@/views/test/index.vue'),
       },
       {
         path: '/:pathMatch(.*)*',
