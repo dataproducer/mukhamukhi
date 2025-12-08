@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { FullTableTrend } from '@/features/full-table-trend'
 import DateInterval from '@/features/date-interval/DateInterval.vue'
 import BucketDropdown from '@/features/date-interval/BucketDropdown.vue'
 import { SwitchView, useSwitchView } from '@/features/switch-view'
 
 import { useGroupSummary, useGroupTrend, useGroupList } from '@/api'
 import { GroupCard, TempCard, PowerCard, GlobalEnergyCard, SocCard } from '@/features/cards'
-
+import { FullDataTable } from '@/features/full-data-table'
 import {
   MainCell,
   GlobalEnergyCell,
@@ -154,7 +153,7 @@ const headers = computed(() => [
     </div>
 
     <div class="w-full flex grow flex-col overflow-hidden">
-      <FullTableTrend
+      <FullDataTable
         v-if="view === 'table'"
         :data="list || []"
         :headers="headers"
@@ -184,29 +183,21 @@ const headers = computed(() => [
         <template #sum_power="{ rowData }">
           <PowerCell :value="rowData.sum_power" />
         </template>
-
-        <template #trend>
-          <TrendChart
-            class="h-full"
-            :data="trends"
-            :metrics="
-              dateInterval.bucket.value !== 'minute'
-                ? ['temp', 'soc', 'discharge_duration', 'energy_discharged']
-                : ['temp', 'soc']
-            "
-            :is-loading="isTrendsLoading"
-          />
-        </template>
-      </FullTableTrend>
+      </FullDataTable>
 
       <TrendChart
         v-if="view === 'trend'"
         class="max-h-full grow overflow-hidden"
         :data="trends"
         :measurements="
-          ['temp', 'soc', dateInterval.bucket.value === 'daily' && 'energy_discharged'].filter(
-            Boolean,
-          ) as TrendTypes[]
+          [
+            'temp',
+            'soc',
+            dateInterval.bucket.value === 'daily' && 'energy_discharged',
+            'power',
+            'voltage',
+            'current',
+          ].filter(Boolean) as TrendTypes[]
         "
         :is-loading="isTrendsLoading"
       />

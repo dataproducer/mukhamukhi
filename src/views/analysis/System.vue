@@ -193,9 +193,14 @@ const overlayOptionsForSelect = computed(
         class="max-h-full grow overflow-hidden"
         :data="trends"
         :measurements="
-          ['temp', 'soc', dateInterval.bucket.value === 'daily' && 'energy_discharged'].filter(
-            Boolean,
-          ) as TrendTypes[]
+          [
+            'temp',
+            'soc',
+            dateInterval.bucket.value === 'daily' && 'energy_discharged',
+            'power',
+            'voltage',
+            'current',
+          ].filter(Boolean) as TrendTypes[]
         "
         :is-loading="isTrendsLoading"
       />
