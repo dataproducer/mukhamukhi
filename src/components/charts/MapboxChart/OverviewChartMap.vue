@@ -7,34 +7,48 @@ import CubeMarker from './CubeMarker.vue'
 import { createApp, h } from 'vue'
 
 import { useDarkMode } from '@/composables/useDarkMode'
+import { DEFAULT_CENTER, DEFAULT_ZOOM, SELECTED_ZOOM } from '@/lib/constants'
 const { isDark } = useDarkMode()
 
 const mapStyle = computed(() =>
   isDark.value ? 'mapbox://styles/mapbox/dark-v10' : 'mapbox://styles/mapbox/light-v10',
 )
+
 export type SystemStatusColor = 'green' | 'red' | 'yellow' | 'blue'
 
-const props = defineProps<{
-  mapInfo: {
+type Feature = {
+  type: string
+  geometry: {
     type: string
-    features: {
-      type: string
-      geometry: {
-        type: string
-        coordinates: [number, number]
-      }
-      properties: {
-        id: number
-        title: string
-        year: number
-        capacity: number
-        cycles: number
-        total_energy: number
-        status: SystemStatusColor
-      }
-    }[]
+    coordinates: [number, number]
   }
-}>()
+  properties: {
+    id: number
+    title: string
+    year: number
+    capacity: number
+    cycles: number
+    total_energy: number
+    status: SystemStatusColor
+  }
+}
+
+type MapInfo = {
+  type: string
+  features: Feature[]
+}
+
+const props = withDefaults(
+  defineProps<{
+    mapInfo: MapInfo
+    initialCenter?: [number, number]
+    initialZoom?: number
+  }>(),
+  {
+    initialCenter: () => DEFAULT_CENTER,
+    initialZoom: DEFAULT_ZOOM,
+  },
+)
 
 const emit = defineEmits<{ (e: 'click', id: number | null): void }>()
 mapboxgl.accessToken =
@@ -69,14 +83,15 @@ const loadMarkers = () => {
     markers.push(marker)
   }
 }
+
 onMounted(() => {
   map = new mapboxgl.Map({
     container: 'map',
     //style: 'mapbox://styles/mapbox/dark-v10',
     style: mapStyle.value,
-    center: [-98.52706, 38.00938],
+    center: props.initialCenter,
     pitch: 30.5,
-    zoom: 4,
+    zoom: props.initialZoom,
   })
 
   loadMarkers()
@@ -87,6 +102,7 @@ onMounted(() => {
     }
   })
 })
+
 watch(
   () => props.mapInfo,
   (info) => {
@@ -96,13 +112,14 @@ watch(
     immediate: true,
   },
 )
+
 watch(isDark, () => {
   if (map) {
     map.setStyle(mapStyle.value)
   }
 })
 
-const centerMap = (lng: number, lat: number, zoom = 10) => {
+const centerMap = (lng: number, lat: number, zoom = SELECTED_ZOOM) => {
   if (map) {
     map.flyTo({ center: [lng, lat], zoom })
   }

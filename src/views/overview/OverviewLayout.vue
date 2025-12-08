@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { formatBucketDateTime } from '@/utils/date'
-import { type SystemStatusColor } from '@/components/charts/MapboxChart/OverviewChartMap.vue'
+import OverviewChartMap, {
+  type SystemStatusColor,
+} from '@/components/charts/MapboxChart/OverviewChartMap.vue'
 import DateInterval from '@/features/date-interval/DateInterval.vue'
 
 const route = useRoute()
@@ -22,8 +24,8 @@ import {
 
 import { GroupCard, NameplateEnergyCard, AverageDurationCard, SocCard } from '@/features/cards'
 
-import type OverviewChartMap from '@/components/charts/MapboxChart/OverviewChartMap.vue'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
+import { DEFAULT_CENTER, DEFAULT_ZOOM, SELECTED_ZOOM } from '@/lib/constants'
 
 const { data: fleetSummary, isLoading: isFleetSummaryLoading } = useFleetSummary()
 const { data: systemSummary, isLoading: isSystemSummaryLoading } = useSystemSummary(system_id)
@@ -107,12 +109,20 @@ const systemsList = computed(() => {
     }) || []
   ).filter((e) => e.geometry.coordinates && e.properties.id)
 })
+
+const selectedSystemListItem = computed(() =>
+  systemsList.value.find((system) => system.properties.id === system_id.value),
+)
+
 const mapInfo = computed(() => {
   return {
     type: 'FeatureCollection',
     features: systemsList.value,
   }
 })
+
+const initialMapCenter = computed(() => selectedSystemListItem.value?.geometry.coordinates)
+const initialMapZoom = computed(() => (selectedSystemListItem.value ? SELECTED_ZOOM : DEFAULT_ZOOM))
 
 const isFull = ref(false)
 
@@ -174,19 +184,25 @@ const handleMapClick = (id: number | null) => {
 
   if (!id) {
     delete newQuery['system_id'] // Remove parameter if no value is provided
+    // only centerMap if there was a system_id immediately before
+    if (!!system_id.value) {
+      mapRef.value?.centerMap(DEFAULT_CENTER[0], DEFAULT_CENTER[1], DEFAULT_ZOOM)
+    }
   } else {
     isFull.value = false
     newQuery['system_id'] = String(id)
+    const system = systemsList.value.find((system) => system.properties.id === id)!
+    mapRef.value?.centerMap(system.geometry.coordinates[0], system.geometry.coordinates[1])
   }
 
   router.replace({ query: newQuery })
 }
 
 const selectSystem = (id: number) => {
-  router.push({ query: { system_id: String(id) } })
+  router.push({ query: { ...route.query, system_id: String(id) } })
   const system = systemsList.value.find((system) => system.properties.id === id)
   if (system) {
-    mapRef.value?.centerMap(system.geometry.coordinates[0], system.geometry.coordinates[1], 4)
+    mapRef.value?.centerMap(system.geometry.coordinates[0], system.geometry.coordinates[1])
     isFull.value = false
   }
   search.value = ''
@@ -197,7 +213,14 @@ const selectSystem = (id: number) => {
   <div class="relative max-h-full flex grow flex-col">
     <!-- map background -->
     <div class="absolute inset-0 z-0">
-      <OverviewChartMap ref="mapRef" :map-info="mapInfo" @click="handleMapClick" />
+      <OverviewChartMap
+        v-if="fleetList?.length"
+        ref="mapRef"
+        :map-info="mapInfo"
+        :initial-center="initialMapCenter"
+        :initial-zoom="initialMapZoom"
+        @click="handleMapClick"
+      />
     </div>
 
     <!-- NavBar and search -->
@@ -253,21 +276,22 @@ const selectSystem = (id: number) => {
       :class="[isFull && 'translate-x-[-300px]']"
     > -->
     <div
-      class="z-1 grid grid-cols-2 ml-10 mt-4 w-[480px] gap-4 transition-all"
-      :class="[isFull && 'translate-x-[-520px]']"
+      class="relative z-1 grid grid-cols-3 ml-10 mt-4 w-[780px] gap-4 transition-all pointer-events-none"
+      :class="[isFull && 'translate-x-[-820px]']"
     >
       <GroupCard
         :child_group_name="summary?.child_name"
         :child_count="summary?.child_value"
         :stat_text="summary?.child_stat"
         :isLoading="isSummaryLoading"
+        class="pointer-events-auto"
       />
 
       <NameplateEnergyCard
         :sum="summary?.nameplate_energy"
         :total="summary?.total_stored_energy"
         :isLoading="isSummaryLoading"
-        class="h-[146px]"
+        class="h-[146px] pointer-events-auto"
       />
 
       <SocCard
@@ -275,6 +299,7 @@ const selectSystem = (id: number) => {
         :min="summary?.min_soc"
         :max="summary?.max_soc"
         :isLoading="isSummaryLoading"
+        class="pointer-events-auto"
       />
 
       <!---<SocCard
@@ -294,11 +319,11 @@ const selectSystem = (id: number) => {
         :greaterThan10="summary?.discharge_percentage_greater_10"
         :isLoading="isSummaryLoading"
         chart-width="200px"
-        class="col-span-2"
+        class="w-sm col-span-2 pointer-events-auto"
       />
 
       <div
-        class="bordered blur-overlay z-1 col-span-2 h-[296px] max-h-[296px] flex flex-col overflow-hidden px-6 py-4 transition-all"
+        class="bordered blur-overlay z-1 col-span-2 h-[296px] max-h-[296px] flex flex-col overflow-hidden px-6 py-4 transition-all pointer-events-auto"
       >
         <div class="flex flex-none items-center justify-between text-foreground">
           <h3 class="text-xl">Global Energy</h3>
