@@ -276,21 +276,22 @@ const selectSystem = (id: number) => {
       :class="[isFull && 'translate-x-[-300px]']"
     > -->
     <div
-      class="z-1 grid grid-cols-2 ml-10 mt-4 w-[480px] gap-4 transition-all"
-      :class="[isFull && 'translate-x-[-520px]']"
+      class="relative z-1 grid grid-cols-3 ml-10 mt-4 w-[780px] gap-4 transition-all pointer-events-none"
+      :class="[isFull && 'translate-x-[-820px]']"
     >
       <GroupCard
         :child_group_name="summary?.child_name"
         :child_count="summary?.child_value"
         :stat_text="summary?.child_stat"
         :isLoading="isSummaryLoading"
+        class="pointer-events-auto"
       />
 
       <NameplateEnergyCard
         :sum="summary?.nameplate_energy"
         :total="summary?.total_stored_energy"
         :isLoading="isSummaryLoading"
-        class="h-[146px]"
+        class="h-[146px] pointer-events-auto"
       />
 
       <SocCard
@@ -298,6 +299,7 @@ const selectSystem = (id: number) => {
         :min="summary?.min_soc"
         :max="summary?.max_soc"
         :isLoading="isSummaryLoading"
+        class="pointer-events-auto"
       />
 
       <!---<SocCard
@@ -317,11 +319,11 @@ const selectSystem = (id: number) => {
         :greaterThan10="summary?.discharge_percentage_greater_10"
         :isLoading="isSummaryLoading"
         chart-width="200px"
-        class="col-span-2"
+        class="w-sm col-span-2 pointer-events-auto"
       />
 
       <div
-        class="bordered blur-overlay z-1 col-span-2 h-[296px] max-h-[296px] flex flex-col overflow-hidden px-6 py-4 transition-all"
+        class="bordered blur-overlay z-1 col-span-2 h-[296px] max-h-[296px] flex flex-col overflow-hidden px-6 py-4 transition-all pointer-events-auto"
       >
         <div class="flex flex-none items-center justify-between text-foreground">
           <h3 class="text-xl">Global Energy</h3>
