@@ -7,11 +7,13 @@ import CubeMarker from './CubeMarker.vue'
 import { createApp, h } from 'vue'
 
 import { useDarkMode } from '@/composables/useDarkMode'
+import { DEFAULT_CENTER, DEFAULT_ZOOM, SELECTED_ZOOM } from '@/lib/constants'
 const { isDark } = useDarkMode()
 
 const mapStyle = computed(() =>
   isDark.value ? 'mapbox://styles/mapbox/dark-v10' : 'mapbox://styles/mapbox/light-v10',
 )
+
 export type SystemStatusColor = 'green' | 'red' | 'yellow' | 'blue'
 
 const props = defineProps<{
@@ -34,6 +36,8 @@ const props = defineProps<{
       }
     }[]
   }
+  initialCenter?: [number, number]
+  initialZoom?: number
 }>()
 
 const emit = defineEmits<{ (e: 'click', id: number | null): void }>()
@@ -69,14 +73,17 @@ const loadMarkers = () => {
     markers.push(marker)
   }
 }
+
 onMounted(() => {
+  const initialCenter = props.initialCenter ?? DEFAULT_CENTER
+  const initialZoom = props.initialZoom ?? DEFAULT_ZOOM
   map = new mapboxgl.Map({
     container: 'map',
     //style: 'mapbox://styles/mapbox/dark-v10',
     style: mapStyle.value,
-    center: [-98.52706, 38.00938],
+    center: initialCenter,
     pitch: 30.5,
-    zoom: 4,
+    zoom: initialZoom,
   })
 
   loadMarkers()
@@ -87,6 +94,7 @@ onMounted(() => {
     }
   })
 })
+
 watch(
   () => props.mapInfo,
   (info) => {
@@ -96,13 +104,14 @@ watch(
     immediate: true,
   },
 )
+
 watch(isDark, () => {
   if (map) {
     map.setStyle(mapStyle.value)
   }
 })
 
-const centerMap = (lng: number, lat: number, zoom = 10) => {
+const centerMap = (lng: number, lat: number, zoom = SELECTED_ZOOM) => {
   if (map) {
     map.flyTo({ center: [lng, lat], zoom })
   }
