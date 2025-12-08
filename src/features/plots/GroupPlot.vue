@@ -2,10 +2,11 @@
 import { computed, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useGroupPlot } from '@/api/group/useGroupPlot'
+import { useLeafPlot } from '@/api/group/useLeafPlot'
 import { usePlotMeasuresUrlSync } from './hooks'
 import PlotChart from './components/PlotChart.vue'
 import { useBreadcrumbsStore } from '@/views/analysis/features/breadcrumbs/useBreadcrumbsStore'
-import { useGroupList, useStringList } from '@/api'
+import { useGroupList, useStringList, type GroupList, type StringListItem } from '@/api'
 
 const labels = {
   temp: 'Temperature (°C)',
@@ -24,24 +25,20 @@ const measures = usePlotMeasuresUrlSync()
 
 // Check if we're showing strings (leaf group) or groups (non-leaf)
 const isLeafGroup = computed(() => route.name === 'group')
+const useList = computed(() => (isLeafGroup.value ? useStringList : useGroupList))
+const usePlot = computed(() => (isLeafGroup.value ? useLeafPlot : useGroupPlot))
 
-// Get appropriate list data - conditionally fetch based on route context
-// For groups: fetch when not leaf (showing child groups)
-const groupsGroupId = computed(() => (isLeafGroup.value ? undefined : groupId.value))
-const { data: groupsList } = useGroupList(systemId, groupsGroupId)
+// this next line is dubious
+const { data: list } = isLeafGroup.value ? useList.value(groupId) : useList.value(systemId, groupId)
 
-// For strings: fetch when leaf (showing strings)
-const stringsGroupId = computed(() => (isLeafGroup.value ? groupId.value : undefined))
-const { data: stringsList } = useStringList(stringsGroupId)
-
-const { measure: measure1, isLoading: isLoading1 } = useGroupPlot(
+const { measure: measure1, isLoading: isLoading1 } = usePlot.value(
   groupId,
   measures.measure1 as Ref,
   systemId,
 )
 
 // API call for overlay data
-const { groupCurrent: groupCurrentOverlay, isLoading: isLoadingOverlay } = useGroupPlot(
+const { groupCurrent: groupCurrentOverlay, isLoading: isLoadingOverlay } = usePlot.value(
   groupId,
   computed(() => measures.overlay.value) as Ref,
   systemId,
@@ -96,19 +93,17 @@ const overlayLabel = computed(() => {
 
 // Navigation function: map group name or string name to navigation URL
 const getNavigationUrl = (childId: number | string) => {
+  if (!list.value) return undefined
   if (isLeafGroup.value) {
-    // We're in a leaf group, showing strings
-    if (!stringsList.value) return undefined
-    const string = stringsList.value.find((s) => s.string_name === childId)
+    const string = (list.value as StringListItem[]).find((s) => s.string_name === childId)
     if (string) {
       return `/analysis/string/${string.string_id}`
     }
   } else {
     // We're in a non-leaf group, showing child groups
 
-    if (!groupsList.value) return undefined
-    const group = groupsList.value.find((g) => g.parent_name === childId)
-    console.log('childId', childId, group, childId, groupsList.value)
+    const group = (list.value as GroupList[]).find((g) => g.parent_name === childId)
+
     if (group) {
       return `/analysis/${group.is_leaf ? 'group' : 'groups'}/${group.group_id}`
     }

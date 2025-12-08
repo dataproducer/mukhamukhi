@@ -142,13 +142,7 @@ const handleButtonClick = (value: number, level: Level) => {
         </div>
       </template>
     </div>
-    <SwitchView
-      :views="
-        [
-          ...(pbuId ? ['trend'] : stringId ? ['table', 'trend', 'plot'] : ['table', 'trend']),
-        ] as View[]
-      "
-    />
+    <SwitchView :views="[...(pbuId ? ['trend'] : ['table', 'trend', 'plot'])] as View[]" />
   </NavBar>
   <div class="contained h-full w-full flex overflow-hidden pt-8">
     <aside

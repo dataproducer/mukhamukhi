@@ -12,10 +12,7 @@ import { MainCell, SocCell, TempCell, VoltageCell } from '@/features/full-data-t
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
 
 import { GroupPlot } from '@/features/plots'
-import { redirectToAllowedView } from '@/utils/view'
 import { type TrendTypes } from '@/api/types'
-
-redirectToAllowedView(['table', 'trend'])
 
 const store = useBreadcrumbsStore()
 const systemId = computed(() => store.levelIds.system)

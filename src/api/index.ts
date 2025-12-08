@@ -18,12 +18,16 @@ import {
   useSystemCycleGroupSummary,
   type SystemCycleGroupSummary,
 } from './system/useSystemCycleGroupSummary'
-import { useSystemCycleGroupList, type SystemCycleGroupList } from './system/useSystemCycleGroupList'
+import {
+  useSystemCycleGroupList,
+  type SystemCycleGroupList,
+} from './system/useSystemCycleGroupList'
 import { useGroupList, type GroupList } from './group/useGroupList'
 import { useGroupMeta, type GroupMeta } from './group/useGroupMeta'
 import { useGroupSummary, type GroupSummary } from './group/useGroupSummary'
 import { useGroupTrend } from './group/useGroupTrend'
 import { useGroupPlot } from './group/useGroupPlot'
+import { useLeafPlot } from './group/useLeafPlot'
 import { useStringList, type StringListItem } from './string/useStringList'
 import { useStringSummary, type StringSummary } from './string/useStringSummary'
 import { useStringTrends } from './string/useStringTrend'
@@ -58,6 +62,7 @@ export {
   useGroupSummary,
   useGroupTrend,
   useGroupPlot,
+  useLeafPlot,
   useStringList,
   useStringSummary,
   useStringTrends,
