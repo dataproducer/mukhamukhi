@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { formatBucketDateTime } from '@/utils/date'
-import { type SystemStatusColor } from '@/components/charts/MapboxChart/OverviewChartMap.vue'
+import OverviewChartMap, {
+  type SystemStatusColor,
+} from '@/components/charts/MapboxChart/OverviewChartMap.vue'
 import DateInterval from '@/features/date-interval/DateInterval.vue'
 
 const route = useRoute()
@@ -22,8 +24,8 @@ import {
 
 import { GroupCard, NameplateEnergyCard, AverageDurationCard, SocCard } from '@/features/cards'
 
-import type OverviewChartMap from '@/components/charts/MapboxChart/OverviewChartMap.vue'
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
+import { DEFAULT_CENTER, DEFAULT_ZOOM, SELECTED_ZOOM } from '@/lib/constants'
 
 const { data: fleetSummary, isLoading: isFleetSummaryLoading } = useFleetSummary()
 const { data: systemSummary, isLoading: isSystemSummaryLoading } = useSystemSummary(system_id)
@@ -107,12 +109,20 @@ const systemsList = computed(() => {
     }) || []
   ).filter((e) => e.geometry.coordinates && e.properties.id)
 })
+
+const selectedSystemListItem = computed(() =>
+  systemsList.value.find((system) => system.properties.id === system_id.value),
+)
+
 const mapInfo = computed(() => {
   return {
     type: 'FeatureCollection',
     features: systemsList.value,
   }
 })
+
+const initialMapCenter = computed(() => selectedSystemListItem.value?.geometry.coordinates)
+const initialMapZoom = computed(() => (selectedSystemListItem.value ? SELECTED_ZOOM : DEFAULT_ZOOM))
 
 const isFull = ref(false)
 
@@ -174,19 +184,25 @@ const handleMapClick = (id: number | null) => {
 
   if (!id) {
     delete newQuery['system_id'] // Remove parameter if no value is provided
+    // only centerMap if there was a system_id immediately before
+    if (!!system_id.value) {
+      mapRef.value?.centerMap(DEFAULT_CENTER[0], DEFAULT_CENTER[1], DEFAULT_ZOOM)
+    }
   } else {
     isFull.value = false
     newQuery['system_id'] = String(id)
+    const system = systemsList.value.find((system) => system.properties.id === id)!
+    mapRef.value?.centerMap(system.geometry.coordinates[0], system.geometry.coordinates[1])
   }
 
   router.replace({ query: newQuery })
 }
 
 const selectSystem = (id: number) => {
-  router.push({ query: { system_id: String(id) } })
+  router.push({ query: { ...route.query, system_id: String(id) } })
   const system = systemsList.value.find((system) => system.properties.id === id)
   if (system) {
-    mapRef.value?.centerMap(system.geometry.coordinates[0], system.geometry.coordinates[1], 4)
+    mapRef.value?.centerMap(system.geometry.coordinates[0], system.geometry.coordinates[1])
     isFull.value = false
   }
   search.value = ''
@@ -197,7 +213,14 @@ const selectSystem = (id: number) => {
   <div class="relative max-h-full flex grow flex-col">
     <!-- map background -->
     <div class="absolute inset-0 z-0">
-      <OverviewChartMap ref="mapRef" :map-info="mapInfo" @click="handleMapClick" />
+      <OverviewChartMap
+        v-if="fleetList?.length"
+        ref="mapRef"
+        :map-info="mapInfo"
+        :initial-center="initialMapCenter"
+        :initial-zoom="initialMapZoom"
+        @click="handleMapClick"
+      />
     </div>
 
     <!-- NavBar and search -->
