@@ -8,6 +8,7 @@ import Plotly from 'plotly.js-dist'
 import type { Data, Layout } from 'plotly.js'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
+import { getHourlyDataByMinute, getSingleValue } from '@/services/mockServices'
 
 const { isDark } = useDarkMode()
 
@@ -63,7 +64,7 @@ const regenerateData = () => {
 }
 
 // Chart library selection
-const selectedLibrary = ref<'apexcharts' | 'plotly' | 'echarts'>('apexcharts')
+const selectedLibrary = ref<'apexcharts' | 'plotly' | 'echarts' | 'echarts-realtime'>('apexcharts')
 
 // Label formatter similar to TrendChart
 const formatLabel = (val: number, full?: boolean) => {
@@ -77,6 +78,21 @@ const formatLabel = (val: number, full?: boolean) => {
   const yy = date.getFullYear().toString().slice(-2)
 
   return full || midnight ? `${mm}/${dd}/${yy} ${hh}:${nn}` : `${hh}:${nn}`
+}
+
+// Label formatter for real-time data (includes seconds)
+const formatLabelWithSeconds = (val: number, full?: boolean) => {
+  const date = new Date(val)
+  const hh = date.getHours().toString().padStart(2, '0')
+  const nn = date.getMinutes().toString().padStart(2, '0')
+  const ss = date.getSeconds().toString().padStart(2, '0')
+  const midnight = hh === '00' && nn === '00' && ss === '00'
+
+  const dd = date.getDate().toString().padStart(2, '0')
+  const mm = (date.getMonth() + 1).toString().padStart(2, '0')
+  const yy = date.getFullYear().toString().slice(-2)
+
+  return full || midnight ? `${mm}/${dd}/${yy} ${hh}:${nn}:${ss}` : `${hh}:${nn}:${ss}`
 }
 
 // Shared HTML tooltip template function
@@ -231,7 +247,218 @@ const apexChartOptions = computed(() => {
 // Chart container refs
 const plotlyContainerRef = ref<HTMLDivElement | null>(null)
 const echartsContainerRef = ref<HTMLDivElement | null>(null)
+const echartsRealtimeContainerRef = ref<HTMLDivElement | null>(null)
 let echartsInstance: echarts.ECharts | null = null
+let echartsRealtimeInstance: echarts.ECharts | null = null
+
+// Real-time data state
+const realtimeData = ref<Array<{ timestamp: Date; value: number }>>([])
+const isLoadingRealtime = ref(false)
+// Buffer for interpolated values waiting to be added to the chart
+const interpolationBuffer = ref<Array<{ timestamp: Date; value: number }>>([])
+// Intervals for real-time updates
+let minuteIntervalId: ReturnType<typeof setInterval> | null = null
+let secondIntervalId: ReturnType<typeof setInterval> | null = null
+
+/**
+ * Interpolates minute data to second-by-second data
+ * For each pair of consecutive minute values, creates 59 interpolated second values
+ */
+function interpolateMinutesToSeconds(
+  minuteData: Array<{ timestamp: Date; value: number }>,
+): Array<{ timestamp: Date; value: number }> {
+  const secondData: Array<{ timestamp: Date; value: number }> = []
+
+  for (let i = 0; i < minuteData.length - 1; i++) {
+    const currentMinute = minuteData[i]
+    const nextMinute = minuteData[i + 1]
+
+    // Add the current minute point
+    secondData.push({
+      timestamp: new Date(currentMinute.timestamp),
+      value: currentMinute.value,
+    })
+
+    // Interpolate 59 values between current and next minute
+    const timeDiff = nextMinute.timestamp.getTime() - currentMinute.timestamp.getTime()
+    const valueDiff = nextMinute.value - currentMinute.value
+
+    for (let second = 1; second <= 59; second++) {
+      // Calculate interpolated timestamp (evenly spaced between the two minutes)
+      const interpolatedTime = new Date(
+        currentMinute.timestamp.getTime() + (timeDiff * second) / 60,
+      )
+
+      // Calculate interpolated value using linear interpolation
+      const interpolatedValue = currentMinute.value + (valueDiff * second) / 60
+
+      secondData.push({
+        timestamp: interpolatedTime,
+        value: Math.round(interpolatedValue * 100) / 100, // Round to 2 decimal places
+      })
+    }
+  }
+
+  // Add the last minute point
+  if (minuteData.length > 0) {
+    const lastMinute = minuteData[minuteData.length - 1]
+    secondData.push({
+      timestamp: new Date(lastMinute.timestamp),
+      value: lastMinute.value,
+    })
+  }
+
+  return secondData
+}
+
+/**
+ * Interpolates between two values to create 60 second-by-second data points
+ * @param startValue The starting value
+ * @param startTime The starting timestamp
+ * @param endValue The ending value
+ * @param endTime The ending timestamp
+ * @returns Array of 60 interpolated data points (including endpoints)
+ */
+function interpolateBetweenValues(
+  startValue: number,
+  startTime: Date,
+  endValue: number,
+  endTime: Date,
+): Array<{ timestamp: Date; value: number }> {
+  const interpolated: Array<{ timestamp: Date; value: number }> = []
+  const timeDiff = endTime.getTime() - startTime.getTime()
+  const valueDiff = endValue - startValue
+
+  // Create 60 points (0 to 59 seconds)
+  for (let second = 0; second < 60; second++) {
+    const interpolatedTime = new Date(startTime.getTime() + (timeDiff * second) / 60)
+    const interpolatedValue = startValue + (valueDiff * second) / 60
+
+    interpolated.push({
+      timestamp: interpolatedTime,
+      value: Math.round(interpolatedValue * 100) / 100, // Round to 2 decimal places
+    })
+  }
+
+  return interpolated
+}
+
+// Load initial hourly data and convert to seconds
+const loadInitialRealtimeData = async () => {
+  isLoadingRealtime.value = true
+  try {
+    // Load both endpoints simultaneously
+    const [minuteData, initialSingleValue] = await Promise.all([
+      getHourlyDataByMinute(),
+      getSingleValue(),
+    ])
+
+    const secondData = interpolateMinutesToSeconds(minuteData)
+    realtimeData.value = secondData
+
+    // Get the last value from the chart to interpolate to the new single value
+    if (realtimeData.value.length > 0 && initialSingleValue !== undefined) {
+      const lastPoint = realtimeData.value[realtimeData.value.length - 1]
+      const nextMinuteTime = new Date(lastPoint.timestamp)
+      nextMinuteTime.setMinutes(nextMinuteTime.getMinutes() + 1)
+
+      // Create interpolation from last chart value to new single value
+      const newInterpolation = interpolateBetweenValues(
+        lastPoint.value,
+        lastPoint.timestamp,
+        initialSingleValue,
+        nextMinuteTime,
+      )
+
+      // Skip the first point (it's the same as lastPoint) and add the rest to buffer
+      interpolationBuffer.value = newInterpolation.slice(1)
+    }
+  } catch (error) {
+    console.error('Error loading real-time data:', error)
+  } finally {
+    isLoadingRealtime.value = false
+  }
+}
+
+// Fetch new single value and create interpolation buffer
+const fetchNewValueAndInterpolate = async () => {
+  try {
+    const newValue = await getSingleValue()
+
+    // Get the last value currently in the chart
+    if (realtimeData.value.length > 0) {
+      const lastPoint = realtimeData.value[realtimeData.value.length - 1]
+      const nextMinuteTime = new Date(lastPoint.timestamp)
+      nextMinuteTime.setMinutes(nextMinuteTime.getMinutes() + 1)
+
+      // Create interpolation from last chart value to new single value
+      const newInterpolation = interpolateBetweenValues(
+        lastPoint.value,
+        lastPoint.timestamp,
+        newValue,
+        nextMinuteTime,
+      )
+
+      // Skip the first point (it's the same as lastPoint) and add the rest to buffer
+      interpolationBuffer.value = [...interpolationBuffer.value, ...newInterpolation.slice(1)]
+    }
+  } catch (error) {
+    console.error('Error fetching new value:', error)
+  }
+}
+
+// Update chart every second with rolling window
+const updateChartPerSecond = () => {
+  if (interpolationBuffer.value.length === 0) {
+    return
+  }
+
+  // Remove first value from buffer
+  const newPoint = interpolationBuffer.value.shift()
+  if (!newPoint) return
+
+  // Create a new array to ensure Vue reactivity detects the change
+  const newData = [...realtimeData.value]
+
+  // Remove first value from chart data (rolling window)
+  if (newData.length > 0) {
+    newData.shift()
+  }
+
+  // Add new value to chart data
+  newData.push(newPoint)
+
+  // Update the reactive ref with new array reference
+  realtimeData.value = newData
+}
+
+// Start real-time updates
+const startRealtimeUpdates = () => {
+  // Stop any existing intervals first
+  stopRealtimeUpdates()
+
+  // Call getSingleValue every minute (60000ms)
+  minuteIntervalId = setInterval(() => {
+    fetchNewValueAndInterpolate()
+  }, 60000)
+
+  // Update chart every second (1000ms)
+  secondIntervalId = setInterval(() => {
+    updateChartPerSecond()
+  }, 1000)
+}
+
+// Stop real-time updates
+const stopRealtimeUpdates = () => {
+  if (minuteIntervalId) {
+    clearInterval(minuteIntervalId)
+    minuteIntervalId = null
+  }
+  if (secondIntervalId) {
+    clearInterval(secondIntervalId)
+    secondIntervalId = null
+  }
+}
 
 // Filter data for Plotly and ECharts (same as ApexCharts)
 const plotlyData = computed(() => {
@@ -604,6 +831,173 @@ const renderECharts = async () => {
   echartsInstance.resize()
 }
 
+// ECharts real-time option configuration
+const echartsRealtimeOption = computed((): EChartsOption => {
+  const axisLabelColor = isDark.value ? '#ffffff' : '#545454'
+  const gridBorderColor = isDark.value ? '#444444' : '#DDDDDD'
+  const bgColor = isDark.value ? '#353331' : '#ffffff'
+
+  // Convert realtimeData to ECharts format
+  const seriesData = realtimeData.value.map((point) => [point.timestamp.getTime(), point.value])
+
+  return {
+    backgroundColor: bgColor,
+    animation: true,
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: {
+        type: 'line',
+      },
+      extraCssText:
+        'background-color: rgba(255, 255, 255, 0.9) !important; border: none !important; border-radius: 0 !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important; padding: 12px !important;',
+      formatter: function (params: unknown) {
+        if (!Array.isArray(params) || !params.length) return ''
+        const firstParam = params[0] as {
+          value?: unknown[]
+          dataIndex?: number
+        }
+        if (!firstParam.value || !Array.isArray(firstParam.value)) return ''
+
+        const timestamp = firstParam.value[0] as number
+        const value = firstParam.value[1] as number
+        const timeLabel = formatLabelWithSeconds(timestamp, false)
+
+        return `
+          <div style="font-family: sans-serif;">
+            <div style="font-weight: 600; margin-bottom: 4px; color: #000000;">${timeLabel}</div>
+            <div style="color: #000000;">Value: <span style="color: ${greenery};">${value}</span></div>
+          </div>
+        `
+      },
+    },
+    grid: {
+      left: '50px',
+      right: '10px',
+      top: '10px',
+      bottom: '40px',
+      containLabel: false,
+    },
+    xAxis: {
+      type: 'time',
+      axisLabel: {
+        color: axisLabelColor,
+        formatter: (value: number) => {
+          return formatLabelWithSeconds(value, false)
+        },
+        fontSize: 12,
+        fontFamily: 'sans-serif',
+      },
+      axisLine: {
+        show: true,
+        lineStyle: {
+          color: gridBorderColor,
+        },
+      },
+      splitLine: {
+        show: false,
+      },
+    },
+    yAxis: {
+      type: 'value',
+      min: 0,
+      max: 100,
+      splitNumber: 10,
+      axisLabel: {
+        color: axisLabelColor,
+        formatter: (value: number) => value.toLocaleString(),
+        fontSize: 12,
+        fontFamily: 'sans-serif',
+      },
+      axisLine: {
+        show: false,
+      },
+      splitLine: {
+        show: true,
+        lineStyle: {
+          color: gridBorderColor,
+        },
+      },
+    },
+    dataZoom: [
+      {
+        type: 'inside',
+        xAxisIndex: 0,
+        throttle: 50,
+        zoomLock: false,
+      },
+    ],
+    series: [
+      {
+        name: 'Real-time Data',
+        type: 'line',
+        data: seriesData,
+        lineStyle: {
+          color: greenery,
+          width: 3,
+        },
+        symbol: 'none',
+        smooth: false,
+        animation: true,
+      },
+    ],
+  }
+})
+
+// Track if this is the first render
+let isFirstRealtimeRender = true
+
+// Render ECharts real-time chart
+const renderEChartsRealtime = async () => {
+  await nextTick()
+  if (!echartsRealtimeContainerRef.value || realtimeData.value.length === 0) return
+
+  // Check if instance exists and is still valid
+  if (echartsRealtimeInstance) {
+    const isDisposed = echartsRealtimeInstance.isDisposed()
+    if (isDisposed || echartsRealtimeInstance.getDom() !== echartsRealtimeContainerRef.value) {
+      if (!isDisposed) {
+        echartsRealtimeInstance.dispose()
+      }
+      echartsRealtimeInstance = null
+      isFirstRealtimeRender = true
+    }
+  }
+
+  // Initialize if needed
+  if (!echartsRealtimeInstance) {
+    echartsRealtimeInstance = echarts.init(echartsRealtimeContainerRef.value)
+    isFirstRealtimeRender = true
+  }
+
+  if (isFirstRealtimeRender) {
+    // First render: set full option
+    echartsRealtimeInstance.setOption(echartsRealtimeOption.value, {
+      notMerge: true,
+      lazyUpdate: false,
+    })
+    isFirstRealtimeRender = false
+  } else {
+    // Subsequent renders: update only series data for better performance
+    const seriesData = realtimeData.value.map((point) => [point.timestamp.getTime(), point.value])
+    echartsRealtimeInstance.setOption(
+      {
+        series: [
+          {
+            data: seriesData,
+          },
+        ],
+      },
+      {
+        notMerge: false,
+        lazyUpdate: false,
+      },
+    )
+  }
+
+  // Ensure chart is resized to fit container
+  echartsRealtimeInstance.resize()
+}
+
 // Watch for library changes and re-render
 watch(
   selectedLibrary,
@@ -612,9 +1006,19 @@ watch(
     // Wait a bit more for DOM to be ready when switching tabs
     await nextTick()
     if (newLibrary === 'plotly') {
+      stopRealtimeUpdates()
       renderPlotly()
     } else if (newLibrary === 'echarts') {
+      stopRealtimeUpdates()
       renderECharts()
+    } else if (newLibrary === 'echarts-realtime') {
+      renderEChartsRealtime()
+      // Start real-time updates when switching to real-time tab
+      if (realtimeData.value.length > 0) {
+        startRealtimeUpdates()
+      }
+    } else {
+      stopRealtimeUpdates()
     }
   },
   { immediate: true },
@@ -630,6 +1034,14 @@ watch([visibleTraces, showDots, allTracesData, isDark], async () => {
   }
 })
 
+// Watch real-time data changes and re-render real-time chart
+watch([realtimeData, isDark], async () => {
+  await nextTick()
+  if (selectedLibrary.value === 'echarts-realtime') {
+    renderEChartsRealtime()
+  }
+})
+
 // Watch performanceMode only for ApexCharts (ApexCharts will react automatically via computed)
 watch([performanceMode], () => {
   // ApexCharts will update automatically via its computed options
@@ -642,20 +1054,34 @@ const handleResize = () => {
     Plotly.Plots.resize(plotlyContainerRef.value as unknown as Plotly.PlotlyHTMLElement)
   } else if (selectedLibrary.value === 'echarts' && echartsInstance) {
     echartsInstance.resize()
+  } else if (selectedLibrary.value === 'echarts-realtime' && echartsRealtimeInstance) {
+    echartsRealtimeInstance.resize()
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   // Dataset initialized - Chart Performance Test ready
+  // Load initial real-time data
+  await loadInitialRealtimeData()
+
+  // Start real-time updates if we're on the real-time tab
+  if (selectedLibrary.value === 'echarts-realtime' && realtimeData.value.length > 0) {
+    startRealtimeUpdates()
+  }
 
   window.addEventListener('resize', handleResize)
 })
 
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
+  stopRealtimeUpdates()
   if (echartsInstance) {
     echartsInstance.dispose()
     echartsInstance = null
+  }
+  if (echartsRealtimeInstance) {
+    echartsRealtimeInstance.dispose()
+    echartsRealtimeInstance = null
   }
 })
 </script>
@@ -715,12 +1141,23 @@ onUnmounted(() => {
       >
         ECharts
       </button>
+      <button
+        @click="selectedLibrary = 'echarts-realtime'"
+        :class="[
+          'px-4 py-2 text-sm font-medium transition-colors border-b-2 -mb-[2px]',
+          selectedLibrary === 'echarts-realtime'
+            ? 'border-clover text-clover dark:border-eos-greenery dark:text-eos-greenery'
+            : 'border-transparent text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100',
+        ]"
+      >
+        ECharts Real-time
+      </button>
     </div>
 
     <!-- Chart Container -->
     <div class="bordered none flex-1 flex flex-col p-4 min-h-0">
       <!-- Controls -->
-      <div class="flex items-center gap-5 mb-4">
+      <div v-if="selectedLibrary !== 'echarts-realtime'" class="flex items-center gap-5 mb-4">
         <!-- Trace Overlays -->
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-sm text-gray-600 dark:text-gray-400 mr-2">Traces:</span>
@@ -739,8 +1176,12 @@ onUnmounted(() => {
           </button>
         </div>
         <div class="ml-auto flex items-center gap-4">
-          <Switch v-model:checked="showDots"> Show Dots</Switch>
-          <Switch v-if="selectedLibrary === 'apexcharts'" v-model:checked="performanceMode">
+          <Switch v-model:checked="showDots" class="text-nowrap"> Show Dots</Switch>
+          <Switch
+            v-if="selectedLibrary === 'apexcharts'"
+            v-model:checked="performanceMode"
+            class="text-nowrap"
+          >
             Performance Mode
           </Switch>
         </div>
@@ -767,6 +1208,14 @@ onUnmounted(() => {
         <!-- ECharts -->
         <div v-if="selectedLibrary === 'echarts'" class="h-full w-full">
           <div ref="echartsContainerRef" class="h-full w-full" />
+        </div>
+
+        <!-- ECharts Real-time -->
+        <div v-if="selectedLibrary === 'echarts-realtime'" class="h-full w-full">
+          <div v-if="isLoadingRealtime" class="h-full flex items-center justify-center">
+            <p class="text-gray-600 dark:text-gray-400">Loading real-time data...</p>
+          </div>
+          <div v-else ref="echartsRealtimeContainerRef" class="h-full w-full" />
         </div>
       </div>
     </div>
