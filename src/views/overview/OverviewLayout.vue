@@ -121,16 +121,7 @@ const mapInfo = computed(() => {
   }
 })
 
-const initialMapCenter = ref<[number, number] | undefined>(
-  selectedSystemListItem.value?.geometry.coordinates,
-)
-watch(
-  () => selectedSystemListItem.value,
-  (feature) => {
-    if (feature) initialMapCenter.value = feature.geometry.coordinates
-  },
-  { immediate: false },
-)
+const initialMapCenter = computed(() => selectedSystemListItem.value?.geometry.coordinates)
 const initialMapZoom = computed(() => (selectedSystemListItem.value ? SELECTED_ZOOM : DEFAULT_ZOOM))
 
 const isFull = ref(false)

@@ -16,29 +16,39 @@ const mapStyle = computed(() =>
 
 export type SystemStatusColor = 'green' | 'red' | 'yellow' | 'blue'
 
-const props = defineProps<{
-  mapInfo: {
+type Feature = {
+  type: string
+  geometry: {
     type: string
-    features: {
-      type: string
-      geometry: {
-        type: string
-        coordinates: [number, number]
-      }
-      properties: {
-        id: number
-        title: string
-        year: number
-        capacity: number
-        cycles: number
-        total_energy: number
-        status: SystemStatusColor
-      }
-    }[]
+    coordinates: [number, number]
   }
-  initialCenter?: [number, number]
-  initialZoom?: number
-}>()
+  properties: {
+    id: number
+    title: string
+    year: number
+    capacity: number
+    cycles: number
+    total_energy: number
+    status: SystemStatusColor
+  }
+}
+
+type MapInfo = {
+  type: string
+  features: Feature[]
+}
+
+const props = withDefaults(
+  defineProps<{
+    mapInfo: MapInfo
+    initialCenter?: [number, number]
+    initialZoom?: number
+  }>(),
+  {
+    initialCenter: () => DEFAULT_CENTER,
+    initialZoom: DEFAULT_ZOOM,
+  },
+)
 
 const emit = defineEmits<{ (e: 'click', id: number | null): void }>()
 mapboxgl.accessToken =
@@ -75,15 +85,13 @@ const loadMarkers = () => {
 }
 
 onMounted(() => {
-  const initialCenter = props.initialCenter ?? DEFAULT_CENTER
-  const initialZoom = props.initialZoom ?? DEFAULT_ZOOM
   map = new mapboxgl.Map({
     container: 'map',
     //style: 'mapbox://styles/mapbox/dark-v10',
     style: mapStyle.value,
-    center: initialCenter,
+    center: props.initialCenter,
     pitch: 30.5,
-    zoom: initialZoom,
+    zoom: props.initialZoom,
   })
 
   loadMarkers()
