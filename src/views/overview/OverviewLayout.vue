@@ -11,6 +11,15 @@ const route = useRoute()
 const router = useRouter()
 
 const mapRef = ref<InstanceType<typeof OverviewChartMap> | null>(null)
+const hasMountedMap = ref(false)
+watch(
+  () => mapRef.value,
+  (mapInstance) => {
+    if (mapInstance) {
+      hasMountedMap.value = true
+    }
+  },
+)
 
 const system_id = computed(() => Number(route.query.system_id) || 0)
 
@@ -66,7 +75,7 @@ const summary = computed(() => ({
     : fleetSummary.value?.discharge_percentage_greater_10,
 }))
 
-const { data: fleetList } = useFleetList()
+const { data: fleetList, isLoading: isFleetListLoading } = useFleetList()
 const selectedSystem = computed(() => {
   return fleetList.value?.find((system) => system.system_id === system_id.value)
 })
@@ -121,8 +130,15 @@ const mapInfo = computed(() => {
   }
 })
 
-const initialMapCenter = computed(() => selectedSystemListItem.value?.geometry.coordinates)
+const initialMapCenter = computed<[number, number]>(
+  () => selectedSystemListItem.value?.geometry.coordinates ?? DEFAULT_CENTER,
+)
 const initialMapZoom = computed(() => (selectedSystemListItem.value ? SELECTED_ZOOM : DEFAULT_ZOOM))
+
+// only defer the initial mount when a selected system needs map data; keep it mounted to avoid flicker on refetch
+const shouldRenderMap = computed(
+  () => hasMountedMap.value || !system_id.value || systemsList.value.length > 0,
+)
 
 const isFull = ref(false)
 
@@ -210,11 +226,21 @@ const selectSystem = (id: number) => {
 </script>
 
 <template>
-  <div class="relative max-h-full flex grow flex-col">
+  <div class="relative max-h-full flex grow flex-col bg-[#cad2d3]">
+    <div
+      v-if="isFleetListLoading"
+      class="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 z-10"
+    >
+      <div
+        class="blur-overlay relative border border-border border-solid bg-white px-4 py-3 rounded-md"
+      >
+        Loading...
+      </div>
+    </div>
     <!-- map background -->
     <div class="absolute inset-0 z-0">
       <OverviewChartMap
-        v-if="fleetList?.length"
+        v-if="shouldRenderMap"
         ref="mapRef"
         :map-info="mapInfo"
         :initial-center="initialMapCenter"
@@ -333,8 +359,8 @@ const selectSystem = (id: number) => {
             >View Report</RouterLink
           >
         </div>
-        <div class="grow overflow-auto">
-          <div class="h-full">
+        <div class="grow overflow-y-auto w-full">
+          <div class="h-full w-[95%]">
             <MirrorBarChart :series="series" :categories="categories" />
           </div>
         </div>
