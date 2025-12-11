@@ -6,6 +6,7 @@ import OverviewChartMap, {
   type SystemStatusColor,
 } from '@/components/charts/MapboxChart/OverviewChartMap.vue'
 import DateInterval from '@/features/date-interval/DateInterval.vue'
+import { ArrowPathIcon } from '@heroicons/vue/24/outline'
 
 const route = useRoute()
 const router = useRouter()
@@ -31,10 +32,13 @@ import {
   useSystemTrends,
 } from '@/api'
 
-import { GroupCard, NameplateEnergyCard, AverageDurationCard, SocCard } from '@/features/cards'
+import { GroupCard, NameplateEnergyCard, SocCard } from '@/features/cards'
 
 import { useDateInterval } from '@/features/date-interval/useDateInterval'
 import { DEFAULT_CENTER, DEFAULT_ZOOM, SELECTED_ZOOM } from '@/lib/constants'
+import { formatTimeAgo } from '@/utils/time'
+import { formatValue } from '@/utils/number'
+import TemperatureCard from '@/views/overview/features/TemperatureCard.vue'
 
 const { data: fleetSummary, isLoading: isFleetSummaryLoading } = useFleetSummary()
 const { data: systemSummary, isLoading: isSystemSummaryLoading } = useSystemSummary(system_id)
@@ -73,6 +77,26 @@ const summary = computed(() => ({
   discharge_percentage_greater_10: system_id.value
     ? systemSummary.value?.discharge_percentage_greater_10
     : fleetSummary.value?.discharge_percentage_greater_10,
+
+  avg_temperature: system_id.value
+    ? systemSummary.value?.avg_temperature
+    : fleetSummary.value?.avg_temperature,
+  max_temperature: system_id.value
+    ? systemSummary.value?.max_temperature
+    : fleetSummary.value?.max_temperature,
+  max_temperature_link: system_id.value
+    ? `/string/${systemSummary.value?.max_temperature_string}`
+    : `/analysis/system/${fleetSummary.value?.max_temperature_system_id}`,
+  min_temperature: system_id.value
+    ? systemSummary.value?.min_temperature
+    : fleetSummary.value?.min_temperature,
+  min_temperature_link: system_id.value
+    ? `/analysis/string/${systemSummary.value?.min_temperature_string}`
+    : `/analysis/system/${fleetSummary.value?.min_temperature_system_id}`,
+
+  last_data_entry: system_id.value ? systemSummary.value?.last_data_entry : null,
+  system_status: system_id.value ? systemSummary.value?.system_status : null,
+  connection_status: system_id.value ? systemSummary.value?.connection_status : null,
 }))
 
 const { data: fleetList, isLoading: isFleetListLoading } = useFleetList()
@@ -228,7 +252,7 @@ const selectSystem = (id: number) => {
 <template>
   <div class="relative max-h-full flex grow flex-col bg-[#cad2d3]">
     <div
-      v-if="isFleetListLoading"
+      v-if="isFleetListLoading && !shouldRenderMap"
       class="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 z-10"
     >
       <div
@@ -270,13 +294,13 @@ const selectSystem = (id: number) => {
 
         <ul
           v-if="searchResults?.length"
-          class="blur-overlay absolute left-0 top-full z-10 mt-2 w-full border rounded-md bg-white p-1 shadow-lg"
+          class="absolute left-0 top-full z-10 mt-2 w-full border rounded-md bg-white p-1 shadow-lg"
         >
           <li
             v-for="item in searchResults"
             :key="item.system_id"
             @click="selectSystem(item.system_id)"
-            class="cursor-pointer px-2 py-1 text-foreground hover:bg-foreground hover:text-background"
+            class="cursor-pointer px-2 py-1 text-foreground hover:bg-foreground hover:text-background hover:rounded-md"
           >
             {{ item.system_name }}
           </li>
@@ -302,8 +326,8 @@ const selectSystem = (id: number) => {
       :class="[isFull && 'translate-x-[-300px]']"
     > -->
     <div
-      class="relative z-1 grid grid-cols-3 ml-10 mt-4 w-[780px] gap-4 transition-all pointer-events-none"
-      :class="[isFull && 'translate-x-[-820px]']"
+      class="relative z-1 grid grid-cols-2 ml-10 mt-4 w-[480px] gap-4 transition-all pointer-events-none"
+      :class="[isFull && 'translate-x-[-520px]']"
     >
       <GroupCard
         :child_group_name="summary?.child_name"
@@ -328,6 +352,17 @@ const selectSystem = (id: number) => {
         class="pointer-events-auto"
       />
 
+      <TemperatureCard
+        title="Temperature"
+        :average="summary?.avg_temperature"
+        :min="summary?.min_temperature"
+        :max="summary?.max_temperature"
+        :minLink="summary?.min_temperature_link"
+        :maxLink="summary?.max_temperature_link"
+        :isLoading="isSummaryLoading"
+        class="pointer-events-auto"
+      />
+
       <!---<SocCard
         title="SoH"
         unit="%"
@@ -337,7 +372,7 @@ const selectSystem = (id: number) => {
         :isLoading="isSummaryLoading"
       /> //-->
 
-      <AverageDurationCard
+      <!-- <AverageDurationCard
         :averageDuration="summary?.average_discharge_duration"
         :lessThan4="summary?.discharge_percentage_less_4"
         :between4And6="summary?.discharge_percentage_between_4_6"
@@ -346,13 +381,13 @@ const selectSystem = (id: number) => {
         :isLoading="isSummaryLoading"
         chart-width="200px"
         class="w-sm col-span-2 pointer-events-auto"
-      />
+      /> -->
 
       <div
         class="bordered blur-overlay z-1 col-span-2 h-[296px] max-h-[296px] flex flex-col overflow-hidden px-6 py-4 transition-all pointer-events-auto"
       >
         <div class="flex flex-none items-center justify-between text-foreground">
-          <h3 class="text-xl">Global Energy</h3>
+          <h3 class="text-lg font-bold">Global Energy</h3>
           <RouterLink
             :to="selectedSystem ? `/analysis/system/${selectedSystem?.system_id}` : '/analysis'"
             class="ml-auto text-xs"
@@ -393,8 +428,8 @@ const selectSystem = (id: number) => {
       class="bordered blur-overlay absolute right-[-392px] top-[68px] w-[392px] grow px-6 py-6 transition-all"
       :class="!isFull && system_id && 'translate-x-[-432px]'"
     >
-      <div class="flex flex-none items-center justify-start gap-2">
-        <h3 class="text-xl">{{ selectedSystem?.system_name }}</h3>
+      <div class="flex flex-none items-center justify-start gap-2 mb-3">
+        <h3 class="text-xl font-bold">{{ selectedSystem?.system_name }}</h3>
         <UiTooltip tooltip-text="Placeholder for system information">
           <div class="h-3 w-3 inline-flex items-center text-black">
             <InfoIcon class="fill-titanium" />
@@ -405,19 +440,93 @@ const selectSystem = (id: number) => {
         >
       </div>
 
-      <div class="bg-gray-100 p-3 dark:bg-gray-700">
-        <div class="flex gap-3">
-          <!-- <div
-            class="flex flex-1 flex-col items-center rounded-sm bg-gray-300 p-3 text-foreground dark:bg-gray-600 dark:text-orange-300"
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center justify-between">
+          <p class="text-sm">System Status</p>
+          <div
+            class="h-6 min-w-16 flex items-center gap-2.5 rounded px-3 text-xs"
+            :class="[
+              summary?.system_status?.toLowerCase() === 'charging'
+                ? 'bg-green-100 text-green-800'
+                : 'bg-red-100 text-red-800',
+            ]"
           >
-            <div
-              class="h-8 w-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-500"
-            >
-              5
-            </div>
-            <span class="text-sm">Alerts</span>
-          </div> -->
+            {{ summary?.system_status?.toLowerCase() === 'charging' ? 'Charging' : 'Discharging' }}
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <p class="text-sm">Connection Status</p>
+          <div
+            class="h-6 min-w-16 flex items-center gap-2.5 rounded px-3 text-xs"
+            :class="[
+              summary?.connection_status?.toLowerCase() === 'online'
+                ? 'bg-green-100 text-green-800'
+                : 'bg-red-100 text-red-800',
+            ]"
+          >
+            {{ summary?.connection_status?.toLowerCase() === 'online' ? 'Online' : 'Offline' }}
+          </div>
+        </div>
+      </div>
 
+      <div class="mt-3" v-if="summary?.average_discharge_duration">
+        <p class="text-sm font-bold">Discharge Duration</p>
+        <div class="mt-2">
+          <p class="text-4xl text-black dark:text-white font-bold">
+            {{ formatValue(summary?.average_discharge_duration!, 2) }}
+            <span class="text-xl text-dimmed">Hours</span>
+          </p>
+
+          <div class="flex items-center justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2">
+                <span
+                  class="border-box aspect-square flex items-center justify-center rounded-full p-0.5 bg-pear h-4"
+                ></span>
+                <span class="text-xs">{{ summary?.discharge_percentage_less_4 }}% 0-4 hours</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span
+                  class="border-box aspect-square flex items-center justify-center rounded-full p-0.5 bg-eos-greenery h-4"
+                ></span>
+                <span class="text-xs"
+                  >{{ summary?.discharge_percentage_between_4_6 }}% 4-6 hours</span
+                >
+              </div>
+              <div class="flex items-center gap-2">
+                <span
+                  class="border-box aspect-square flex items-center justify-center rounded-full p-0.5 bg-clover h-4"
+                ></span>
+                <span class="text-xs"
+                  >{{ summary?.discharge_percentage_between_6_10 }}% 6-10 hours</span
+                >
+              </div>
+              <div class="flex items-center gap-2">
+                <span
+                  class="border-box aspect-square flex items-center justify-center rounded-full p-0.5 bg-eos-forest h-4"
+                ></span>
+                <span class="text-xs"
+                  >{{ summary?.discharge_percentage_greater_10 }}% 10+ hours</span
+                >
+              </div>
+            </div>
+            <DonutChart
+              :series="[
+                summary?.discharge_percentage_less_4 || 0,
+                summary?.discharge_percentage_between_4_6 || 0,
+                summary?.discharge_percentage_between_6_10 || 0,
+                summary?.discharge_percentage_greater_10 || 0,
+              ]"
+              :labels="['0-4 hours', '4-6 hours', '6-10 hours', '10+ hours']"
+              :width="'50%'"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-100 p-3 mt-3 dark:bg-gray-700">
+        <p class="text-sm font-bold mb-2">String Status</p>
+        <div class="flex gap-3">
           <div
             class="flex flex-1 flex-col items-center rounded-sm bg-gray-300 p-3 dark:bg-gray-600 dark:text-teal-300"
           >
@@ -497,6 +606,15 @@ const selectSystem = (id: number) => {
           </div>
         </div>
       </transition> -->
+      <div class="inline-flex items-center mt-3" v-if="summary.last_data_entry">
+        <div
+          class="border inline-flex gap-2 border-border px-3 py-1 rounded-full text-xs text-midnight"
+          :title="`${new Date(summary.last_data_entry).toLocaleDateString()} ${new Date(summary.last_data_entry).toLocaleTimeString()}`"
+        >
+          <ArrowPathIcon class="w-4" />
+          Last updated {{ formatTimeAgo(new Date(summary.last_data_entry)) }}
+        </div>
+      </div>
     </div>
   </div>
 </template>

@@ -27,6 +27,13 @@ export type FleetSummary = {
   avg_soc: number
   max_soc: number
   min_soc: number
+
+  // temperature
+  avg_temperature: number
+  min_temperature: number
+  min_temperature_system_id: number // the system_id of the min_temperature source value
+  max_temperature: number
+  max_temperature_system_id: number // the system_id of the max_temperature source value
 }
 
 type ApiResponse = FleetSummary[]

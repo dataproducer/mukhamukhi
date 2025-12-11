@@ -4,29 +4,32 @@ import type { Card } from '@/components/Cards/types'
 import { makeLabel } from '@/components/Cards'
 
 const props = defineProps<{
+  title?: string
   temp?: number
   min?: number
   max?: number
+  unit?: string
   isLoading: boolean
   size?: 'sm' | 'base'
 }>()
 
 const card = computed(() => {
   const card: Card = {
-    title: 'Temp',
-    value: props.temp !== null && props.temp !== undefined ? props.temp + 'ºC' : '',
+    title: props.title ?? 'Temp',
+    value: props.temp ?? 0,
+    unit: props.unit ?? 'ºC',
   }
   card.stats = card.stats || []
   if (props.min !== null && props.min !== undefined) {
     card.stats.push({
-      label: makeLabel(props.min, 'ºC min', props.isLoading),
+      label: makeLabel(props.min, `${card.unit} min`, props.isLoading),
       bulletClass: 'bg-clover h-4',
     })
   }
 
   if (props.max !== null && props.max !== undefined) {
     card.stats.push({
-      label: makeLabel(props.max, 'ºC max', props.isLoading),
+      label: makeLabel(props.max, `${card.unit} max`, props.isLoading),
       bulletClass: 'bg-pear h-4',
     })
   }
@@ -47,7 +50,10 @@ const card = computed(() => {
       </div>
     </template>
     <template #value>
-      <CardValue>{{ card.value }}</CardValue>
+      <CardValue>
+        <template #default> {{ card.value }} </template>
+        <template #unit> {{ card.unit }} </template>
+      </CardValue>
     </template>
     <template #stats>
       <CardStat v-for="stat in card.stats" :key="stat.label">

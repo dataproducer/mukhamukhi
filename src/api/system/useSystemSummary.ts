@@ -36,6 +36,17 @@ export type SystemSummary = {
 
   count_string_charging: number
   count_string_discharging: number
+
+  avg_temperature: number
+  min_temperature: number
+  min_temperature_string: number // the string_id of the min_temperature source value
+  max_temperature: number
+  max_temperature_string: number // the string_id of the max_temperature source value
+
+  system_status: string
+  connection_status: string
+
+  last_data_entry: string
 }
 
 type ApiResponse = SystemSummary[]
