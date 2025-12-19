@@ -13,6 +13,7 @@ import IntelligenceLayout from '@/views/intelligence/IntelligenceLayout.vue'
 // Analysis
 // import AnalysisHome from '@/views/analysis/HomeView.vue'
 import AnalysisLayout from '@/views/analysis/AnalysisLayout.vue'
+import RealTimeLayout from '@/views/real-time/RealTimeLayout.vue'
 
 const routes = [
   {
@@ -97,6 +98,11 @@ const routes = [
             component: () => import('@/views/intelligence/Cycle.vue'),
           },
         ],
+      },
+      {
+        path: '/real-time',
+        name: 'realTime',
+        component: RealTimeLayout,
       },
       {
         path: '/test',

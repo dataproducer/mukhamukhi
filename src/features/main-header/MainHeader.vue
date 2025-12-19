@@ -15,6 +15,7 @@ const links = {
   '/overview': 'Overview',
   '/analysis': 'Analysis',
   '/intelligence': 'Intelligence',
+  // '/real-time': 'Real-Time',
 }
 
 const handleLogout = () => {

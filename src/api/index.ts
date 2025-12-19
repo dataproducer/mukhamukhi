@@ -36,6 +36,7 @@ import { usePbuList, type PbuListItem } from './pbu/usePbuList'
 import { usePbuSummary, type PbuSummary } from './pbu/usePbuSummary'
 import { usePbuTrends } from './pbu/usePbuTrend'
 import { useFetchBreadcrumbs, type BreadcrumbLevel } from './breadcrumbs/useFetchBreadcrumbs'
+import { useRealTimeSummary, type RealTimeSummary } from './real-time/useRealTimeSummary'
 
 import { trendMetrics } from './trends/utils'
 
@@ -70,6 +71,7 @@ export {
   usePbuList,
   usePbuSummary,
   usePbuTrends,
+  useRealTimeSummary,
   useFetchBreadcrumbs,
   trendMetrics,
 }
@@ -93,4 +95,5 @@ export type {
   PbuListItem,
   PbuSummary,
   BreadcrumbLevel,
+  RealTimeSummary,
 }

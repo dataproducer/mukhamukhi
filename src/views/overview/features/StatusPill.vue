@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-type PillState = 'on' | 'off' | 'idle'
+type PillState = 'on' | 'off' | 'idle' | 'unknown'
 
 const props = defineProps<{
   status?: string | null
@@ -22,7 +22,7 @@ const state = computed<PillState>(() => {
     case 'idle':
       return 'idle'
     default:
-      return 'idle'
+      return 'unknown'
   }
 })
 
@@ -33,6 +33,7 @@ const stateClass = computed(() => {
     case 'off':
       return 'bg-red-100 text-red-800'
     case 'idle':
+      return 'bg-yellow-100 text-yellow-900'
     default:
       return 'bg-zinc-100 text-zinc-800'
   }
@@ -47,7 +48,7 @@ const displayText = computed(() => {
 
 <template>
   <div
-    class="h-6 flex items-center justify-center gap-2.5 rounded px-2 text-xs"
+    class="h-6 inline-flex w-fit items-center justify-center gap-2.5 rounded px-2 text-xs"
     :class="stateClass"
   >
     {{ displayText }}
