@@ -39,7 +39,11 @@ export const useSwitchView = () => {
 
   const view = computed(() => {
     if (route.path === '/plot') return 'plot'
-    return (route.query.view as string | undefined) || 'table'
+
+    const queryView = route.query.view as string | undefined
+    if (queryView) return queryView
+    if (route.name === 'pbu') return 'trend'
+    return 'table'
   })
 
   return {

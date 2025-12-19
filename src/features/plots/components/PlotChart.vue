@@ -296,6 +296,8 @@ watch(
     showDots,
     () => props.childrenData,
     () => props.overlayData,
+    () => props.overlayLabel,
+    () => props.overlayConfig,
     isLoading,
     isDark,
   ],

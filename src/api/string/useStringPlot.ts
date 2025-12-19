@@ -126,6 +126,7 @@ export const useStringPlot = (
     refetchOnWindowFocus: false,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     select: (data: any) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const reduced = data.reduce((acc: any, item: any) => {
         const pos = item['pbu_pos'] - 1
         const x = item.bucket

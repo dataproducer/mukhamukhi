@@ -5,8 +5,11 @@ import { usePbuSummary, usePbuTrends } from '@/api'
 
 import { TempCard, PowerCard, SocCard } from '@/features/cards'
 import { useRoute } from 'vue-router'
+import { useSwitchView } from '@/features/switch-view'
+import { PbuPlot } from '@/features/plots'
 
 const route = useRoute()
+const { view } = useSwitchView()
 
 const stringId = computed(
   () =>
@@ -24,7 +27,7 @@ const { trends, isLoading: isTrendsLoading } = usePbuTrends(pbuId, stringId)
 </script>
 <template>
   <FlexLayout class="grow gap-4">
-    <div class="min-h-[169px] w-full flex gap-4 overflow-hidden">
+    <div class="min-h-[169px] w-full flex gap-4 overflow-hidden" v-if="view !== 'plot'">
       <TempCard
         :temp="summary?.avg_temp"
         :min="summary?.min_temp"
@@ -51,19 +54,24 @@ const { trends, isLoading: isTrendsLoading } = usePbuTrends(pbuId, stringId)
       />
     </div>
 
-    <TrendChart
-      class="max-h-full grow overflow-hidden"
-      :data="trends"
-      :is-loading="isTrendsLoading"
-      :measurements="['temp', 'soc', 'voltage', 'power']"
-      :measurement-labels="{ power: 'Power(kW)' }"
-      :metric-labels="{
-        temp: { avg: 'Temperature' },
-        soc: { avg: 'SoC (%)' },
-        voltage: { avg: 'Voltage (V)' },
-        current: { avg: 'Temperature (°C)' },
-        power: { avg: 'Power (kW)' },
-      }"
-    />
+    <div class="w-full flex grow flex-col overflow-hidden">
+      <TrendChart
+        v-if="view !== 'plot'"
+        class="max-h-full grow overflow-hidden"
+        :data="trends"
+        :is-loading="isTrendsLoading"
+        :measurements="['temp', 'soc', 'voltage', 'power']"
+        :measurement-labels="{ power: 'Power(kW)' }"
+        :metric-labels="{
+          temp: { avg: 'Temperature' },
+          soc: { avg: 'SoC (%)' },
+          voltage: { avg: 'Voltage (V)' },
+          current: { avg: 'Temperature (°C)' },
+          power: { avg: 'Power (kW)' },
+        }"
+      />
+
+      <PbuPlot v-if="view === 'plot'" />
+    </div>
   </FlexLayout>
 </template>
