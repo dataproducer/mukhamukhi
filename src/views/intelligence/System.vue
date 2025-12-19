@@ -54,7 +54,9 @@ const summaryCards = computed<SummaryCard[]>(() => [
   },
 ])
 
-const cycleCategories = computed(() => cycles.value?.map((row) => row.cycle_id.toString()) ?? [])
+const cycleCategories = computed(
+  () => cycles.value?.map((row) => row.system_cycle_count.toString()) ?? [],
+)
 const systemEnergySeries = computed(() => [
   {
     name: '0-100-0 RTE (%)',

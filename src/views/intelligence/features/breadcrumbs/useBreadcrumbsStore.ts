@@ -121,7 +121,7 @@ export const useBreadcrumbsStore = defineStore('intelligence-breadcrumbs', () =>
         ? `/intelligence/detail/${systemId.value}/${cycleId.value}`
         : `/intelligence/detail/${cycleId.value}`
       ret.push({
-        label: `Cycle #${cycleId.value}`,
+        label: `Cycle ID ${cycleId.value}`,
         url: cycleUrl,
       })
     }

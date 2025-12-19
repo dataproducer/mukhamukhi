@@ -12,7 +12,7 @@ const { cycles, loading, systemId } = defineProps<{
 }>()
 
 const headers: Header[] = [
-  { key: 'cycle_id', label: 'Cycle ID', sortByKey: 'cycle_id' },
+  { key: 'system_cycle_count', label: 'Cycle Number', sortByKey: 'system_cycle_count' },
   { key: 'start_time', label: 'Start Time', sortByKey: 'start_time' },
   { key: 'discharged_energy', label: 'Discharge Energy (kWh)', sortByKey: 'discharged_energy' },
   { key: 'zero_hundred', label: '0-100-0 RTE (%)', sortByKey: 'efficiency' },
@@ -22,11 +22,16 @@ const headers: Header[] = [
 const formatCycleDate = (value: string) => dayjs(value).format('MMM DD, YYYY HH:mm')
 </script>
 <template>
-  <DataTable :data="cycles || []" :headers="headers" itemKey="cycle_id" :loading="loading">
+  <DataTable
+    :data="cycles || []"
+    :headers="headers"
+    itemKey="system_cycle_count"
+    :loading="loading"
+  >
     <template #filter><span></span></template>
-    <template #cycle_id="{ rowData }">
+    <template #system_cycle_count="{ rowData }">
       <MainCell
-        :label="rowData.cycle_id"
+        :label="rowData.system_cycle_count"
         :id="rowData.cycle_id"
         :url="`/intelligence/detail/${systemId}/${rowData.cycle_id}`"
       />
