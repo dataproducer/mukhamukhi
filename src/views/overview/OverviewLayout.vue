@@ -122,6 +122,14 @@ const trends = computed(() => ({
 const chargeTrend = computed(() => trends.value.energyCharged || [])
 const dischargeTrend = computed(() => trends.value.energyDischarged || [])
 
+const systemStatusToColor: Record<string, SystemStatusColor> = {
+  online: 'green',
+  offline: 'blue',
+  warning: 'yellow', // future state
+  critical: 'red', // future state
+  unknown: 'blue',
+}
+
 const systemsList = computed(() => {
   return (
     fleetList.value?.map((system) => {
@@ -139,7 +147,7 @@ const systemsList = computed(() => {
           capacity: 3.5,
           cycles: 243,
           total_energy: 61.6,
-          status: (system.status === 'online' ? 'green' : 'red') as SystemStatusColor,
+          status: systemStatusToColor[system.status] ?? systemStatusToColor['unknown'],
         },
       }
     }) || []
