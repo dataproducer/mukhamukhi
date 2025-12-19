@@ -43,7 +43,7 @@ const sankeyCardStats = computed<CardStat[]>(() => [
     icon: 'time',
   },
   {
-    title: '20-80-20 RTE',
+    title: 'Plateau RTE',
     value: formatValue(groupSummary.value?.efficiency_208020, 2) ?? 0,
     unit: '%',
     icon: 'power',

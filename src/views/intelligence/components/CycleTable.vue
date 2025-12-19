@@ -18,7 +18,7 @@ const headers: Header[] = [
     sortByKey: 'total_discharged_energy',
   },
   { key: 'avg_efficiency', label: '0-100-0 RTE', sortByKey: 'avg_efficiency' },
-  { key: 'avg_efficiency_208020', label: '20-80-20 RTE', sortByKey: 'avg_efficiency_208020' },
+  { key: 'avg_efficiency_208020', label: 'Plateau RTE', sortByKey: 'avg_efficiency_208020' },
 ]
 </script>
 <template>

@@ -16,7 +16,7 @@ const headers = [
   { key: 'discharged_energy', label: 'Discharge Energy (kWh)' },
   { key: 'discharge_duration', label: 'Discharge Duration (Hrs)' },
   { key: 'zero_hundred', label: '0-100-0 RTE (%)' },
-  { key: 'twenty_eighty', label: '20-80-20 RTE (%)' },
+  { key: 'twenty_eighty', label: 'Plateau RTE (%)' },
   { key: 'temperature', label: 'Module Operating Temp. (°C)' },
 ]
 </script>

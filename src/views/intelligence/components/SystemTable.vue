@@ -16,7 +16,7 @@ const headers: Header[] = [
   { key: 'start_time', label: 'Start Time', sortByKey: 'start_time' },
   { key: 'discharged_energy', label: 'Discharge Energy (kWh)', sortByKey: 'discharged_energy' },
   { key: 'zero_hundred', label: '0-100-0 RTE (%)', sortByKey: 'efficiency' },
-  { key: 'twenty_eighty', label: '20-80-20 RTE (%)', sortByKey: 'efficiency_208020' },
+  { key: 'twenty_eighty', label: 'Plateau RTE (%)', sortByKey: 'efficiency_208020' },
 ]
 
 const formatCycleDate = (value: string) => dayjs(value).format('MMM DD, YYYY HH:mm')
