@@ -56,9 +56,9 @@ const headers = [
 
     <template #twenty_eighty="{ rowData }">
       <TriStat
-        :min="`${rowData.min_efficiency_208020 ?? '-'} %`"
-        :avg="`${rowData.avg_efficiency_208020 ?? '-'} %`"
-        :max="`${rowData.max_efficiency_208020 ?? '-'} %`"
+        :min="`${rowData.min_plateau_energy_efficiency ?? '-'} %`"
+        :avg="`${rowData.avg_plateau_energy_efficiency ?? '-'} %`"
+        :max="`${rowData.max_plateau_energy_efficiency ?? '-'} %`"
       />
     </template>
     <template #temperature="{ rowData }">

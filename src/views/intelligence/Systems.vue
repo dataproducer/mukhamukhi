@@ -46,7 +46,7 @@ const { data, isLoading } = useFleetCycleSummary()
       />
       <GenericCard
         title="Plateau RTE"
-        :value="data?.avg_efficiency_208020 ?? '-'"
+        :value="data?.avg_plateau_energy_efficiency ?? '-'"
         unit="%"
         :isLoading="isLoading"
         icon="power"

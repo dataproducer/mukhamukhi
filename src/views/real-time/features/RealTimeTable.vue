@@ -111,7 +111,7 @@ const headers = [
 
     <template #status="{ rowData }">
       <span class="w-fit">
-        <StatusPill :status="rowData.status" />
+        <StatusPill :status="rowData.status as Status" />
       </span>
     </template>
 
@@ -125,7 +125,7 @@ const headers = [
 
     <template #alerts="{ rowData }">
       <span
-        v-if="rowData.alerts > 0"
+        v-if="!!(rowData.alerts as Number)"
         class="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-rose-100 px-2 text-xs font-semibold text-rose-700"
       >
         {{ rowData.alerts }}
@@ -135,7 +135,7 @@ const headers = [
 
     <template #action="{ rowData }">
       <RouterLink
-        :to="rowData.url"
+        :to="rowData.url as string"
         class="text-sm font-semibold text-eos-forest dark:text-eos-greenery"
       >
         View details →

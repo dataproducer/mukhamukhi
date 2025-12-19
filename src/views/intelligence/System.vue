@@ -48,7 +48,7 @@ const summaryCards = computed<SummaryCard[]>(() => [
   },
   {
     title: 'Plateau RTE',
-    value: summary.value?.avg_cycle_efficiency_208020 ?? '-',
+    value: summary.value?.avg_cycle_plateau_energy_efficiency ?? '-',
     unit: '%',
     icon: 'power',
   },

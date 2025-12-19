@@ -127,15 +127,15 @@ export type Trends = { [K in TrendTypes]?: Ref<Trend> }
 
 // Fleet Cycle types
 export type FleetCycleSummary = {
-  total_charged_energy: number
-  total_discharged_energy: number
-  avg_efficiency: number
-  total_charged_energy_208020: number | null
-  total_discharged_energy_208020: number | null
-  avg_efficiency_208020: number | null
-  avg_temperature: number
-  avg_charging_duration_hours: number
-  avg_discharging_duration_hours: number
+  total_charged_energy: number | null
+  total_discharged_energy: number | null
+  avg_efficiency: number | null
+  total_charged_plateau_energy: number | null
+  total_discharged_plateau_energy: number | null
+  avg_plateau_energy_efficiency: number | null
+  avg_temperature: number | null
+  avg_charging_duration_hours: number | null
+  avg_discharging_duration_hours: number | null
 }
 
 export type FleetCycleList = {
@@ -151,12 +151,12 @@ export type FleetCycleList = {
   min_efficiency: number
   max_efficiency: number
   avg_efficiency: number
-  total_charged_energy_208020: number | null
-  total_discharged_energy_208020: number | null
-  total_discharged_energy_208020_per_pbu: number | null
-  min_efficiency_208020: number | null
-  max_efficiency_208020: number | null
-  avg_efficiency_208020: number | null
+  total_charged_plateau_energy: number
+  total_discharged_plateau_energy: number
+  total_discharged_plateau_energy_per_pbu: number
+  min_plateau_energy_efficiency: number
+  max_plateau_energy_efficiency: number
+  avg_plateau_energy_efficiency: number
   avg_string_count: number
   min_temperature: number
   max_temperature: number
@@ -186,17 +186,17 @@ export type SystemCycleSummary = {
   min_cycle_efficiency: number
   max_cycle_efficiency: number
   avg_cycle_efficiency: number
-  total_charged_energy_208020: number | null
-  total_discharged_energy_208020: number | null
-  min_cycle_charged_energy_208020: number | null
-  min_cycle_discharged_energy_208020: number | null
-  max_cycle_charged_energy_208020: number | null
-  max_cycle_discharged_energy_208020: number | null
-  avg_cycle_charged_energy_208020: number | null
-  avg_cycle_discharged_energy_208020: number | null
-  min_cycle_efficiency_208020: number | null
-  max_cycle_efficiency_208020: number | null
-  avg_cycle_efficiency_208020: number | null
+  total_charged_plateau_energy: number
+  total_discharged_plateau_energy: number
+  min_cycle_charged_plateau_energy: number
+  min_cycle_discharged_plateau_energy: number
+  max_cycle_charged_plateau_energy: number
+  max_cycle_discharged_plateau_energy: number
+  avg_cycle_charged_plateau_energy: number
+  avg_cycle_discharged_plateau_energy: number
+  min_cycle_plateau_energy_efficiency: number
+  max_cycle_plateau_energy_efficiency: number
+  avg_cycle_plateau_energy_efficiency: number
   min_cycle_string_count: number
   max_cycle_string_count: number
   avg_cycle_string_count: number
@@ -206,15 +206,16 @@ export type SystemCycleSummary = {
 
 export type SystemCycleList = {
   cycle_id: number
+  system_cycle_count: number
   start_time: string
   end_time: string
   charged_energy: number
   discharged_energy: number
   discharged_energy_per_pbu: number
   efficiency: number
-  charged_energy_208020: number | null
-  discharged_energy_208020: number | null
-  efficiency_208020: number | null
+  charged_plateau_energy: number
+  discharged_plateau_energy: number
+  plateau_energy_efficiency: number
   min_string_charged_energy: number
   max_string_charged_energy: number
   avg_string_charged_energy: number
@@ -228,14 +229,14 @@ export type SystemCycleList = {
 export type SystemCycleGroupSummary = {
   system_id: number
   system_name: string
+  start_time: string
+  end_time: string
   total_charged_energy: number
   total_discharged_energy: number
   efficiency: number
-  start_time: string
-  end_time: string
-  total_charged_energy_208020: number | null
-  total_discharged_energy_208020: number | null
-  efficiency_208020: number | null
+  total_charged_plateau_energy: number
+  total_discharged_plateau_energy: number
+  plateau_energy_efficiency: number
   min_charging_duration_hours: number
   max_charging_duration_hours: number
   avg_charging_duration_hours: number
@@ -262,15 +263,15 @@ export type SystemCycleGroupList = {
   max_cycle_discharged_energy: number
   min_efficiency: number
   max_efficiency: number
-  total_charged_energy_208020: number | null
-  total_discharged_energy_208020: number | null
-  avg_efficiency_208020: number | null
-  min_cycle_charged_energy_208020: number | null
-  min_cycle_discharged_energy_208020: number | null
-  max_cycle_charged_energy_208020: number | null
-  max_cycle_discharged_energy_208020: number | null
-  min_efficiency_208020: number | null
-  max_efficiency_208020: number | null
+  total_charged_plateau_energy: number | null
+  total_discharged_plateau_energy: number | null
+  avg_plateau_energy_efficiency: number | null
+  min_cycle_charged_plateau_energy: number | null
+  min_cycle_discharged_plateau_energy: number | null
+  max_cycle_charged_plateau_energy: number | null
+  max_cycle_discharged_plateau_energy: number | null
+  min_plateau_energy_efficiency: number | null
+  max_plateau_energy_efficiency: number | null
   string_count: number
   start_avg_soc: number
   end_avg_soc: number

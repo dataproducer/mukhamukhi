@@ -16,7 +16,7 @@ const headers: Header[] = [
   { key: 'start_time', label: 'Start Time', sortByKey: 'start_time' },
   { key: 'discharged_energy', label: 'Discharge Energy (kWh)', sortByKey: 'discharged_energy' },
   { key: 'zero_hundred', label: '0-100-0 RTE (%)', sortByKey: 'efficiency' },
-  { key: 'twenty_eighty', label: 'Plateau RTE (%)', sortByKey: 'efficiency_208020' },
+  { key: 'twenty_eighty', label: 'Plateau RTE (%)', sortByKey: 'plateau_energy_efficiency' },
 ]
 
 const formatCycleDate = (value: string) => dayjs(value).format('MMM DD, YYYY HH:mm')
@@ -43,6 +43,8 @@ const formatCycleDate = (value: string) => dayjs(value).format('MMM DD, YYYY HH:
 
     <template #zero_hundred="{ rowData }"> {{ rowData.efficiency ?? '-' }}% </template>
 
-    <template #twenty_eighty="{ rowData }"> {{ rowData.efficiency_208020 ?? '-' }}% </template>
+    <template #twenty_eighty="{ rowData }">
+      {{ rowData.plateau_energy_efficiency ?? '-' }}%
+    </template>
   </DataTable>
 </template>

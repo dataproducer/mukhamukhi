@@ -44,7 +44,7 @@ const sankeyCardStats = computed<CardStat[]>(() => [
   },
   {
     title: 'Plateau RTE',
-    value: formatValue(groupSummary.value?.efficiency_208020, 2) ?? 0,
+    value: formatValue(groupSummary.value?.plateau_energy_efficiency, 2) ?? 0,
     unit: '%',
     icon: 'power',
   },
