@@ -9,16 +9,6 @@ import formatApiDate from '../utils/formatApiDate'
 
 export type TrendKey = 'temp' | 'soc' | 'current' | 'voltage' | 'power'
 
-// const fetchStringCurrent = async (params: {
-//   in_start_date: string
-//   in_end_date: string
-//   in_string_id: number
-//   in_time_bucket: string
-// }) => {
-//   const response = await api.get('/rpc/get_string_current_trend', { params })
-//   return response.data
-// }
-
 const fetchDetailed = async (
   endpoint: string,
   params: {
@@ -36,7 +26,8 @@ const fetchDetailed = async (
 
 export const useStringPlot = (
   stringId: Ref<number | undefined>,
-  measure: Ref<TrendKey | undefined>,
+  detailedMeasure: Ref<TrendKey | undefined>,
+  overlayMeasure: Ref<TrendKey | undefined>,
 ) => {
   const dateInterval = useDateInterval()
 
@@ -79,7 +70,12 @@ export const useStringPlot = (
       },
     }
 
-  const currentMeasureItem = computed(() => (measure.value ? measureMap[measure.value] : null))
+  const detailedTrend = computed(() =>
+    detailedMeasure.value ? measureMap[detailedMeasure.value] : null,
+  )
+  const overlayTrend = computed(() =>
+    overlayMeasure.value ? measureMap[overlayMeasure.value] : null,
+  )
 
   const simple = useQuery({
     queryKey: [
@@ -89,17 +85,18 @@ export const useStringPlot = (
       dateInterval.start,
       dateInterval.end,
       dateInterval.bucket,
+      overlayTrend,
     ],
     queryFn: ({ signal }) =>
-      fetchDetailed(`rpc/${measureMap['current'].simpleEndpoint}`, params.value, signal),
+      fetchDetailed(`rpc/${overlayTrend.value!.simpleEndpoint}`, params.value, signal),
     enabled: computed(
-      () => !!dateInterval.end.value && !!dateInterval.start.value && !!measure.value,
+      () => !!dateInterval.end.value && !!dateInterval.start.value && !!overlayTrend.value,
     ),
     staleTime: 1000 * 60 * 5,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
     select: (data: (BaseTrendResponse & Record<string, number>)[]) => {
-      const field = measureMap['current'].field
+      const field = overlayTrend.value!.field
       const ret: { x: string[]; y: number[] } = { x: [], y: [] }
       for (const item of data) {
         ret.x.push(item.bucket)
@@ -117,27 +114,22 @@ export const useStringPlot = (
       dateInterval.start,
       dateInterval.end,
       dateInterval.bucket,
-      measure,
+      detailedTrend,
     ],
     queryFn: ({ signal }) =>
-      fetchDetailed(`rpc/${currentMeasureItem.value!.endpoint}`, params.value, signal),
+      fetchDetailed(`rpc/${detailedTrend.value!.endpoint}`, params.value, signal),
     enabled: computed(
-      () =>
-        !!dateInterval.end.value &&
-        !!dateInterval.start.value &&
-        !!measure.value &&
-        !!currentMeasureItem.value,
+      () => !!dateInterval.end.value && !!dateInterval.start.value && !!detailedTrend.value,
     ),
     staleTime: 1000 * 60 * 5,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     select: (data: any) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const reduced = data.reduce((acc: any, item: any) => {
         const pos = item['pbu_pos'] - 1
         const x = item.bucket
-        const y = item[currentMeasureItem.value!.field]
+        const y = item[detailedTrend.value!.field]
         const name = item['pbu_name']
         if (!acc[pos]) acc[pos] = { x: [], y: [], name }
         acc[pos].x.push(x)
@@ -160,7 +152,7 @@ export const useStringPlot = (
         'simple',
         dateInterval.start.value,
         dateInterval.end.value,
-        measure.value,
+        overlayTrend.value,
       ],
     })
     queryClient.cancelQueries({
@@ -170,14 +162,14 @@ export const useStringPlot = (
         'detailed',
         dateInterval.start.value,
         dateInterval.end.value,
-        measure.value,
+        detailedTrend.value,
       ],
     })
   }
 
   return {
-    stringCurrent: simple.data,
-    measure: detailed.data,
+    overlay: simple.data,
+    detailed: detailed.data,
     isLoading: computed(() => simple.isLoading.value || detailed.isLoading.value),
     error: computed(() => simple.error.value || detailed.error.value),
     cancelQuery: cancel,

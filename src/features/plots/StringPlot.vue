@@ -24,16 +24,17 @@ const stringId = computed(
 // MEASURES OPTIONS
 const measures = usePlotMeasuresUrlSync()
 
-const { measure: measure1, isLoading: isLoading1 } = useStringPlot(
+const { detailed, overlay, isLoading } = useStringPlot(
   stringId,
   measures.measure1 as Ref,
+  measures.overlay as Ref,
 )
 
 // API call for overlay data
-const { stringCurrent: stringCurrentOverlay, isLoading: isLoadingOverlay } = useStringPlot(
-  stringId,
-  computed(() => measures.overlay.value) as Ref,
-)
+// const { stringCurrent: stringCurrentOverlay, isLoading: isLoadingOverlay } = useStringPlot(
+//   stringId,
+//   computed(() => measures.overlay.value) as Ref,
+// )
 
 // Generate PBU list (28 PBUs per string)
 const pbus = computed(() =>
@@ -70,12 +71,12 @@ const overlayLabel = computed(() => {
 <template>
   <PlotChart
     :children="pbus"
-    :children-data="measure1 || undefined"
-    :is-loading-children="isLoading1"
-    :overlay-data="measures.overlay.value ? stringCurrentOverlay || undefined : undefined"
+    :children-data="detailed || undefined"
+    :is-loading-children="isLoading"
+    :overlay-data="measures.overlay.value ? overlay || undefined : undefined"
     :overlay-label="overlayLabel"
     :overlay-config="overlayConfig"
-    :is-loading-overlay="isLoadingOverlay"
+    :is-loading-overlay="isLoading"
     :measure-label="measureLabel"
   />
 </template>
